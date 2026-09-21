@@ -1219,8 +1219,7 @@ function trackClick(e,track){
 function buildStatusMenu(){let h='';Object.entries(STMAP).forEach(([k,v])=>{h+='<button onclick="pickStatus(\''+k+'\')"><span class="dot" style="background:'+v[3]+'"></span>'+v[1]+'</button>';});document.getElementById('f-statusMenu').innerHTML=h;}
 function toggleStatusMenu(e){e.stopPropagation();document.getElementById('f-statusMenu').classList.toggle('show');}
 function pickStatus(k){formStatus=k;const v=STMAP[k];document.getElementById('f-statusLbl').textContent=v[1];document.getElementById('f-statusDot').style.background=v[3];document.getElementById('f-statusBtn').style.background=v[2];document.getElementById('f-statusBtn').style.color=v[3];document.getElementById('f-statusMenu').classList.remove('show');
-  if(k==='concluido'){document.getElementById('f-adv').classList.add('open');document.getElementById('f-advToggle').classList.add('open');const si=document.querySelector('input[name="paid"][value="si"]');if(si){si.checked=true;onPaidChange();}}}
-function fillSelects(){
+  if(k==='concluido'){document.getElementById('f-adv').classList.add('open');document.getElementById('f-advToggle').classList.add('open');}}function fillSelects(){
   document.getElementById('f-service').innerHTML=services.map(s=>'<option value="'+s.id+'">'+s.name+(s.system_type?' · '+s.system_type:'')+' — S/'+s.price+' ('+s.est_minutes+' min)</option>').join('');
   document.getElementById('f-staff').innerHTML=staff.map(s=>'<option value="'+s.id+'">'+s.full_name+'</option>').join('');
 }
@@ -1228,7 +1227,7 @@ function buildComps(){document.getElementById('f-comps').innerHTML=complements.m
 function toggleComp(el,id){if(selComps.has(id)){selComps.delete(id);el.classList.remove('on');}else{selComps.add(id);el.classList.add('on');}recalcEnd();}
 function buildTimeOptions(){let h='';for(let mins=540;mins<=1320;mins+=15){const hh=Math.floor(mins/60),mm=mins%60;const d=new Date(2000,0,1,hh,mm);h+='<option value="'+hh+':'+String(mm).padStart(2,'0')+'">'+fmtHr(d)+'</option>';}document.getElementById('f-time').innerHTML=h;document.getElementById('f-endtime').innerHTML=h;}
 function toggleAdv(){document.getElementById('f-advToggle').classList.toggle('open');document.getElementById('f-adv').classList.toggle('open');}
-function onPaidChange(){const paid=document.querySelector('input[name="paid"]:checked').value==='si';document.getElementById('f-paymethod-wrap').style.display=paid?'block':'none';}
+function onPaidChange(){} // obsoleto: reemplazado por seña/saldo
 function serviceDuration(){const sv=services.find(s=>s.id===document.getElementById('f-service').value);let m=sv?sv.est_minutes:120;complements.forEach(c=>{if(selComps.has(c.id))m+=c.est_minutes||0;});return m;}
 function servicePrice(){const sv=services.find(s=>s.id===document.getElementById('f-service').value);let p=sv?Number(sv.price):0;complements.forEach(c=>{if(selComps.has(c.id))p+=Number(c.price||0);});return p;}
 function timeToMin(v){if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m;}
@@ -1425,8 +1424,12 @@ function openForm(id,forceEdit){
   document.getElementById('f-note-internal').value='';
   const pf=document.getElementById('f-price');pf.value='';delete pf.dataset.touched;pf.oninput=()=>{pf.dataset.touched='1';};
   endManual=false;
-  document.querySelector('input[name="paid"][value="no"]').checked=true;
-  onPaidChange();
+  // reset seña/saldo
+  const depEl=document.getElementById('f-deposit');if(depEl){depEl.value='';delete depEl.dataset.touched;}
+  const balEl2=document.getElementById('f-balance');if(balEl2){balEl2.value='';delete balEl2.dataset.touched;}
+  const depMEl=document.getElementById('f-dep-method');if(depMEl)depMEl.value='';
+  const balMEl=document.getElementById('f-bal-method');if(balMEl)balMEl.value='';
+  const psEl=document.getElementById('f-pay-status');if(psEl)psEl.style.display='none';
   document.getElementById('f-adv').classList.remove('open');document.getElementById('f-advToggle').classList.remove('open');
   if(id){
     const a=appts.find(x=>x.id===id);if(!a)return;
@@ -1453,10 +1456,20 @@ function openForm(id,forceEdit){
     document.getElementById('f-note-internal').value=a.note_internal||'';
     if(a.price!=null && Number(a.price)>0){pf.value=a.price;pf.dataset.touched='1';}
     // respeta el estado de pago realmente guardado (pickStatus pudo forzar "Sí")
-    if(a.paid){document.querySelector('input[name="paid"][value="si"]').checked=true;
-      sb.from('payments').select('method').eq('appointment_id',a.id).limit(1).then(({data})=>{if(data&&data[0])document.getElementById('f-paymethod').value=data[0].method;});}
-    else{document.querySelector('input[name="paid"][value="no"]').checked=true;}
-    onPaidChange();
+    // cargar pagos existentes (seña/saldo)
+    sb.from('payments').select('total,method,payment_type').eq('appointment_id',a.id).order('payment_type').then(({data})=>{
+      if(!data||!data.length)return;
+      data.forEach(p=>{
+        if(p.payment_type==='seña'||(!p.payment_type&&data.indexOf(p)===0)){
+          const d=document.getElementById('f-deposit');if(d)d.value=p.total||'';
+          const dm=document.getElementById('f-dep-method');if(dm)dm.value=p.method||'';
+        } else {
+          const b=document.getElementById('f-balance');if(b)b.value=p.total||'';
+          const bm=document.getElementById('f-bal-method');if(bm)bm.value=p.method||'';
+        }
+      });
+      updatePayStatus();
+    });
     (a._comps||[]).forEach(cid=>{selComps.add(cid);const el=document.querySelector('.comp[data-id="'+cid+'"]');if(el)el.classList.add('on');});
   }else{
     document.getElementById('f-title').textContent='Nueva cita';
@@ -1555,7 +1568,7 @@ async function saveForm(){
     if(choque){btn.disabled=false;btn.textContent='Guardar cita';banner('Esa manicurista ya tiene una cita en ese horario. Elige otra hora u otra manicurista.','err');return;}
     const payload={company_id:me.company_id,location_id:me.location_id,client_id:clientId,staff_id:stId,service_id:svId,starts_at:start.toISOString(),ends_at:end.toISOString(),status:formStatus,
       price:Number(document.getElementById('f-price').value||0),
-      paid:document.querySelector('input[name="paid"]:checked').value==='si',
+      paid:(Number(document.getElementById('f-deposit')?.value||0)+Number(document.getElementById('f-balance')?.value||0))>0,
       note_shared:document.getElementById('f-note-shared').value.trim()||null,
       note_internal:document.getElementById('f-note-internal').value.trim()||null};
     let error;
