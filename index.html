@@ -521,11 +521,11 @@ textarea.fin{resize:vertical;min-height:54px}
         <input class="fin" id="f-price" type="number" min="0" step="1" placeholder="0" oninput="this.dataset.touched='1'">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
           <div>
-            <div class="flbl" style="margin-top:0">Seña recibida (S/)</div>
+            <div class="flbl" style="margin-top:0">Separación recibida (S/)</div>
             <input class="fin" id="f-deposit" type="number" min="0" step="1" placeholder="0" oninput="onDepositChange()">
-            <div class="flbl" style="margin-top:8px">Método seña</div>
+            <div class="flbl" style="margin-top:8px">Método separación</div>
             <select class="fin" id="f-dep-method">
-              <option value="">— sin seña —</option>
+              <option value="">— sin separación —</option>
               <option value="yape">Yape</option>
               <option value="plin">Plin</option>
               <option value="efectivo">Efectivo</option>
@@ -1227,7 +1227,7 @@ function buildComps(){document.getElementById('f-comps').innerHTML=complements.m
 function toggleComp(el,id){if(selComps.has(id)){selComps.delete(id);el.classList.remove('on');}else{selComps.add(id);el.classList.add('on');}recalcEnd();}
 function buildTimeOptions(){let h='';for(let mins=540;mins<=1320;mins+=15){const hh=Math.floor(mins/60),mm=mins%60;const d=new Date(2000,0,1,hh,mm);h+='<option value="'+hh+':'+String(mm).padStart(2,'0')+'">'+fmtHr(d)+'</option>';}document.getElementById('f-time').innerHTML=h;document.getElementById('f-endtime').innerHTML=h;}
 function toggleAdv(){document.getElementById('f-advToggle').classList.toggle('open');document.getElementById('f-adv').classList.toggle('open');}
-function onPaidChange(){} // obsoleto: reemplazado por seña/saldo
+function onPaidChange(){} // obsoleto: reemplazado por separación/saldo
 function serviceDuration(){const sv=services.find(s=>s.id===document.getElementById('f-service').value);let m=sv?sv.est_minutes:120;complements.forEach(c=>{if(selComps.has(c.id))m+=c.est_minutes||0;});return m;}
 function servicePrice(){const sv=services.find(s=>s.id===document.getElementById('f-service').value);let p=sv?Number(sv.price):0;complements.forEach(c=>{if(selComps.has(c.id))p+=Number(c.price||0);});return p;}
 function timeToMin(v){if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m;}
@@ -1424,7 +1424,7 @@ function openForm(id,forceEdit){
   document.getElementById('f-note-internal').value='';
   const pf=document.getElementById('f-price');pf.value='';delete pf.dataset.touched;pf.oninput=()=>{pf.dataset.touched='1';};
   endManual=false;
-  // reset seña/saldo
+  // reset separación/saldo
   const depEl=document.getElementById('f-deposit');if(depEl){depEl.value='';delete depEl.dataset.touched;}
   const balEl2=document.getElementById('f-balance');if(balEl2){balEl2.value='';delete balEl2.dataset.touched;}
   const depMEl=document.getElementById('f-dep-method');if(depMEl)depMEl.value='';
@@ -1456,11 +1456,11 @@ function openForm(id,forceEdit){
     document.getElementById('f-note-internal').value=a.note_internal||'';
     if(a.price!=null && Number(a.price)>0){pf.value=a.price;pf.dataset.touched='1';}
     // respeta el estado de pago realmente guardado (pickStatus pudo forzar "Sí")
-    // cargar pagos existentes (seña/saldo)
+    // cargar pagos existentes (separación/saldo)
     sb.from('payments').select('total,method,payment_type').eq('appointment_id',a.id).order('payment_type').then(({data})=>{
       if(!data||!data.length)return;
       data.forEach(p=>{
-        if(p.payment_type==='seña'||(!p.payment_type&&data.indexOf(p)===0)){
+        if(p.payment_type==='separacion'||(!p.payment_type&&data.indexOf(p)===0)){
           const d=document.getElementById('f-deposit');if(d)d.value=p.total||'';
           const dm=document.getElementById('f-dep-method');if(dm)dm.value=p.method||'';
         } else {
@@ -1583,7 +1583,7 @@ async function saveForm(){
         const rows=[...selComps].map(cid=>({appointment_id:savedId,complement_id:cid}));
         await sb.from('appointment_complements').insert(rows);
       }
-      // pago: guardar seña y/o saldo con sus métodos
+      // pago: guardar separación y/o saldo con sus métodos
       const dep=Number(document.getElementById('f-deposit').value||0);
       const bal=Number(document.getElementById('f-balance').value||0);
       const depM=document.getElementById('f-dep-method').value;
@@ -1593,7 +1593,7 @@ async function saveForm(){
       if(dep>0){
         await sb.from('payments').insert({
           company_id:me.company_id,location_id:me.location_id,appointment_id:savedId,
-          total:dep,method:depM||'yape',amount_received:dep,payment_type:'seña',created_by:me.id
+          total:dep,method:depM||'yape',amount_received:dep,payment_type:'separacion',created_by:me.id
         });
       }
       if(bal>0){
@@ -2215,7 +2215,7 @@ function updatePayStatus(){
   const balM=document.getElementById('f-bal-method').value;
   const fmtM=m=>m?({yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS',transferencia:'Transferencia'}[m]||m):'';
   let txt='';
-  if(dep>0)txt+='Seña S/'+dep+(depM?' ('+fmtM(depM)+')':'');
+  if(dep>0)txt+='Separación S/'+dep+(depM?' ('+fmtM(depM)+')':'');
   if(dep>0&&bal>0)txt+=' + ';
   if(bal>0)txt+='Saldo S/'+bal+(balM?' ('+fmtM(balM)+')':'');
   if(price>0){
