@@ -1987,10 +1987,15 @@ async function applyAlertFilters(){
     const c=byId[d.client_id];if(!c)return;
     const sv=services.find(s=>s.id===d.service_id);
     const st=staff.find(s=>s.id===d.staff_id);
+    const diasColor=d.dias>=45?'#b1373a':d.dias>=30?'#c17f3a':'#2f7d4f';
+    const diasBg=d.dias>=45?'#fdecea':d.dias>=30?'#fdf3e8':'#e8f5ec';
     html+='<div class="cl-row"><div class="avatar">'+(c.full_name[0]||'·').toUpperCase()+'</div>'
       +'<div onclick="openFicha(\''+c.id+'\')" style="cursor:pointer;flex:1"><div class="nm">'+c.full_name+'</div>'
-      +'<div class="meta">Hace '+d.dias+' días'+(st?' · '+st.full_name.split(' ')[0]:'')+(sv?' · '+sv.name:'')+'</div></div>'
-      +'<button class="badge" style="border:none;cursor:pointer" onclick="waRetoque(\''+c.id+'\')">✉️ WhatsApp</button></div>';
+      +'<div class="meta">'+(c.phone||'sin teléfono')+(st?' · '+st.full_name.split(' ')[0]:'')+(sv?' · '+sv.name:'')+'</div></div>'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'
+      +'<span style="background:'+diasBg+';color:'+diasColor+';border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap">'+d.dias+' días sin venir</span>'
+      +'<button class="badge" style="border:none;cursor:pointer;margin:0" onclick="waRetoque(\''+c.id+'\')">✉️ WhatsApp</button>'
+      +'</div></div>';
   });
   html+='</div>';
   box.innerHTML=html;
@@ -2905,11 +2910,38 @@ async function renderReports(){
   const perf={}; // staff_id -> {citas,rev,min}
   A.forEach(a=>{
     if(!a.staff_id)return;
-    if(!perf[a.staff_id])perf[a.staff_id]={citas:0,rev:0,min:0};
-    if(a.status==='concluido'){perf[a.staff_id].citas++;perf[a.staff_id].rev+=Number(a.price||0);
-      const dur=(new Date(a.ends_at)-new Date(a.starts_at))/60000;perf[a.staff_id].min+=dur>0?dur:0;}
+    if(!perf[a.staff_id])perf[a.staff_id]={citas:0,rev:0,min:0,clientesMes:new Set(),arreglos:0};
+    if(a.status==='concluido'){
+      perf[a.staff_id].citas++;
+      perf[a.staff_id].rev+=Number(a.price||0);
+      if(a.client_id)perf[a.staff_id].clientesMes.add(a.client_id);
+      const dur=(new Date(a.ends_at)-new Date(a.starts_at))/60000;perf[a.staff_id].min+=dur>0?dur:0;
+      // detectar arreglos por nombre de servicio
+      const svcNom=(svcMap[a.service_id]?.name||'').toLowerCase();
+      if(/arreglo|correc|retoque|reparac/.test(svcNom))perf[a.staff_id].arreglos++;
+    }
   });
-  const perfArr=Object.keys(perf).map(id=>({nombre:stfMap[id]?stfMap[id].full_name:'—',...perf[id]})).sort((a,b)=>b.rev-a.rev);
+  // citas del mes anterior para calcular retorno
+  const prevFirst=new Date(first.getFullYear(),first.getMonth()-1,1);
+  const prevLast=new Date(first.getFullYear(),first.getMonth(),0,23,59,59);
+  const {data:prevAppts}=await sb.from('appointments').select('client_id,staff_id,status')
+    .eq('company_id',me.company_id).gte('starts_at',prevFirst.toISOString()).lte('starts_at',prevLast.toISOString())
+    .eq('status','concluido');
+  const prevPerf={};
+  (prevAppts||[]).forEach(a=>{
+    if(!a.staff_id)return;
+    if(!prevPerf[a.staff_id])prevPerf[a.staff_id]=new Set();
+    if(a.client_id)prevPerf[a.staff_id].add(a.client_id);
+  });
+  const perfArr=Object.keys(perf).map(id=>{
+    const p=perf[id];
+    const clientesMes=p.clientesMes;
+    const clientesPrev=prevPerf[id]||new Set();
+    const retornaron=[...clientesMes].filter(cid=>clientesPrev.has(cid)).length;
+    const pctRetorno=clientesMes.size>0?Math.round(retornaron/clientesMes.size*100):0;
+    return {id,nombre:stfMap[id]?stfMap[id].full_name:'—',...p,
+      clientesCnt:clientesMes.size,retornaron,pctRetorno};
+  }).sort((a,b)=>b.rev-a.rev);
 
   // ---- Nuevas vs recurrentes (de citas concluidas con clienta)
   const clientFirst={};
@@ -2918,6 +2950,33 @@ async function renderReports(){
   const nuevas=nuevasCnt||0; const recurrentes=Math.max(0,clientasMes.size-nuevas);
 
   // ====== Render ======
+  // -- Retorno por manicurista
+  let retornoHtml='';
+  if(perfArr.length){
+    const maxRet=Math.max(1,...perfArr.map(p=>p.clientesCnt));
+    retornoHtml=perfArr.map(p=>{
+      const pctBar=Math.round(p.pctRetorno);
+      const arregloBadge=p.arreglos>0
+        ?'<span style="margin-left:6px;background:#fdecea;color:#b1373a;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600">🔧 '+p.arreglos+' arreglo'+(p.arreglos>1?'s':'')+'</span>'
+        :'';
+      return '<div style="margin-bottom:14px">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">'
+        +'<span style="font-size:13px;font-weight:600">'+esc2(p.nombre)+'</span>'
+        +'<span style="font-size:12px;color:var(--ink-3)">'+p.retornaron+' de '+p.clientesCnt+' clientas volvieron</span>'
+        +'</div>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+        +'<div style="flex:1;background:var(--cloud);border-radius:8px;height:14px;overflow:hidden">'
+        +'<div style="height:100%;width:'+pctBar+'%;background:linear-gradient(90deg,#4caf7d,#2f7d4f);border-radius:8px;transition:width .3s"></div>'
+        +'</div>'
+        +'<span style="font-size:13px;font-weight:700;color:#2f7d4f;min-width:42px;text-align:right">'+pctBar+'%</span>'
+        +arregloBadge
+        +'</div>'
+        +'</div>';
+    }).join('');
+  } else {
+    retornoHtml='<div style="color:var(--ink-3);font-size:13px">Sin datos de retorno este período.</div>';
+  }
+
   const maxV=Math.max(1,...ventasDia);
   let barsHtml=ventasDia.map((v,i)=>'<div class="bar-col"><div class="bar-v">'+(v>0?Math.round(v):'')+'</div><div class="bar-fill" style="height:'+(v/maxV*120)+'px"></div><div class="bar-x">'+(i+1)+'</div></div>').join('');
 
@@ -2976,6 +3035,7 @@ async function renderReports(){
      +'<div class="card"><div class="card-h">Facturación por manicurista</div><div class="card-b">'+perfHtml+'</div></div>'
      +'<div class="card"><div class="card-h">Ocupación (citas y horas)</div><div class="card-b">'+ocupHtml+'</div></div>'
    +'</div>'
+   +'<div class="card"><div class="card-h">Retorno por manicurista · '+esc2(periodoStr)+'</div><div class="card-b">'+retornoHtml+'</div></div>'
    +'<div class="rep-grid">'
      +'<div class="card"><div class="card-h">Estados de citas</div><div class="card-b">'
        +'<div class="kv"><span class="k">Asistió</span><span class="v">'+estados.concluido+'</span></div>'
