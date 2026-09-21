@@ -517,24 +517,38 @@ textarea.fin{resize:vertical;min-height:54px}
       <div class="endhint" id="f-endhint">—</div>
       <button class="adv-toggle" id="f-advToggle" onclick="toggleAdv()">Información adicional <span class="chev">▾</span></button>
       <div class="adv-body" id="f-adv">
-        <div class="flbl">Precio (S/)</div>
-        <div class="frow" style="align-items:center">
-          <input class="fin" id="f-price" type="number" min="0" step="1" style="width:140px" placeholder="0">
-          <div class="paid-row">
-            <span style="font-size:12px;color:var(--ink-2);font-weight:600">Pagado:</span>
-            <label><input type="radio" name="paid" value="si" onchange="onPaidChange()"> Sí</label>
-            <label><input type="radio" name="paid" value="no" checked onchange="onPaidChange()"> No</label>
+        <div class="flbl">Precio total (S/)</div>
+        <input class="fin" id="f-price" type="number" min="0" step="1" placeholder="0" oninput="this.dataset.touched='1'">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div>
+            <div class="flbl" style="margin-top:0">Seña recibida (S/)</div>
+            <input class="fin" id="f-deposit" type="number" min="0" step="1" placeholder="0" oninput="onDepositChange()">
+            <div class="flbl" style="margin-top:8px">Método seña</div>
+            <select class="fin" id="f-dep-method">
+              <option value="">— sin seña —</option>
+              <option value="yape">Yape</option>
+              <option value="plin">Plin</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta">POS / Tarjeta</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
+          </div>
+          <div>
+            <div class="flbl" style="margin-top:0">Saldo cobrado (S/)</div>
+            <input class="fin" id="f-balance" type="number" min="0" step="1" placeholder="0" oninput="onBalanceChange()">
+            <div class="flbl" style="margin-top:8px">Método saldo</div>
+            <select class="fin" id="f-bal-method">
+              <option value="">— pendiente —</option>
+              <option value="yape">Yape</option>
+              <option value="plin">Plin</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta">POS / Tarjeta</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
           </div>
         </div>
-        <div id="f-paymethod-wrap" style="display:none;margin-top:8px">
-          <div class="flbl" style="margin-top:6px">Método de pago</div>
-          <select class="fin" id="f-paymethod">
-            <option value="yape">Yape</option>
-            <option value="plin">Plin</option>
-            <option value="efectivo">Efectivo</option>
-            <option value="tarjeta">Tarjeta</option>
-          </select>
-        </div>
+        <div id="f-pay-status" style="font-size:12px;color:var(--ink-3);margin-top:6px;padding:6px 10px;background:var(--cloud);border-radius:8px;display:none"></div>
+        <input type="hidden" id="f-paymethod" value="">
         <div class="flbl">Nota compartida (la ve la manicurista)</div>
         <textarea class="fin" id="f-note-shared" placeholder="Ej. No limar muy fuerte"></textarea>
         <div class="flbl">Nota interna (solo recepción/admin)</div>
@@ -591,6 +605,32 @@ textarea.fin{resize:vertical;min-height:54px}
         <div class="full"><div class="flbl">Días de trabajo</div>
           <div class="comp-grid" id="sf-days"></div>
         </div>
+      </div>
+      <!-- Acceso al sistema -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:10px">🔐 Acceso al sistema (opcional)</div>
+        <div class="edit-grid">
+          <div><div class="flbl" style="margin-top:0">Correo de acceso</div><input class="fin" id="sf-login-email" type="email" placeholder="correo@ejemplo.com" autocomplete="off"></div>
+          <div>
+            <div class="flbl" style="margin-top:0">Contraseña</div>
+            <div class="frow"><input class="fin" id="sf-login-pass" type="password" placeholder="mínimo 6 caracteres"><button class="mini-btn" type="button" onclick="genStaffPass()">Generar</button></div>
+          </div>
+          <div><div class="flbl" style="margin-top:0">Rol en el sistema</div>
+            <select class="fin" id="sf-login-role">
+              <option value="manicurista">Manicurista</option>
+              <option value="recepcion">Recepción</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div id="sf-login-active-wrap" style="display:none">
+            <div class="flbl" style="margin-top:0">Estado de acceso</div>
+            <select class="fin" id="sf-login-active">
+              <option value="1">Activo (puede ingresar)</option>
+              <option value="0">Suspendido</option>
+            </select>
+          </div>
+        </div>
+        <div id="sf-login-hint" style="font-size:12px;color:var(--ink-3);margin-top:8px">Si completas el correo y contraseña se creará el acceso automáticamente.</div>
       </div>
     </div>
     <div class="modal-actions">
@@ -1131,12 +1171,8 @@ async function trackDrop(e,track){
 /* ---- Soporte táctil (mobile) para arrastrar citas ---- */
 let touchDragEl=null,touchDragId=null,touchGrab=0,touchGhost=null,touchMoved=false;
 function apptTouchStart(e,id){
-  if(me.role==='manicurista')return;
-  const el=e.currentTarget;
-  const touch=e.touches[0];
-  const rect=el.getBoundingClientRect();
-  touchGrab=touch.clientY-rect.top;
-  touchDragEl=el;touchDragId=id;touchMoved=false;
+  // Drag solo en desktop - en mobile solo tap para abrir resumen
+  return;
 }
 function apptTouchMove(e){
   if(!touchDragEl)return;
@@ -1530,15 +1566,28 @@ async function saveForm(){
         const rows=[...selComps].map(cid=>({appointment_id:savedId,complement_id:cid}));
         await sb.from('appointment_complements').insert(rows);
       }
-      // pago: si está marcado como pagado, registrar/actualizar en payments
-      const isPaid=document.querySelector('input[name="paid"]:checked').value==='si';
-      await sb.from('payments').delete().eq('appointment_id',savedId); // evita duplicados
-      if(isPaid){
-        const total=Number(document.getElementById('f-price').value||0);
+      // pago: guardar seña y/o saldo con sus métodos
+      const dep=Number(document.getElementById('f-deposit').value||0);
+      const bal=Number(document.getElementById('f-balance').value||0);
+      const depM=document.getElementById('f-dep-method').value;
+      const balM=document.getElementById('f-bal-method').value;
+      const total=Number(document.getElementById('f-price').value||0);
+      await sb.from('payments').delete().eq('appointment_id',savedId);
+      if(dep>0){
         await sb.from('payments').insert({
-          company_id:me.company_id, location_id:me.location_id, appointment_id:savedId,
-          total, method:document.getElementById('f-paymethod').value, amount_received:total, created_by:me.id
+          company_id:me.company_id,location_id:me.location_id,appointment_id:savedId,
+          total:dep,method:depM||'yape',amount_received:dep,payment_type:'seña',created_by:me.id
         });
+      }
+      if(bal>0){
+        await sb.from('payments').insert({
+          company_id:me.company_id,location_id:me.location_id,appointment_id:savedId,
+          total:bal,method:balM||'yape',amount_received:bal,payment_type:'saldo',created_by:me.id
+        });
+      }
+      // marcar como pagado si suma = precio
+      if(dep+bal>=total&&total>0){
+        await sb.from('appointments').update({paid:true}).eq('id',savedId);
       }
     }
     banner(editingId?'Cita actualizada.':'Cita creada.','ok');closeAll();loadDay();
@@ -1586,21 +1635,44 @@ function goPage(p){
 }
 async function renderClientsList(q){
   const box=document.getElementById('page-clients');
-  box.innerHTML='<div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><input id="cl-q" placeholder="Buscar por nombre o teléfono" value="'+(q||'').replace(/"/g,'&quot;')+'"></div><div class="cl-panel" id="cl-list"><div class="cl-empty">Cargando…</div></div>';
+  const staffOpts=staff.map(s=>'<option value="'+s.id+'">'+s.full_name+'</option>').join('');
+  const svcOpts=services.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
+  box.innerHTML=
+    '<div class="cl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>'
+    +'<input id="cl-q" placeholder="Buscar por nombre o teléfono" value="'+(q||'').replace(/"/g,'&quot;')+'">'
+    +'<div style="display:flex;gap:8px;padding:8px 0 12px;flex-wrap:wrap">'
+    +'<select class="fin" id="cl-f-staff" style="flex:1;min-width:140px;max-width:220px;margin:0"><option value="">Todas las manicuristas</option>'+staffOpts+'</select>'
+    +'<select class="fin" id="cl-f-service" style="flex:1;min-width:140px;max-width:220px;margin:0"><option value="">Todos los servicios</option>'+svcOpts+'</select>'
+    +'</div>'
+    +'<div class="cl-panel" id="cl-list"><div class="cl-empty">Cargando…</div></div>';
   const inp=document.getElementById('cl-q');
   inp.oninput=()=>{clearTimeout(window._clT);window._clT=setTimeout(()=>fillClientsList(inp.value),250);};
+  document.getElementById('cl-f-staff').onchange=()=>fillClientsList(document.getElementById('cl-q').value);
+  document.getElementById('cl-f-service').onchange=()=>fillClientsList(document.getElementById('cl-q').value);
   inp.focus();
   fillClientsList(q||'');
 }
 async function fillClientsList(q){
-  let query=sb.from('clients').select('id,full_name,phone,district').eq('company_id',me.company_id).order('full_name').limit(100);
-  if(q&&q.trim())query=query.or('full_name.ilike.%'+q+'%,phone.ilike.%'+q+'%');
-  const {data,error}=await query;
+  const staffFilter=document.getElementById('cl-f-staff')?.value||'';
+  const svcFilter=document.getElementById('cl-f-service')?.value||'';
   const list=document.getElementById('cl-list');if(!list)return;
+  list.innerHTML='<div class="cl-empty">Cargando…</div>';
+  let filteredIds=null;
+  if(staffFilter||svcFilter){
+    let apptQ=sb.from('appointments').select('client_id').eq('company_id',me.company_id);
+    if(staffFilter)apptQ=apptQ.eq('staff_id',staffFilter);
+    if(svcFilter)apptQ=apptQ.eq('service_id',svcFilter);
+    const {data:apptRows}=await apptQ.limit(2000);
+    filteredIds=[...new Set((apptRows||[]).map(a=>a.client_id))];
+    if(!filteredIds.length){list.innerHTML='<div class="cl-empty">No hay clientas con ese filtro.</div>';return;}
+  }
+  let query=sb.from('clients').select('id,full_name,phone,district').eq('company_id',me.company_id).order('full_name').limit(200);
+  if(q&&q.trim())query=query.or('full_name.ilike.%'+q+'%,phone.ilike.%'+q+'%');
+  if(filteredIds)query=query.in('id',filteredIds);
+  const {data,error}=await query;
   if(error){list.innerHTML='<div class="cl-empty">Error: '+error.message+'</div>';return;}
   clientCache=data||[];
-  if(!clientCache.length){list.innerHTML='<div class="cl-empty">No hay clientas todavía. Crea la primera con el botón “＋ Nueva clienta”.</div>';return;}
-  // alertas de retoque: marcar clientas con última visita > N días se hace en la ficha; aquí lista simple
+  if(!clientCache.length){list.innerHTML='<div class="cl-empty">No hay clientas con esos filtros.</div>';return;}
   list.innerHTML=clientCache.map(c=>'<div class="cl-row" onclick="openFicha(\''+c.id+'\')"><div class="avatar">'+(c.full_name[0]||'·').toUpperCase()+'</div><div><div class="nm">'+c.full_name+'</div><div class="meta">'+(c.phone||'Sin teléfono')+(c.district?' · '+c.district:'')+'</div></div><div class="go">Ver ficha ›</div></div>').join('');
 }
 
@@ -1866,28 +1938,59 @@ async function delComment(id){const {error}=await sb.from('client_comments').del
 async function renderAlerts(){
   const box=document.getElementById('page-alerts');
   box.innerHTML='<div class="cl-empty">Calculando alertas…</div>';
-  // días configurables
   const {data:cfg}=await sb.from('alerts_config').select('retouch_days').eq('company_id',me.company_id).limit(1);
   const N=(cfg&&cfg[0])?cfg[0].retouch_days:20;
-  // última visita concluida por clienta (de la vista)
-  const {data:stats,error}=await sb.from('client_stats').select('client_id,ultima_visita,visitas').eq('company_id',me.company_id);
+  const {data:stats,error}=await sb.from('client_stats').select('client_id,ultima_visita,visitas,last_staff_id,last_service_id').eq('company_id',me.company_id);
   if(error){box.innerHTML='<div class="cl-empty">Error: '+error.message+'</div>';return;}
   const now=new Date();
   let due=(stats||[]).filter(s=>s.ultima_visita).map(s=>{
     const dias=Math.floor((now-new Date(s.ultima_visita))/86400000);
-    return {client_id:s.client_id,dias,ultima:s.ultima_visita};
-  }).filter(x=>x.dias>=N).sort((a,b)=>b.dias-a.dias);
-  if(!due.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">No hay clientas pendientes de retoque (configurado a '+N+' días). 🎉</div></div>';return;}
-  // traer nombres y teléfonos
+    return {client_id:s.client_id,dias,ultima:s.ultima_visita,staff_id:s.last_staff_id,service_id:s.last_service_id};
+  }).filter(x=>x.dias>=N).sort((a,b)=>a.dias-b.dias);
+  const staffOpts=staff.map(s=>'<option value="'+s.id+'">'+s.full_name+'</option>').join('');
+  const svcOpts=services.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
+  box.innerHTML=
+    '<div style="display:flex;gap:8px;padding:0 0 12px;flex-wrap:wrap;align-items:center">'
+    +'<select class="fin" id="al-f-staff" style="flex:1;min-width:140px;max-width:200px;margin:0"><option value="">Todas las manicuristas</option>'+staffOpts+'</select>'
+    +'<select class="fin" id="al-f-service" style="flex:1;min-width:140px;max-width:200px;margin:0"><option value="">Todos los servicios</option>'+svcOpts+'</select>'
+    +'<div style="display:flex;gap:6px;align-items:center;flex:1;min-width:220px">'
+    +'<input class="fin" id="al-f-from" type="date" style="margin:0;flex:1" title="Desde">'
+    +'<span style="color:var(--ink-3);font-size:12px">–</span>'
+    +'<input class="fin" id="al-f-to" type="date" style="margin:0;flex:1" title="Hasta">'
+    +'</div>'
+    +'<button class="mini-btn" onclick="applyAlertFilters()">Filtrar</button>'
+    +'</div>'
+    +'<div id="al-list"></div>';
+  window._alertsDue=due;window._alertsN=N;
+  applyAlertFilters();
+}
+async function applyAlertFilters(){
+  const staffF=document.getElementById('al-f-staff')?.value||'';
+  const svcF=document.getElementById('al-f-service')?.value||'';
+  const fromF=document.getElementById('al-f-from')?.value||'';
+  const toF=document.getElementById('al-f-to')?.value||'';
+  const box=document.getElementById('al-list');if(!box)return;
+  const N=window._alertsN||20;
+  let due=(window._alertsDue||[]).filter(d=>{
+    if(staffF&&d.staff_id!==staffF)return false;
+    if(svcF&&d.service_id!==svcF)return false;
+    if(fromF&&d.ultima<fromF)return false;
+    if(toF&&d.ultima>toF)return false;
+    return true;
+  });
+  if(!due.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">No hay clientas pendientes con esos filtros. 🎉</div></div>';return;}
   const ids=due.map(d=>d.client_id);
   const {data:cs}=await sb.from('clients').select('id,full_name,phone').in('id',ids);
   const byId={};(cs||[]).forEach(c=>byId[c.id]=c);
-  let html='<div style="font-size:13px;color:var(--ink-2);margin-bottom:14px">Clientas con '+N+'+ días desde su último servicio. Configurable en Ajustes.</div><div class="cl-panel">';
+  let html='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">'+due.length+' clientas · '+N+'+ días desde último servicio · más reciente primero</div><div class="cl-panel">';
   due.forEach(d=>{
     const c=byId[d.client_id];if(!c)return;
+    const sv=services.find(s=>s.id===d.service_id);
+    const st=staff.find(s=>s.id===d.staff_id);
     html+='<div class="cl-row"><div class="avatar">'+(c.full_name[0]||'·').toUpperCase()+'</div>'
-      +'<div onclick="openFicha(\''+c.id+'\')" style="cursor:pointer"><div class="nm">'+c.full_name+'</div><div class="meta">Hace '+d.dias+' días · '+(c.phone||'sin teléfono')+'</div></div>'
-      +'<button class="badge" style="border:none;cursor:pointer" onclick="waRetoque(\''+c.id+'\')">WhatsApp →</button></div>';
+      +'<div onclick="openFicha(\''+c.id+'\')" style="cursor:pointer;flex:1"><div class="nm">'+c.full_name+'</div>'
+      +'<div class="meta">Hace '+d.dias+' días'+(st?' · '+st.full_name.split(' ')[0]:'')+(sv?' · '+sv.name:'')+'</div></div>'
+      +'<button class="badge" style="border:none;cursor:pointer" onclick="waRetoque(\''+c.id+'\')">✉️ WhatsApp</button></div>';
   });
   html+='</div>';
   box.innerHTML=html;
@@ -1908,14 +2011,50 @@ async function renderTeam(){
   box.innerHTML='<div class="cl-empty">Cargando equipo…</div>';
   const {data}=await sb.from('staff').select('*').eq('company_id',me.company_id).eq('active',true).order('full_name');
   teamCache=data||[];
+  // Calcular indicadores de retorno del mes actual
+  const now=new Date();
+  const mesIni=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+  const mesFin=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59).toISOString();
+  const {data:apptsMes}=await sb.from('appointments')
+    .select('id,client_id,staff_id,service_id,starts_at,status')
+    .eq('company_id',me.company_id)
+    .gte('starts_at',mesIni).lte('starts_at',mesFin)
+    .in('status',['completado','completada','done','finalizado']);
+  // Citas del mes anterior para saber quiénes eran clientas previas
+  const mesAntIni=new Date(now.getFullYear(),now.getMonth()-1,1).toISOString();
+  const {data:apptsAnt}=await sb.from('appointments')
+    .select('client_id,staff_id')
+    .eq('company_id',me.company_id)
+    .gte('starts_at',mesAntIni).lt('starts_at',mesIni);
+  // IDs de servicios de arreglo/corrección
+  const repairIds=new Set(services.filter(s=>/arreglo|correc|retoque|reparac/i.test(s.name)).map(s=>s.id));
+  // Calcular por manicurista
+  const retornoMap={};
+  (teamCache).forEach(s=>{
+    const citasMes=(apptsMes||[]).filter(a=>a.staff_id===s.id);
+    const clientesMes=new Set(citasMes.map(a=>a.client_id));
+    const clientesAnt=new Set((apptsAnt||[]).filter(a=>a.staff_id===s.id).map(a=>a.client_id));
+    const retornaron=[...clientesMes].filter(id=>clientesAnt.has(id)).length;
+    const arreglos=citasMes.filter(a=>repairIds.has(a.service_id)).length;
+    retornoMap[s.id]={total:clientesMes.size,retornaron,arreglos,
+      pct:clientesMes.size>0?Math.round(retornaron/clientesMes.size*100):0,
+      pctArreglo:citasMes.length>0?Math.round(arreglos/citasMes.length*100):0};
+  });
+  window._retornoMap=retornoMap;
   const {data:sal}=await sb.from('staff_salary').select('staff_id,monthly_salary').eq('company_id',me.company_id);
   staffSalaries={};(sal||[]).forEach(s=>staffSalaries[s.staff_id]=Number(s.monthly_salary));
   if(!teamCache.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">Aún no hay colaboradores. Crea el primero con “＋ Nuevo colaborador”.</div></div>';return;}
-  box.innerHTML='<div class="cl-panel">'+teamCache.map(s=>
-    '<div class="cl-row" onclick="openStaff(\''+s.id+'\')"><div class="avatar">'+(s.full_name[0]||'·').toUpperCase()+'</div>'
-    +'<div><div class="nm">'+s.full_name+'</div><div class="meta">'+(s.position||'—')+(s.dni?' · DNI '+s.dni:'')+'</div></div>'
-    +'<div class="badge" style="background:var(--cloud);color:var(--ink-2)">S/'+(staffSalaries[s.id]||0)+'</div></div>'
-  ).join('')+'</div>';
+  box.innerHTML='<div class="cl-panel">'+teamCache.map(s=>{
+    const r=(window._retornoMap||{})[s.id]||{};
+    const salBadge='<div class="badge" style="background:var(--cloud);color:var(--ink-2)">S/'+(staffSalaries[s.id]||0)+'</div>';
+    const retBadge=r.total>0?('<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:90px">'
+      +'<span class="badge" style="background:#e8f5ec;color:#2f7d4f">↩ '+r.pct+'% retorno</span>'
+      +(r.arreglos>0?'<span class="badge" style="background:#fdecea;color:#b1373a;font-size:10.5px">🔧 '+r.arreglos+' arreglos</span>':'')+'</div>'):salBadge;
+    return '<div class="cl-row" onclick="openStaff(\''+s.id+'\')">'
+      +'<div class="avatar">'+(s.full_name[0]||'·').toUpperCase()+'</div>'
+      +'<div style="flex:1"><div class="nm">'+s.full_name+'</div><div class="meta">'+(s.position||'—')+(s.dni?' · DNI '+s.dni:'')+(r.total>0?' · '+r.total+' citas mes':'')+'</div></div>'
+      +retBadge+'</div>';
+  }).join('')+'</div>';
 }
 async function openStaff(id){
   teamStaffId=id;
@@ -2002,12 +2141,70 @@ async function editStaff(id){
   document.getElementById('sf-cend').value=s.contract_end||'';
   document.getElementById('sf-del').style.display='';
   buildSfDays();
+  // Cargar acceso existente si tiene
+  const email=s.email||'';
+  document.getElementById('sf-login-email').value='';
+  document.getElementById('sf-login-pass').value='';
+  if(email){
+    const {data:usr}=await sb.from('app_users').select('id,role,active').eq('company_id',me.company_id).eq('email',email).limit(1);
+    if(usr&&usr.length>0){
+      document.getElementById('sf-login-email').value=email;
+      document.getElementById('sf-login-role').value=usr[0].role||'manicurista';
+      document.getElementById('sf-login-active-wrap').style.display='';
+      document.getElementById('sf-login-active').value=usr[0].active!==false?'1':'0';
+      document.getElementById('sf-login-hint').textContent='Ya tiene acceso. Deja la contraseña vacía para no cambiarla.';
+    }
+  }
   document.getElementById('staffModal').classList.add('show');
 }
 function buildSfDays(){
   document.getElementById('sf-days').innerHTML=DAYKEYS.map(([k,l])=>'<button type="button" class="comp'+(sfDays.has(k)?' on':'')+'" onclick="toggleSfDay(this,\''+k+'\')">'+l+'</button>').join('');
 }
 function toggleSfDay(el,k){if(sfDays.has(k)){sfDays.delete(k);el.classList.remove('on');}else{sfDays.add(k);el.classList.add('on');}}
+function genStaffPass(){
+  const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#';
+  let p='';for(let i=0;i<10;i++)p+=chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('sf-login-pass').value=p;
+  document.getElementById('sf-login-pass').type='text';
+  setTimeout(()=>{const el=document.getElementById('sf-login-pass');if(el)el.type='password';},3000);
+}
+function onDepositChange(){
+  const price=Number(document.getElementById('f-price').value||0);
+  const dep=Number(document.getElementById('f-deposit').value||0);
+  const bal=Math.max(0,price-dep);
+  const balEl=document.getElementById('f-balance');
+  if(dep>0&&!balEl.dataset.touched)balEl.value=bal||'';
+  updatePayStatus();
+}
+function onBalanceChange(){
+  document.getElementById('f-balance').dataset.touched='1';
+  updatePayStatus();
+}
+function updatePayStatus(){
+  const price=Number(document.getElementById('f-price').value||0);
+  const dep=Number(document.getElementById('f-deposit').value||0);
+  const bal=Number(document.getElementById('f-balance').value||0);
+  const paid=dep+bal;
+  const el=document.getElementById('f-pay-status');
+  if(!el)return;
+  if(dep===0&&bal===0){el.style.display='none';return;}
+  el.style.display='block';
+  const depM=document.getElementById('f-dep-method').value;
+  const balM=document.getElementById('f-bal-method').value;
+  const fmtM=m=>m?({yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS',transferencia:'Transferencia'}[m]||m):'';
+  let txt='';
+  if(dep>0)txt+='Seña S/'+dep+(depM?' ('+fmtM(depM)+')':'');
+  if(dep>0&&bal>0)txt+=' + ';
+  if(bal>0)txt+='Saldo S/'+bal+(balM?' ('+fmtM(balM)+')':'');
+  if(price>0){
+    const resto=price-paid;
+    if(paid>=price)txt+=' ✓ Pagado completo';
+    else if(paid>0)txt+=' · Falta S/'+resto;
+  }
+  el.textContent=txt;
+  // sync hidden f-paymethod for backward compat
+  document.getElementById('f-paymethod').value=depM||balM||'';
+}
 async function saveStaff(){
   const name=document.getElementById('sf-name').value.trim();
   if(!name){banner('El nombre es obligatorio.','err');return;}
@@ -2031,7 +2228,37 @@ async function saveStaff(){
   const salary=Number(document.getElementById('sf-salary').value||0);
   await sb.from('staff_salary').upsert({staff_id:sid,company_id:me.company_id,monthly_salary:salary},{onConflict:'staff_id'});
   btn.disabled=false;btn.textContent='Guardar';
-  banner('Colaborador guardado.','ok');closeAll();
+  // Crear/actualizar acceso al sistema si se llenó el correo
+  const loginEmail=document.getElementById('sf-login-email').value.trim();
+  const loginPass=document.getElementById('sf-login-pass').value.trim();
+  const loginRole=document.getElementById('sf-login-role').value;
+  const loginActive=document.getElementById('sf-login-active')?.value!=='0';
+  if(loginEmail){
+    // Verificar si ya tiene acceso
+    const {data:existing}=await sb.from('app_users').select('id,auth_uid').eq('company_id',me.company_id).eq('email',loginEmail).limit(1);
+    if(existing&&existing.length>0){
+      // Actualizar rol y estado
+      await sb.from('app_users').update({role:loginRole,full_name:name,active:loginActive}).eq('id',existing[0].id);
+      if(loginPass&&loginPass.length>=6){
+        try{
+          const resp=await fetch(SUPABASE_URL+'/functions/v1/update-user',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sb.supabaseKey},body:JSON.stringify({user_id:existing[0].auth_uid,password:loginPass})});
+          const out=await resp.json();
+          if(out.error)banner('Perfil guardado. Contraseña: '+out.error,'err');
+          else banner('Colaborador y acceso actualizados.','ok');
+        }catch(e){banner('Colaborador guardado (contraseña no actualizada).','ok');}
+      } else {banner('Colaborador y acceso actualizados.','ok');}
+    } else if(loginPass&&loginPass.length>=6){
+      // Crear nuevo acceso
+      const {data:authData,error:authErr}=await sb.auth.signUp({email:loginEmail,password:loginPass,options:{data:{full_name:name,role:loginRole,company_id:me.company_id,location_id:me.location_id}}});
+      if(authErr){banner('Colaborador guardado pero error al crear acceso: '+authErr.message,'err');}
+      else{
+        const uid=authData?.user?.id;
+        if(uid){await sb.from('app_users').insert({auth_uid:uid,full_name:name,email:loginEmail,role:loginRole,company_id:me.company_id,location_id:me.location_id,active:true});}
+        banner('Colaborador creado con acceso al sistema. Anota: '+loginEmail+' / '+loginPass,'ok');
+      }
+    } else {banner('Escribe una contraseña (mín. 6 caracteres) para crear el acceso.','err');}
+  } else {banner('Colaborador guardado.','ok');}
+  closeAll();
   staff=((await sb.from('staff').select('*').eq('active',true).order('full_name')).data||[]).filter(s=>(s.position||'manicurista')==='manicurista');
   if(editingStaffId&&teamStaffId)openStaff(teamStaffId);else renderTeam();
 }
