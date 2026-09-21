@@ -832,7 +832,7 @@ function initSidebar(){
 }
 async function boot(){
   const {data:{user}}=await sb.auth.getUser();
-  const {data:prof,error:pe}=await sb.from('app_users').select('id,role,full_name,company_id,location_id').eq('auth_uid',user.id).single();
+  const {data:prof,error:pe}=await sb.from('app_users').select('id,role,full_name,company_id,location_id,staff_id').eq('auth_uid',user.id).single();
   if(pe||!prof){banner('Tu usuario entró pero no está enlazado a una empresa (Tarea C, paso 5).','err');return;}
   me=prof;
   let locName='NailTopia';
@@ -887,8 +887,10 @@ async function loadDay(){
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
-    const myStaff=staff.find(s=>s.email===me.email||(s.full_name&&s.full_name===me.full_name));
-    if(myStaff)q=q.eq('staff_id',myStaff.id);
+    // Usar staff_id directo del perfil (más confiable que buscar por nombre/email)
+    const myStaffId=me.staff_id||(staff.find(s=>s.email===me.email)?.id)||(staff.find(s=>s.full_name===me.full_name)?.id);
+    if(myStaffId){q=q.eq('staff_id',myStaffId);}
+    else{q=q.eq('staff_id','00000000-0000-0000-0000-000000000000');} // no encontró → cero citas (más seguro que ver todo)
   }
   const {data,error}=await q;
   if(error){banner('No se pudieron leer las citas: '+error.message,'err');appts=[];}else appts=data||[];
@@ -925,8 +927,9 @@ async function loadWeek(){
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
-    const myStaff=staff.find(s=>s.email===me.email||(s.full_name&&s.full_name===me.full_name));
-    if(myStaff)q=q.eq('staff_id',myStaff.id);
+    const myStaffId=me.staff_id||(staff.find(s=>s.email===me.email)?.id)||(staff.find(s=>s.full_name===me.full_name)?.id);
+    if(myStaffId){q=q.eq('staff_id',myStaffId);}
+    else{q=q.eq('staff_id','00000000-0000-0000-0000-000000000000');}
   }
   const {data,error}=await q;
   if(error){banner('No se pudieron leer las citas: '+error.message,'err');appts=[];}else appts=data||[];
@@ -1014,8 +1017,9 @@ function renderGrid(){
   // manicurista: solo su propia columna
   let manis;
   if(me.role==='manicurista'){
-    const myStaff=staff.find(s=>s.email===me.email||(s.full_name&&s.full_name===me.full_name));
-    manis=myStaff?[myStaff]:[{id:null,full_name:me.full_name}];
+    const myStaffId=me.staff_id||(staff.find(s=>s.email===me.email)?.id)||(staff.find(s=>s.full_name===me.full_name)?.id);
+    const myStaff=staff.find(s=>s.id===myStaffId);
+    manis=myStaff?[myStaff]:[{id:myStaffId||null,full_name:me.full_name}];
   }else{
     manis=staff.length?staff:[{id:null,full_name:'(sin equipo)'}];
   }
