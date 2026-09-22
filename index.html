@@ -399,6 +399,20 @@ textarea.fin{resize:vertical;min-height:54px}
 .att-legend span{display:inline-flex;align-items:center;gap:5px}
 .att-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
 .pay-note{font-size:12px;border-radius:9px;padding:9px 11px;margin:10px 0 2px;line-height:1.45}
+.fu-count{display:inline-block;min-width:18px;margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--rose-tint);color:var(--rose-deep);font-size:11px;font-weight:700}
+.fu-count:empty{display:none}
+.fu-row.sent{opacity:.45}
+.fu-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.src-chip{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:7px;background:#eef2fb;color:#3a5a99;margin-left:6px;vertical-align:middle}
+.pack-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;font-size:13px;cursor:pointer}
+.pack-opt input{accent-color:var(--rose-deep)}
+.seg-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg-btns button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.seg-btns button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mini-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-tbl th{text-align:left;font-weight:600;color:var(--ink-3);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mini-tbl td{padding:7px 6px;border-bottom:1px solid var(--line-faint);vertical-align:top}
+.tbl-wrap{overflow-x:auto}
 /* ===== Vista lista mobile (agenda día) ===== */
 .cal-list{display:flex;flex-direction:column}
 .cal-list-empty{padding:50px 20px;text-align:center;color:var(--ink-3);font-size:13.5px}
@@ -519,7 +533,8 @@ textarea.fin{resize:vertical;min-height:54px}
       <div class="flbl">Clienta</div>
       <input class="fin" id="f-client" placeholder="Busca por nombre o crea una nueva" oninput="searchClients(this.value)" autocomplete="off">
       <div id="f-clientResults"></div>
-      <input class="fin" id="f-phone" placeholder="Teléfono (si es nueva, ej. +51987654321)" style="margin-top:6px">
+      <input class="fin" id="f-phone" placeholder="Teléfono (si es nueva, ej. 987654321)" style="margin-top:6px">
+      <select class="fin" id="f-source" style="margin-top:6px;display:none" title="¿Cómo nos conoció?"></select>
       <div class="flbl">Manicurista</div>
       <select class="fin" id="f-staff"></select>
       <div class="flbl">Servicio</div>
@@ -531,6 +546,7 @@ textarea.fin{resize:vertical;min-height:54px}
       <div class="adv-body" id="f-adv">
         <div class="flbl">Precio total (S/)</div>
         <input class="fin" id="f-price" type="number" min="0" step="1" placeholder="0" oninput="this.dataset.touched='1'">
+        <div id="f-pack-box" style="display:none;margin-top:4px"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
           <div>
             <div class="flbl" style="margin-top:0">Separación recibida (S/)</div>
@@ -549,14 +565,16 @@ textarea.fin{resize:vertical;min-height:54px}
             <div class="flbl" style="margin-top:0">Saldo cobrado (S/)</div>
             <input class="fin" id="f-balance" type="number" min="0" step="1" placeholder="0" oninput="onBalanceChange()">
             <div class="flbl" style="margin-top:8px">Método saldo</div>
-            <select class="fin" id="f-bal-method">
+            <select class="fin" id="f-bal-method" onchange="onBalMethodChange()">
               <option value="">— pendiente —</option>
               <option value="yape">Yape</option>
               <option value="plin">Plin</option>
               <option value="efectivo">Efectivo</option>
               <option value="tarjeta">POS / Tarjeta</option>
               <option value="transferencia">Transferencia</option>
+              <option value="giftcard">Gift card</option>
             </select>
+            <input class="fin" id="f-gc-code" placeholder="Código (ej. NT-8K2P4Q)" style="display:none;margin-top:6px;text-transform:uppercase">
           </div>
         </div>
         <div id="f-pay-status" style="font-size:12px;color:var(--ink-3);margin-top:6px;padding:6px 10px;background:var(--cloud);border-radius:8px;display:none"></div>
@@ -585,6 +603,7 @@ textarea.fin{resize:vertical;min-height:54px}
         <div><div class="flbl">Correo</div><input class="fin" id="cf-email" type="email"></div>
         <div><div class="flbl">Cumpleaños</div><input class="fin" id="cf-bday" type="date"></div>
         <div><div class="flbl">Instagram</div><input class="fin" id="cf-ig" placeholder="@usuario"></div>
+        <div><div class="flbl">¿Cómo nos conoció?</div><select class="fin" id="cf-source"></select></div>
         <div><div class="flbl">Distrito</div><input class="fin" id="cf-district"></div>
         <div><div class="flbl">Trabajo</div><input class="fin" id="cf-work"></div>
         <div class="full"><div class="flbl">Notas generales</div><textarea class="fin" id="cf-notes" placeholder="Ej. Alérgica a cierto esmalte"></textarea></div>
@@ -743,6 +762,7 @@ textarea.fin{resize:vertical;min-height:54px}
         <div style="flex:1"><div class="flbl">Precio (S/)</div><input class="fin" id="svc-price" type="number" min="0" step="1"></div>
         <div style="flex:1"><div class="flbl">Duración (min)</div><input class="fin" id="svc-min" type="number" min="15" step="15"></div>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="svc-repair"> Es una reparación (cuenta como arreglo en Reportes y Equipo)</label>
     </div>
     <div class="modal-actions">
       <button class="ma del" id="svc-del" onclick="delService()" style="display:none">🗑</button>
@@ -905,7 +925,7 @@ async function loadDay(){
   renderMiniCal();renderDayLabel();
   const start=new Date(curDate);start.setHours(0,0,0,0);
   const end=new Date(curDate);end.setHours(23,59,59,999);
-  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,note_internal').gte('starts_at',start.toISOString()).lte('starts_at',end.toISOString());
+  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,note_internal,booked_via,source,client_package_id').gte('starts_at',start.toISOString()).lte('starts_at',end.toISOString());
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
@@ -945,7 +965,7 @@ async function loadWeek(){
   const {mon,sun}=weekBounds(curDate);
   document.getElementById('dayLabel').textContent='Semana del '+mon.getDate()+' '+MONS[mon.getMonth()].slice(0,3);
   document.getElementById('pgSub').textContent='Semana del '+mon.getDate()+' al '+sun.getDate()+' de '+MONS[sun.getMonth()]+' '+sun.getFullYear();
-  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared').gte('starts_at',mon.toISOString()).lte('starts_at',sun.toISOString());
+  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,booked_via,source,client_package_id').gte('starts_at',mon.toISOString()).lte('starts_at',sun.toISOString());
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
@@ -1082,7 +1102,7 @@ function renderGrid(){
         +'data-id="'+a.id+'" ondragstart="dragStart(event,\''+a.id+'\')" ondragend="dragEnd(event)" '
         +'ontouchstart="apptTouchStart(event,\''+a.id+'\')" ontouchmove="apptTouchMove(event)" ontouchend="apptTouchEnd(event)" '
         +'onclick="event.stopPropagation();openForm(\''+a.id+'\')">'
-        +'<div class="c-nm">'+a._client+'</div>'
+        +'<div class="c-nm">'+(a.booked_via==='landing'?'🌐 ':'')+a._client+'</div>'
         +'<div class="c-sv">'+(sv?(sv.name+(sv.system_type?' · '+sv.system_type:'')):'Servicio')+'</div>'
         +'<div class="c-hr">'+fmtHr(s)+' – '+fmtHr(e)+'</div></div>';
     });
@@ -1329,7 +1349,7 @@ function buildApptSummaryHtml(a){
     +(svSys?row('Sistema / Técnica', svSys):'')
     +(compsNames.length?row('Complementos', compsNames.join(', ')):'')
     +row('Total', precio)
-    +row('Pago', pagado)
+    +row('Pago', pagado)+(a.client_package_id?row('Paquete','Usa una sesión de paquete'):'')+(a.booked_via==='landing'?row('Reserva','🌐 Hecha desde la web'+(a.source?' · '+esc2(a.source):'')):'')
     +notaShared
     +notaInternal;
 }
@@ -1442,6 +1462,9 @@ function openForm(id,forceEdit){
   document.querySelectorAll('.comp').forEach(c=>c.classList.remove('on'));
   document.getElementById('f-clientResults').innerHTML='';
   document.getElementById('f-phone').value='';
+  {const fsrc=document.getElementById('f-source');fsrc.style.display='none';fsrc.value='';
+   const gcc=document.getElementById('f-gc-code');gcc.style.display='none';gcc.value='';gcc.placeholder='Código (ej. NT-8K2P4Q)';
+   window._formHadGift=false;loadFormPackages(null,null);}
   document.getElementById('f-note-shared').value='';
   document.getElementById('f-note-internal').value='';
   const pf=document.getElementById('f-price');pf.value='';delete pf.dataset.touched;pf.oninput=()=>{pf.dataset.touched='1';};
@@ -1471,6 +1494,7 @@ function openForm(id,forceEdit){
     if(et.querySelector('option[value="'+ev+'"]'))et.value=ev;
     endManual=true; // respeta la duración guardada de esa cita
     selClient={id:a.client_id,name:a._client};
+    loadFormPackages(a.client_id,a.client_package_id||null);
     document.getElementById('f-client').value=a._client||'';
     document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">✓ '+(a._client||'')+'</div>';
     pickStatus(normStatus(a.status)||'confirmado');
@@ -1478,18 +1502,18 @@ function openForm(id,forceEdit){
     document.getElementById('f-note-internal').value=a.note_internal||'';
     if(a.price!=null && Number(a.price)>0){pf.value=a.price;pf.dataset.touched='1';}
     // respeta el estado de pago realmente guardado (pickStatus pudo forzar "Sí")
-    // cargar pagos existentes (separación/saldo)
-    sb.from('payments').select('total,method,payment_type').eq('appointment_id',a.id).order('payment_type').then(({data})=>{
+    // cargar pagos existentes (separación / saldo / gift card)
+    sb.from('payments').select('total,method,payment_type').eq('appointment_id',a.id).then(({data})=>{
       if(!data||!data.length)return;
+      let depT=0,depM='',balT=0,balM='';
       data.forEach(p=>{
-        if(p.payment_type==='separacion'||(!p.payment_type&&data.indexOf(p)===0)){
-          const d=document.getElementById('f-deposit');if(d)d.value=p.total||'';
-          const dm=document.getElementById('f-dep-method');if(dm)dm.value=p.method||'';
-        } else {
-          const b=document.getElementById('f-balance');if(b)b.value=p.total||'';
-          const bm=document.getElementById('f-bal-method');if(bm)bm.value=p.method||'';
-        }
+        if(p.payment_type==='separacion'){depT+=Number(p.total||0);depM=p.method;}
+        else{balT+=Number(p.total||0);balM=(balM==='giftcard')?balM:p.method;}
       });
+      if(depT>0){document.getElementById('f-deposit').value=depT;document.getElementById('f-dep-method').value=depM||'';}
+      if(balT>0){const b=document.getElementById('f-balance');b.value=balT;b.dataset.touched='1';document.getElementById('f-bal-method').value=balM||'';}
+      window._formHadGift=data.some(p=>p.method==='giftcard');
+      if(window._formHadGift){const g=document.getElementById('f-gc-code');g.style.display='';g.placeholder='Gift card ya aplicada';}
       updatePayStatus();
     });
     (a._comps||[]).forEach(cid=>{selComps.add(cid);const el=document.querySelector('.comp[data-id="'+cid+'"]');if(el)el.classList.add('on');});
@@ -1510,13 +1534,16 @@ function searchClients(q){
   clearTimeout(searchTimer);const box=document.getElementById('f-clientResults');
   if(!q||q.length<2){box.innerHTML='';return;}
   searchTimer=setTimeout(async()=>{
-    const {data}=await sb.from('clients').select('id,full_name,phone').ilike('full_name','%'+q+'%').limit(5);
+    const qq=q.replace(/[,()]/g,' ').trim();const dig=qq.replace(/\D/g,'');
+    let sq=sb.from('clients').select('id,full_name,phone').eq('company_id',me.company_id);
+    sq=dig.length>=4?sq.or('full_name.ilike.%'+qq+'%,phone.ilike.%'+dig+'%'):sq.ilike('full_name','%'+qq+'%');
+    const {data}=await sq.limit(6);
     let h='';(data||[]).forEach(c=>{h+='<div class="client-result" onclick="chooseClient(\''+c.id+'\',\''+c.full_name.replace(/'/g,"\\'")+'\')">'+c.full_name+(c.phone?' · '+c.phone:'')+'</div>';});
     h+='<div class="client-result" style="color:var(--rose-deep)" onclick="chooseNew()">＋ Crear: “'+q+'”</div>';box.innerHTML=h;
   },250);
 }
-function chooseClient(id,nm){selClient={id,name:nm};document.getElementById('f-client').value=nm;document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">✓ '+nm+'</div>';}
-function chooseNew(){selClient={id:null,name:document.getElementById('f-client').value.trim()};document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">＋ Nueva: '+selClient.name+'</div>';}
+function chooseClient(id,nm){selClient={id,name:nm};document.getElementById('f-client').value=nm;document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">✓ '+nm+'</div>';document.getElementById('f-source').style.display='none';loadFormPackages(id,null);}
+function chooseNew(){selClient={id:null,name:document.getElementById('f-client').value.trim()};document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">＋ Nueva: '+selClient.name+'</div>';const fs=document.getElementById('f-source');fs.innerHTML=sourceOptions('').replace('— Sin dato —','¿Cómo nos conoció? (opcional)');fs.style.display='';loadFormPackages(null,null);}
 // Normaliza teléfono: deja solo dígitos (ignora +, espacios, guiones)
 function normPhone(p){const d=(p||'').replace(/\D/g,'');return d.length>9?d.slice(-9):d;}
 // Busca una clienta existente que choque por teléfono o por correo (en la misma empresa).
@@ -1552,6 +1579,13 @@ async function saveForm(){
       return;
     }
   }
+  {
+    const usePk=selectedFormPack();
+    const depV=Number(document.getElementById('f-deposit').value||0), balV=Number(document.getElementById('f-balance').value||0), priceV=Number(document.getElementById('f-price').value||0);
+    if(formStatus==='concluido'&&priceV>0&&!usePk&&depV+balV<=0&&!window._formHadGift){
+      if(!confirm('Vas a marcar la cita como "Asistió" sin registrar ningún pago.\n\n¿Guardar igual? (Cancelar = volver y registrar el pago)'))return;
+    }
+  }
   const btn=document.getElementById('f-save');btn.disabled=true;btn.textContent='Guardando…';
   try{
     let clientId=selClient.id;
@@ -1570,7 +1604,7 @@ async function saveForm(){
         }else{return;}
       }
       if(!clientId){
-        const {data:nc,error:ce}=await sb.from('clients').insert({company_id:me.company_id,full_name:selClient.name,phone}).select('id').single();
+        const {data:nc,error:ce}=await sb.from('clients').insert({company_id:me.company_id,full_name:selClient.name,phone,source:document.getElementById('f-source').value||null,created_by:me.id}).select('id').single();
         if(ce)throw ce;clientId=nc.id;
       }
     }
@@ -1592,7 +1626,8 @@ async function saveForm(){
       price:Number(document.getElementById('f-price').value||0),
       paid:(Number(document.getElementById('f-deposit')?.value||0)+Number(document.getElementById('f-balance')?.value||0))>0,
       note_shared:document.getElementById('f-note-shared').value.trim()||null,
-      note_internal:document.getElementById('f-note-internal').value.trim()||null};
+      note_internal:document.getElementById('f-note-internal').value.trim()||null,
+      client_package_id:selectedFormPack()||null};
     let error;
     let savedId=editingId;
     if(editingId){({error}=await sb.from('appointments').update(payload).eq('id',editingId));}
@@ -1605,28 +1640,15 @@ async function saveForm(){
         const rows=[...selComps].map(cid=>({appointment_id:savedId,complement_id:cid}));
         await sb.from('appointment_complements').insert(rows);
       }
-      // pago: guardar separación y/o saldo con sus métodos
-      const dep=Number(document.getElementById('f-deposit').value||0);
-      const bal=Number(document.getElementById('f-balance').value||0);
-      const depM=document.getElementById('f-dep-method').value;
-      const balM=document.getElementById('f-bal-method').value;
-      const total=Number(document.getElementById('f-price').value||0);
-      await sb.from('payments').delete().eq('appointment_id',savedId);
-      if(dep>0){
-        await sb.from('payments').insert({
-          company_id:me.company_id,location_id:me.location_id,appointment_id:savedId,
-          total:dep,method:depM||'yape',amount_received:dep,payment_type:'separacion',created_by:me.id
-        });
-      }
-      if(bal>0){
-        await sb.from('payments').insert({
-          company_id:me.company_id,location_id:me.location_id,appointment_id:savedId,
-          total:bal,method:balM||'yape',amount_received:bal,payment_type:'saldo',created_by:me.id
-        });
-      }
-      // marcar como pagado si suma = precio
-      if(dep+bal>=total&&total>0){
-        await sb.from('appointments').update({paid:true}).eq('id',savedId);
+      // pagos: actualiza separación/saldo sin perder su fecha real; canjea gift card si corresponde
+      try{
+        const paidTotal=await syncApptPayments(savedId,clientId);
+        const priceV=Number(document.getElementById('f-price').value||0);
+        const paidFlag=!!selectedFormPack()||(priceV>0?paidTotal>=priceV:paidTotal>0);
+        await sb.from('appointments').update({paid:paidFlag}).eq('id',savedId);
+      }catch(pe){
+        banner('La cita se guardó, pero el pago no: '+(pe.message||pe),'err');
+        closeAll();loadDay();btn.disabled=false;btn.textContent=editingId?'Guardar cambios':'Guardar cita';return;
       }
     }
     banner(editingId?'Cita actualizada.':'Cita creada.','ok');closeAll();loadDay();
@@ -1665,7 +1687,7 @@ function goPage(p){
   document.querySelectorAll('#nav2 .nav-item').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===p));
   if(p==='agenda'){document.getElementById('pgTitle').textContent='Agenda';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="goToday()">Hoy</button>';renderDayLabel();}
   else if(p==='clients'){document.getElementById('pgTitle').textContent='Clientas';document.getElementById('pgSub').textContent='Base de datos de clientas';document.getElementById('topActions').innerHTML=(me.role==='admin'?'<button class="pill-btn" onclick="exportClientas()">⬇ Excel</button>':'')+'<button class="pill-btn dark" onclick="newClient()">＋ Nueva clienta</button>';renderClientsList('');}
-  else if(p==='alerts'){document.getElementById('pgTitle').textContent='Alertas de retoque';document.getElementById('pgSub').textContent='Clientas listas para volver';document.getElementById('topActions').innerHTML='';renderAlerts();}
+  else if(p==='alerts'){document.getElementById('pgTitle').textContent='Alertas y seguimiento';document.getElementById('pgSub').textContent='Mensajes pendientes para que tus clientas vuelvan';document.getElementById('topActions').innerHTML='';renderAlerts();}
   else if(p==='insumos'){document.getElementById('pgTitle').textContent='Insumos';document.getElementById('pgSub').textContent='Control de compras de insumos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="openInsumo()">＋ Registrar compra</button>';renderInsumos();}
   else if(p==='team'){document.getElementById('pgTitle').textContent='Equipo';document.getElementById('pgSub').textContent='Colaboradores, asistencia y sueldos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="newStaff()">＋ Nuevo colaborador</button>';renderTeam();}
   else if(p==='treasury'){document.getElementById('pgTitle').textContent='Tesorería';document.getElementById('pgSub').textContent='Caja, gastos y cierre de mes';document.getElementById('topActions').innerHTML='';renderTreasury();}
@@ -1780,10 +1802,12 @@ function renderFicha(c,stats,hist,rels,relNames,coms){
       +'<div class="kv"><span class="k">Correo</span><span class="v">'+(c.email||'—')+'</span></div>'
       +'<div class="kv"><span class="k">Cumpleaños</span><span class="v">'+(c.birthdate?fmtDate(c.birthdate):'—')+'</span></div>'
       +'<div class="kv"><span class="k">Instagram</span><span class="v">'+(c.instagram||'—')+'</span></div>'
+      +'<div class="kv"><span class="k">Cómo nos conoció</span><span class="v">'+(c.source?esc2(c.source):'—')+(c.utm_campaign?'<div style="font-size:11px;color:var(--ink-3)">Campaña: '+esc2(c.utm_campaign)+'</div>':'')+'</span></div>'
       +'<div class="kv"><span class="k">Distrito</span><span class="v">'+(c.district||'—')+'</span></div>'
       +'<div class="kv"><span class="k">Trabajo</span><span class="v">'+(c.workplace||'—')+'</span></div>'
       +(c.notes?'<div style="font-size:12.5px;color:var(--ink-2);margin-top:8px;background:var(--cloud);padding:9px 11px;border-radius:9px">'+c.notes+'</div>':'')
     +'</div></div>'
+    +'<div class="card"><div class="card-h">Paquetes<span class="add" onclick="openSellPackage(\''+c.id+'\')">＋ Vender</span></div><div class="card-b" id="fi-packs"><div style="color:var(--ink-3);font-size:13px">Cargando…</div></div></div>'
     +'<div class="card"><div class="card-h">Familia / relaciones</div><div class="card-b">'+relHtml
       +'<div class="mini-form"><select class="fin" id="rel-type"><option value="mamá">mamá</option><option value="hija">hija</option><option value="hermana">hermana</option><option value="prima">prima</option><option value="tía">tía</option><option value="sobrina">sobrina</option><option value="amiga">amiga</option></select>'
       +'<input class="fin" id="rel-name" placeholder="Nombre o celular de la familiar" oninput="searchRel(this.value)" autocomplete="off"></div>'
@@ -1792,6 +1816,7 @@ function renderFicha(c,stats,hist,rels,relNames,coms){
     +'<div class="card"><div class="card-h">Comentarios</div><div class="card-b">'+comHtml
       +'<div class="mini-form"><input class="fin" id="com-text" placeholder="Ej. No limar muy fuerte"><button class="pill-btn dark" onclick="addComment()">+</button></div></div></div>'
   +'</div></div></div>';
+  loadFichaPackages(c.id);
 }
 
 /* ---- Historial completo (popup ancho tipo tabla) ---- */
@@ -1864,6 +1889,7 @@ function newClient(){
   editingClientId=null;
   document.getElementById('cf-title').textContent='Nueva clienta';
   ['cf-name','cf-phone','cf-email','cf-bday','cf-ig','cf-district','cf-work','cf-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cf-source').innerHTML=sourceOptions('');
   document.getElementById('clientModal').classList.add('show');
 }
 async function editClient(id){
@@ -1879,6 +1905,7 @@ async function editClient(id){
   document.getElementById('cf-district').value=full.district||'';
   document.getElementById('cf-work').value=full.workplace||'';
   document.getElementById('cf-notes').value=full.notes||'';
+  document.getElementById('cf-source').innerHTML=sourceOptions(full.source||'');
   document.getElementById('clientModal').classList.add('show');
 }
 async function saveClient(){
@@ -1902,7 +1929,8 @@ async function saveClient(){
     instagram:document.getElementById('cf-ig').value.trim()||null,
     district:document.getElementById('cf-district').value.trim()||null,
     workplace:document.getElementById('cf-work').value.trim()||null,
-    notes:document.getElementById('cf-notes').value.trim()||null
+    notes:document.getElementById('cf-notes').value.trim()||null,
+    source:document.getElementById('cf-source').value||null
   };
   let error,newId=editingClientId;
   if(editingClientId){({error}=await sb.from('clients').update(payload).eq('id',editingClientId));}
@@ -1974,18 +2002,21 @@ async function addComment(){
 async function delComment(id){const {error}=await sb.from('client_comments').delete().eq('id',id);if(error){banner(error.message,'err');return;}openFicha(fichaId);}
 
 /* ---- Alertas de retoque ---- */
-async function renderAlerts(){
-  const box=document.getElementById('page-alerts');
+async function renderRetoqueTab(){
+  const box=document.getElementById('fu-body');
   box.innerHTML='<div class="cl-empty">Calculando alertas…</div>';
-  const {data:cfg}=await sb.from('alerts_config').select('retouch_days').eq('company_id',me.company_id).limit(1);
-  const N=(cfg&&cfg[0])?cfg[0].retouch_days:20;
-  const {data:stats,error}=await sb.from('client_stats').select('client_id,ultima_visita,visitas,last_staff_id,last_service_id').eq('company_id',me.company_id);
+  const cfgA=await getAlertsCfg();
+  const N=cfgA.retouch_days||20, DORM=cfgA.dormant_days||45;
+  let stats,error;
+  try{stats=await fetchAll(()=>sb.from('client_stats').select('client_id,ultima_visita,visitas,last_staff_id,last_service_id').eq('company_id',me.company_id).not('ultima_visita','is',null));}catch(e){error=e;}
   if(error){box.innerHTML='<div class="cl-empty">Error: '+error.message+'</div>';return;}
+  const [futSet,doneSet]=await Promise.all([futureClientSet(),followupKeySet('retoque')]);
   const now=new Date();
   let due=(stats||[]).filter(s=>s.ultima_visita).map(s=>{
     const dias=Math.floor((now-new Date(s.ultima_visita))/86400000);
     return {client_id:s.client_id,dias,ultima:s.ultima_visita,staff_id:s.last_staff_id,service_id:s.last_service_id};
-  }).filter(x=>x.dias>=N).sort((a,b)=>a.dias-b.dias);
+  }).filter(x=>x.dias>=N&&x.dias<DORM&&!futSet.has(x.client_id)&&!doneSet.has(x.client_id+'|'+String(x.ultima).slice(0,10))).sort((a,b)=>a.dias-b.dias);
+  fuSetCount('retoque',due.length);
   const staffOpts=staff.map(s=>'<option value="'+s.id+'">'+s.full_name+'</option>').join('');
   const svcOpts=services.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
   box.innerHTML=
@@ -2000,7 +2031,7 @@ async function renderAlerts(){
     +'<button class="mini-btn" onclick="applyAlertFilters()">Filtrar</button>'
     +'</div>'
     +'<div id="al-list"></div>';
-  window._alertsDue=due;window._alertsN=N;
+  window._alertsDue=due;window._alertsN=N;window._alertsDorm=DORM;
   applyAlertFilters();
 }
 async function applyAlertFilters(){
@@ -2019,21 +2050,21 @@ async function applyAlertFilters(){
   });
   if(!due.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">No hay clientas pendientes con esos filtros. 🎉</div></div>';return;}
   const ids=due.map(d=>d.client_id);
-  const {data:cs}=await sb.from('clients').select('id,full_name,phone').in('id',ids);
-  const byId={};(cs||[]).forEach(c=>byId[c.id]=c);
-  let html='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">'+due.length+' clientas · '+N+'+ días desde último servicio · más reciente primero</div><div class="cl-panel">';
+  const byId=await clientMap(ids);
+  let html='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">'+due.length+' clientas · '+N+'+ días sin venir (hasta '+(window._alertsDorm||45)+') · sin cita futura · más reciente primero</div><div class="cl-panel">';
   due.forEach(d=>{
     const c=byId[d.client_id];if(!c)return;
     const sv=services.find(s=>s.id===d.service_id);
     const st=staff.find(s=>s.id===d.staff_id);
     const diasColor=d.dias>=45?'#b1373a':d.dias>=30?'#c17f3a':'#2f7d4f';
     const diasBg=d.dias>=45?'#fdecea':d.dias>=30?'#fdf3e8':'#e8f5ec';
-    html+='<div class="cl-row"><div class="avatar">'+(c.full_name[0]||'·').toUpperCase()+'</div>'
+    const ri=fuReg({kind:'retoque',client_id:c.id,ref_key:String(d.ultima).slice(0,10),phone:c.phone,vars:{nombre:(c.full_name||'').split(' ')[0],dias:d.dias}});
+    html+='<div class="cl-row fu-row" id="fu-r-'+ri+'"><div class="avatar">'+(c.full_name[0]||'·').toUpperCase()+'</div>'
       +'<div onclick="openFicha(\''+c.id+'\')" style="cursor:pointer;flex:1"><div class="nm">'+c.full_name+'</div>'
       +'<div class="meta">'+(c.phone||'sin teléfono')+(st?' · '+st.full_name.split(' ')[0]:'')+(sv?' · '+sv.name:'')+'</div></div>'
       +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'
       +'<span style="background:'+diasBg+';color:'+diasColor+';border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap">'+d.dias+' días sin venir</span>'
-      +'<button class="badge" style="border:none;cursor:pointer;margin:0" onclick="waRetoque(\''+c.id+'\')">✉️ WhatsApp</button>'
+      +fuBtns(ri)
       +'</div></div>';
   });
   html+='</div>';
@@ -2044,7 +2075,7 @@ async function waRetoque(id){
   if(!c||!c.phone){banner('Esta clienta no tiene teléfono registrado.','err');return;}
   const tpl=(await sb.from('wa_templates').select('message').eq('company_id',me.company_id).eq('stage','retoque').limit(1)).data;
   const msg=tpl&&tpl[0]?tpl[0].message:'Hola bella, ¿deseas agendar tu retoque? 💅';
-  window.open('https://wa.me/'+c.phone.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(fillTpl(msg,{nombre:(c.full_name||'').split(' ')[0]})),'_blank');
 }
 /* ===================== EQUIPO / RRHH (admin) ===================== */
 const DAYKEYS=[['mon','Lun'],['tue','Mar'],['wed','Mié'],['thu','Jue'],['fri','Vie'],['sat','Sáb'],['sun','Dom']];
@@ -2063,23 +2094,25 @@ async function renderTeam(){
     .select('id,client_id,staff_id,service_id,starts_at,status')
     .eq('company_id',me.company_id)
     .gte('starts_at',mesIni).lte('starts_at',mesFin)
-    .in('status',['completado','completada','done','finalizado']);
+    .eq('status','concluido');
   // Citas del mes anterior para saber quiénes eran clientas previas
   const mesAntIni=new Date(now.getFullYear(),now.getMonth()-1,1).toISOString();
   const {data:apptsAnt}=await sb.from('appointments')
     .select('client_id,staff_id')
     .eq('company_id',me.company_id)
-    .gte('starts_at',mesAntIni).lt('starts_at',mesIni);
-  // IDs de servicios de arreglo/corrección
-  const repairIds=new Set(services.filter(s=>/arreglo|correc|retoque|reparac/i.test(s.name)).map(s=>s.id));
+    .gte('starts_at',mesAntIni).lt('starts_at',mesIni).eq('status','concluido');
+  // Reparaciones del mes (servicio marcado como Reparación), atribuidas a quien hizo el trabajo original
+  const repAttr={};
+  try{const {data:ra}=await sb.rpc('repair_attribution',{p_from:mesIni,p_to:new Date(new Date(mesFin).getTime()+1000).toISOString()});(ra||[]).forEach(r=>{if(r.original_staff_id)repAttr[r.original_staff_id]=(repAttr[r.original_staff_id]||0)+1;});}catch(e){}
+  const repairIds=new Set(services.filter(s=>s.is_repair).map(s=>s.id));
   // Calcular por manicurista
   const retornoMap={};
   (teamCache).forEach(s=>{
-    const citasMes=(apptsMes||[]).filter(a=>a.staff_id===s.id);
+    const citasMes=(apptsMes||[]).filter(a=>a.staff_id===s.id&&!repairIds.has(a.service_id));
     const clientesMes=new Set(citasMes.map(a=>a.client_id));
     const clientesAnt=new Set((apptsAnt||[]).filter(a=>a.staff_id===s.id).map(a=>a.client_id));
     const retornaron=[...clientesMes].filter(id=>clientesAnt.has(id)).length;
-    const arreglos=citasMes.filter(a=>repairIds.has(a.service_id)).length;
+    const arreglos=repAttr[s.id]||0;
     retornoMap[s.id]={total:clientesMes.size,retornaron,arreglos,
       pct:clientesMes.size>0?Math.round(retornaron/clientesMes.size*100):0,
       pctArreglo:citasMes.length>0?Math.round(arreglos/citasMes.length*100):0};
@@ -2091,9 +2124,9 @@ async function renderTeam(){
   box.innerHTML='<div class="cl-panel">'+teamCache.map(s=>{
     const r=(window._retornoMap||{})[s.id]||{};
     const salBadge='<div class="badge" style="background:var(--cloud);color:var(--ink-2)">S/'+(staffSalaries[s.id]||0)+'</div>';
-    const retBadge=r.total>0?('<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:90px">'
+    const retBadge=(r.total>0||r.arreglos>0)?('<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:90px">'
       +'<span class="badge" style="background:#e8f5ec;color:#2f7d4f">↩ '+r.pct+'% retorno</span>'
-      +(r.arreglos>0?'<span class="badge" style="background:#fdecea;color:#b1373a;font-size:10.5px">🔧 '+r.arreglos+' arreglos</span>':'')+'</div>'):salBadge;
+      +(r.arreglos>0?'<span class="badge" style="background:#fdecea;color:#b1373a;font-size:10.5px">🔧 '+r.arreglos+(r.arreglos>1?' reparaciones':' reparación')+'</span>':'')+'</div>'):salBadge;
     return '<div class="cl-row" onclick="openStaff(\''+s.id+'\')">'
       +'<div class="avatar">'+(s.full_name[0]||'·').toUpperCase()+'</div>'
       +'<div style="flex:1"><div class="nm">'+s.full_name+'</div><div class="meta">'+(s.position||'—')+(s.dni?' · DNI '+s.dni:'')+(r.total>0?' · '+r.total+' citas mes':'')+'</div></div>'
@@ -2155,6 +2188,9 @@ async function openStaff(id){
     +'<div class="kv" style="border:none;font-size:15px;padding-top:10px"><span class="k" style="font-weight:600;color:var(--ink)">A pagar</span><span class="v" style="font-size:18px">S/'+Number(p.a_pagar).toFixed(2)+'</span></div>';
   if(Number(p.dias_por_confirmar)>0)payHtml+='<div class="pay-note" style="background:#fff6e6;color:#8a5d10">Hay '+p.dias_por_confirmar+' día'+(p.dias_por_confirmar>1?'s':'')+' laborable'+(p.dias_por_confirmar>1?'s':'')+' sin citas ni asistencia marcada. No se descuentan: tócalos en el calendario para marcar si asistió o faltó.</div>';
   if(Number(p.dias_pendientes)>0)payHtml+='<div class="pay-note" style="background:var(--cloud);color:var(--ink-2)">Cálculo a la fecha. Los días que faltan del mes no se descuentan.</div>';
+  let comTotal=0;
+  try{const comCfg=await getCommissionCfg();if(comCfg.enabled){const {data:cm}=await sb.rpc('calc_commission',{p_staff:id,p_month:ymd(first)});const k=cm&&cm[0];if(k){comTotal=Number(k.total||0);payHtml+='<div class="kv"><span class="k">Comisión del mes</span><span class="v" style="color:#2f7d4f">+ S/'+comTotal.toFixed(2)+'</span></div><div class="kv" style="border:none;font-size:15px"><span class="k" style="font-weight:600;color:var(--ink)">Total con comisión</span><span class="v" style="font-size:18px">S/'+(Number(p.a_pagar)+comTotal).toFixed(2)+'</span></div>';}}}catch(e){}
+  window._payrollCache[id].comision=comTotal;
   box.innerHTML=
    '<div class="ficha">'
    +'<div class="back-link" onclick="goPage(\'team\')">‹ Volver al equipo</div>'
@@ -2168,7 +2204,7 @@ async function openStaff(id){
    +'</div><div>'
      +'<div class="card"><div class="card-h">Planilla · '+monthStr+'</div><div class="card-b">'
        +payHtml
-       +'<button class="pill-btn dark" style="width:100%;margin-top:12px" onclick="genBoleta(\''+id+'\','+Number(p.a_pagar)+',\''+monthStr+'\')">Generar boleta de pago</button>'
+       +'<button class="pill-btn dark" style="width:100%;margin-top:12px" onclick="genBoleta(\''+id+'\','+(Number(p.a_pagar)+comTotal)+',\''+monthStr+'\')">Generar boleta de pago</button>'
      +'</div></div>'
      +'<div class="card"><div class="card-h">Datos</div><div class="card-b">'
        +'<div class="kv"><span class="k">Ingreso</span><span class="v">'+(s.hire_date?fmtDate(s.hire_date):'—')+'</span></div>'
@@ -2297,7 +2333,7 @@ function updatePayStatus(){
   el.style.display='block';
   const depM=document.getElementById('f-dep-method').value;
   const balM=document.getElementById('f-bal-method').value;
-  const fmtM=m=>m?({yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS',transferencia:'Transferencia'}[m]||m):'';
+  const fmtM=m=>m?({yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS',transferencia:'Transferencia',giftcard:'Gift card'}[m]||m):'';
   let txt='';
   if(dep>0)txt+='Separación S/'+dep+(depM?' ('+fmtM(depM)+')':'');
   if(dep>0&&bal>0)txt+=' + ';
@@ -2568,7 +2604,7 @@ function genBoleta(id,monto,mes){
       +(p.proporcional?'\nPeriodo laborado: '+fmtD(p.fecha_inicio)+' al '+fmtD(p.fecha_fin)+' ('+p.dias_periodo+' días)\nSueldo del periodo: '+f2(p.base):'')
       +'\nDías asistidos: '+p.dias_asistidos+(Number(p.dias_extra)>0?' (+'+p.dias_extra+' extra)':'')
       +'\nFaltas: '+p.dias_falta
-      +'\nDescuento por faltas: − '+f2(p.descuento)+'\n';
+      +'\nDescuento por faltas: − '+f2(p.descuento)+(Number(p.comision)>0?'\nComisión: + '+f2(p.comision):'')+'\n';
   }
   const body='BOLETA DE PAGO\n\nNailTopia Studio\nColaborador: '+(s?s.full_name:'')+'\nMes: '+mes+'\n'+det+'\nMonto a pagar: S/ '+Number(monto).toFixed(2)+'\n\nFecha de emisión: '+fmtDate(new Date().toISOString())+'\n\n_______________________\n      Recibí conforme';
   printDoc('Boleta — '+(s?s.full_name:''), body);
@@ -2596,8 +2632,9 @@ async function renderTreasury(){
   // INGRESOS: pagos efectivos del mes (tabla payments)
   const {data:pays}=await sb.from('payments').select('total,method,paid_at')
     .eq('company_id',me.company_id).gte('paid_at',first.toISOString()).lte('paid_at',new Date(last.getFullYear(),last.getMonth(),last.getDate(),23,59,59).toISOString());
-  let ingresos=0; const porMetodo={yape:0,plin:0,efectivo:0,tarjeta:0};
-  (pays||[]).forEach(p=>{ingresos+=Number(p.total||0);if(porMetodo[p.method]!=null)porMetodo[p.method]+=Number(p.total||0);});
+  let ingresos=0; const porMetodo={yape:0,plin:0,efectivo:0,tarjeta:0,transferencia:0};
+  (pays||[]).forEach(p=>{if(p.method==='giftcard'||p.method==='paquete')return; // canjes: el dinero ya entró al venderse
+    ingresos+=Number(p.total||0);porMetodo[p.method]=(porMetodo[p.method]||0)+Number(p.total||0);});
 
   // GASTOS del mes
   const {data:exps}=await sb.from('expenses').select('id,type,item,amount,period_month').eq('company_id',me.company_id).eq('period_month',mk).order('created_at',{ascending:false});
@@ -2608,6 +2645,7 @@ async function renderTreasury(){
   const {data:salRows}=await sb.from('staff_salary').select('staff_id,monthly_salary').eq('company_id',me.company_id);
   const salMap={};(salRows||[]).forEach(r=>salMap[r.staff_id]=Number(r.monthly_salary||0));
   let sueldos=0; const sueldoDetalle=[];
+  const comCfgT=await getCommissionCfg(true);
   for(const s of (team||[])){
     let ap=null;
     try{
@@ -2616,6 +2654,7 @@ async function renderTreasury(){
     }catch(e){}
     // solo si la planilla no respondió, usa el sueldo configurado (0 = no trabajó ese mes)
     if(ap===null)ap=salMap[s.id]||0;
+    if(comCfgT.enabled){try{const {data:cm}=await sb.rpc('calc_commission',{p_staff:s.id,p_month:mk});if(cm&&cm[0])ap+=Number(cm[0].total||0);}catch(e){}}
     sueldos+=ap; sueldoDetalle.push({nombre:s.full_name,monto:ap});
   }
 
@@ -2656,6 +2695,8 @@ async function renderTreasury(){
      +'<div class="kpi" style="border-color:var(--rose-deep)"><div class="lab">Utilidad</div><div class="val" style="color:'+(utilidad>=0?'var(--st-disp-b)':'#b1373a')+'">S/'+utilidad.toFixed(0)+'</div></div>'
    +'</div>'
    +'<div class="ficha-grid"><div>'
+     +'<div class="card"><div class="card-h">Cierre de caja del día</div><div class="card-b" id="tr-cierre"></div></div>'
+     +'<div class="card"><div class="card-h">Gift cards<span class="add" onclick="openGiftCard()">＋ Vender</span></div><div class="card-b" id="tr-gifts"></div></div>'
      +'<div class="card"><div class="card-h">Gastos del mes<span class="add" onclick="openExpense()">＋ Agregar</span></div><div class="card-b">'+exHtml+'</div></div>'
      +'<div class="card"><div class="card-h">Marketing y eficiencia<span class="add" onclick="openCampaign()">＋ Campaña</span></div><div class="card-b">'
        +'<div class="kv"><span class="k">Inversión en anuncios</span><span class="v">S/'+marketing.toFixed(0)+'</span></div>'
@@ -2670,10 +2711,7 @@ async function renderTreasury(){
      +'</div></div>'
    +'</div><div>'
      +'<div class="card"><div class="card-h">Ingresos por método</div><div class="card-b">'
-       +'<div class="kv"><span class="k">Yape</span><span class="v">S/'+porMetodo.yape.toFixed(0)+'</span></div>'
-       +'<div class="kv"><span class="k">Plin</span><span class="v">S/'+porMetodo.plin.toFixed(0)+'</span></div>'
-       +'<div class="kv"><span class="k">Efectivo</span><span class="v">S/'+porMetodo.efectivo.toFixed(0)+'</span></div>'
-       +'<div class="kv" style="border:none"><span class="k">Tarjeta</span><span class="v">S/'+porMetodo.tarjeta.toFixed(0)+'</span></div>'
+       +Object.keys(porMetodo).map(m=>'<div class="kv"><span class="k">'+(METHOD_LBL[m]||m)+'</span><span class="v">S/'+porMetodo[m].toFixed(0)+'</span></div>').join('')
      +'</div></div>'
      +'<div class="card"><div class="card-h">Sueldos (planilla)</div><div class="card-b">'
        +(sueldoDetalle.length?sueldoDetalle.map(d=>'<div class="kv"><span class="k">'+d.nombre+'</span><span class="v">S/'+d.monto.toFixed(0)+'</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin colaboradores.</div>')
@@ -2684,6 +2722,7 @@ async function renderTreasury(){
          :'<button class="pill-btn dark" style="width:100%" onclick="closeMonth('+ingresos+','+gastos+','+sueldos+','+marketing+','+utilidad+')">Cerrar mes y registrar utilidad</button>')
      +'</div></div>'
    +'</div></div>';
+  renderCierre(todayKey());renderGiftCards();
 }
 function trShift(n){trMonth=new Date(trMonth.getFullYear(),trMonth.getMonth()+n,1);renderTreasury();}
 function openExpense(){document.getElementById('ex-type').value='fijo';document.getElementById('ex-item').value='';document.getElementById('ex-amount').value='';document.getElementById('expenseModal').classList.add('show');}
@@ -2718,7 +2757,7 @@ let cfgTab='servicios';
 function renderConfig(){
   const box=document.getElementById('page-config');
   if(me.role!=='admin'){box.innerHTML='<div class="cl-empty">Solo el administrador puede ver Configuración.</div>';return;}
-  const tabs=[['servicios','Servicios'],['complementos','Complementos'],['horarios','Horarios'],['alertas','Alertas y mensajes'],['usuarios','Usuarios']];
+  const tabs=[['servicios','Servicios'],['complementos','Complementos'],['paquetes','Paquetes'],['horarios','Horarios'],['alertas','Alertas y mensajes'],['comisiones','Comisiones'],['usuarios','Usuarios']];
   let html='<div class="cfg-tabs">'+tabs.map(t=>'<button class="cfg-tab'+(cfgTab===t[0]?' on':'')+'" onclick="setCfgTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div id="cfg-body"></div>';
   box.innerHTML=html;
   renderCfgBody();
@@ -2729,22 +2768,24 @@ async function renderCfgBody(){
   if(cfgTab==='servicios')return renderCfgServices(b);
   if(cfgTab==='complementos')return renderCfgComplements(b);
   if(cfgTab==='horarios')return renderCfgHours(b);
-  if(cfgTab==='alertas')return renderCfgAlerts(b);
+  if(cfgTab==='alertas')return renderCfgAlertsV2(b);
+  if(cfgTab==='paquetes')return renderCfgPackages(b);
+  if(cfgTab==='comisiones')return renderCfgCommissions(b);
   if(cfgTab==='usuarios')return renderCfgUsers(b);
 }
 /* --- Servicios --- */
 async function renderCfgServices(b){
   b.innerHTML='<div class="cl-empty">Cargando…</div>';
   const {data}=await sb.from('services').select('*').eq('company_id',me.company_id).order('sort_order');
-  let rows=(data||[]).map(s=>'<div class="row"><div><div class="nm">'+s.name+(s.system_type?' · '+s.system_type:'')+'</div><div class="meta">S/'+s.price+' · '+s.est_minutes+' min</div></div><div class="acts"><button class="mini-btn" onclick="editService(\''+s.id+'\')">Editar</button><button class="mini-btn '+(s.active?'':'off')+'" onclick="toggleService(\''+s.id+'\','+s.active+')">'+(s.active?'Activo':'Inactivo')+'</button></div></div>').join('');
+  let rows=(data||[]).map(s=>'<div class="row"><div><div class="nm">'+s.name+(s.system_type?' · '+s.system_type:'')+'</div><div class="meta">S/'+s.price+' · '+s.est_minutes+' min'+(s.is_repair?' · <b style="color:#b1373a">Reparación</b>':'')+'</div></div><div class="acts"><button class="mini-btn" onclick="editService(\''+s.id+'\')">Editar</button><button class="mini-btn '+(s.active?'':'off')+'" onclick="toggleService(\''+s.id+'\','+s.active+')">'+(s.active?'Activo':'Inactivo')+'</button></div></div>').join('');
   b.innerHTML='<div style="margin-bottom:12px"><button class="pill-btn dark" onclick="newService()">＋ Nuevo servicio</button></div><div class="cl-panel cfg-list">'+(rows||'<div class="cl-empty">Sin servicios.</div>')+'</div>';
 }
 let editSvcId=null;
-function newService(){editSvcId=null;document.getElementById('svc-title').textContent='Nuevo servicio';['svc-name','svc-system','svc-price','svc-min'].forEach(i=>document.getElementById(i).value='');document.getElementById('svc-min').value=120;document.getElementById('svc-del').style.display='none';document.getElementById('svcModal').classList.add('show');}
-async function editService(id){const s=(await sb.from('services').select('*').eq('id',id).single()).data;editSvcId=id;document.getElementById('svc-title').textContent='Editar servicio';document.getElementById('svc-name').value=s.name||'';document.getElementById('svc-system').value=s.system_type||'';document.getElementById('svc-price').value=s.price||0;document.getElementById('svc-min').value=s.est_minutes||120;document.getElementById('svc-del').style.display='';document.getElementById('svcModal').classList.add('show');}
+function newService(){editSvcId=null;document.getElementById('svc-title').textContent='Nuevo servicio';['svc-name','svc-system','svc-price','svc-min'].forEach(i=>document.getElementById(i).value='');document.getElementById('svc-min').value=120;document.getElementById('svc-repair').checked=false;document.getElementById('svc-del').style.display='none';document.getElementById('svcModal').classList.add('show');}
+async function editService(id){const s=(await sb.from('services').select('*').eq('id',id).single()).data;editSvcId=id;document.getElementById('svc-title').textContent='Editar servicio';document.getElementById('svc-name').value=s.name||'';document.getElementById('svc-system').value=s.system_type||'';document.getElementById('svc-price').value=s.price||0;document.getElementById('svc-min').value=s.est_minutes||120;document.getElementById('svc-repair').checked=!!s.is_repair;document.getElementById('svc-del').style.display='';document.getElementById('svcModal').classList.add('show');}
 async function saveService(){
   const name=document.getElementById('svc-name').value.trim();if(!name){banner('Escribe el nombre.','err');return;}
-  const payload={company_id:me.company_id,name,system_type:document.getElementById('svc-system').value.trim()||null,price:Number(document.getElementById('svc-price').value||0),est_minutes:Number(document.getElementById('svc-min').value||120)};
+  const payload={company_id:me.company_id,name,system_type:document.getElementById('svc-system').value.trim()||null,price:Number(document.getElementById('svc-price').value||0),est_minutes:Number(document.getElementById('svc-min').value||120),is_repair:document.getElementById('svc-repair').checked};
   let error;if(editSvcId){({error}=await sb.from('services').update(payload).eq('id',editSvcId));}else{payload.active=true;({error}=await sb.from('services').insert(payload));}
   if(error){banner('No se pudo guardar: '+error.message,'err');return;}
   banner('Servicio guardado.','ok');closeAll();
@@ -2996,11 +3037,11 @@ async function renderReports(){
   const nDays=Math.round((last-first)/86400000)+1;
 
   // citas del mes (por fecha de inicio)
-  const {data:appts}=await sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid')
+  const {data:appts}=await sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,booked_via')
     .eq('company_id',me.company_id).gte('starts_at',firstISO).lte('starts_at',lastISO);
   const A=appts||[];
   // pagos del mes (ingresos reales)
-  const {data:pays}=await sb.from('payments').select('total,paid_at,appointment_id').eq('company_id',me.company_id).gte('paid_at',firstISO).lte('paid_at',lastISO);
+  const {data:pays}=await sb.from('payments').select('total,paid_at,appointment_id,method').eq('company_id',me.company_id).gte('paid_at',firstISO).lte('paid_at',lastISO);
   const PAY=pays||[];
   // clientas nuevas del mes
   const {count:nuevasCnt}=await sb.from('clients').select('id',{count:'exact',head:true}).eq('company_id',me.company_id).gte('created_at',firstISO).lte('created_at',lastISO);
@@ -3016,7 +3057,7 @@ async function renderReports(){
 
   // ---- Ventas por día (de pagos) — soporta rango
   const ventasDia=new Array(nDays).fill(0);
-  PAY.forEach(p=>{const d=new Date(p.paid_at);const idx=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(first.getFullYear(),first.getMonth(),first.getDate()))/86400000);if(idx>=0&&idx<nDays)ventasDia[idx]+=Number(p.total||0);});
+  PAY.forEach(p=>{if(p.method==='giftcard'||p.method==='paquete')return;const d=new Date(p.paid_at);const idx=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(first.getFullYear(),first.getMonth(),first.getDate()))/86400000);if(idx>=0&&idx<nDays)ventasDia[idx]+=Number(p.total||0);});
   const totalVentas=ventasDia.reduce((a,b)=>a+b,0);
 
   // ---- Servicios más vendidos (de citas concluidas)
@@ -3038,16 +3079,18 @@ async function renderReports(){
   A.forEach(a=>{
     if(!a.staff_id)return;
     if(!perf[a.staff_id])perf[a.staff_id]={citas:0,rev:0,min:0,clientesMes:new Set(),arreglos:0};
-    if(a.status==='concluido'){
+    if(a.status==='concluido'&&!(svcMap[a.service_id]&&svcMap[a.service_id].is_repair)){
       perf[a.staff_id].citas++;
       perf[a.staff_id].rev+=Number(a.price||0);
       if(a.client_id)perf[a.staff_id].clientesMes.add(a.client_id);
       const dur=(new Date(a.ends_at)-new Date(a.starts_at))/60000;perf[a.staff_id].min+=dur>0?dur:0;
-      // detectar arreglos por nombre de servicio
-      const svcNom=(svcMap[a.service_id]?.name||'').toLowerCase();
-      if(/arreglo|correc|retoque|reparac/.test(svcNom))perf[a.staff_id].arreglos++;
     }
   });
+  // reparaciones (servicio "Reparación") atribuidas a la manicurista del trabajo original
+  try{
+    const {data:ra}=await sb.rpc('repair_attribution',{p_from:firstISO,p_to:new Date(new Date(lastISO).getTime()+1000).toISOString()});
+    (ra||[]).forEach(r=>{const sid=r.original_staff_id;if(!sid)return;if(!perf[sid])perf[sid]={citas:0,rev:0,min:0,clientesMes:new Set(),arreglos:0};perf[sid].arreglos=(perf[sid].arreglos||0)+1;});
+  }catch(e){}
   // citas del mes anterior para calcular retorno
   const prevFirst=new Date(first.getFullYear(),first.getMonth()-1,1);
   const prevLast=new Date(first.getFullYear(),first.getMonth(),0,23,59,59);
@@ -3084,7 +3127,7 @@ async function renderReports(){
     retornoHtml=perfArr.map(p=>{
       const pctBar=Math.round(p.pctRetorno);
       const arregloBadge=p.arreglos>0
-        ?'<span style="margin-left:6px;background:#fdecea;color:#b1373a;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600">🔧 '+p.arreglos+' arreglo'+(p.arreglos>1?'s':'')+'</span>'
+        ?'<span style="margin-left:6px;background:#fdecea;color:#b1373a;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600">🔧 '+p.arreglos+(p.arreglos>1?' reparaciones':' reparación')+'</span>'
         :'';
       return '<div style="margin-bottom:14px">'
         +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">'
@@ -3103,6 +3146,28 @@ async function renderReports(){
   } else {
     retornoHtml='<div style="color:var(--ink-3);font-size:13px">Sin datos de retorno este período.</div>';
   }
+
+  // -- Clientas nuevas por canal (origen)
+  let canalHtml='';
+  try{
+    const newCl=await fetchAll(()=>sb.from('clients').select('id,source').eq('company_id',me.company_id).gte('created_at',firstISO).lte('created_at',lastISO));
+    const byS={};const idx={};
+    newCl.forEach(cl=>{const k=cl.source||'Sin dato';byS[k]=byS[k]||{n:0,citas:0,ventas:0};byS[k].n++;idx[cl.id]=k;});
+    A.forEach(a=>{if(normStatus(a.status)!=='concluido')return;const k=idx[a.client_id];if(!k)return;byS[k].citas++;byS[k].ventas+=Number(a.price||0);});
+    const web=A.filter(a=>a.booked_via==='landing').length;
+    const mFrom=ymd(new Date(first.getFullYear(),first.getMonth(),1)), mTo=ymd(new Date(last.getFullYear(),last.getMonth(),1));
+    const {data:camps}=await sb.from('campaigns').select('ad_spend').eq('company_id',me.company_id).gte('period_month',mFrom).lte('period_month',mTo);
+    const spend=(camps||[]).reduce((s,x)=>s+Number(x.ad_spend||0),0);
+    const metaN=(byS['Meta Ads']||{n:0}).n;
+    const rowsC=Object.entries(byS).sort((a,b)=>b[1].n-a[1].n);
+    canalHtml=(rowsC.length?'<div class="tbl-wrap"><table class="mini-tbl"><tr><th>Canal</th><th>Clientas nuevas</th><th>Atenciones</th><th>Ventas</th></tr>'
+        +rowsC.map(([k,v])=>'<tr><td>'+esc2(k)+'</td><td>'+v.n+'</td><td>'+v.citas+'</td><td>S/'+v.ventas.toFixed(0)+'</td></tr>').join('')+'</table></div>'
+        :'<div style="color:var(--ink-3);font-size:13px">Sin clientas nuevas en este período.</div>')
+      +'<div class="kv" style="margin-top:10px"><span class="k">Citas reservadas desde la web</span><span class="v">'+web+'</span></div>'
+      +'<div class="kv"><span class="k">Inversión en anuncios registrada</span><span class="v">'+(spend>0?'S/'+spend.toFixed(0):'—')+'</span></div>'
+      +'<div class="kv" style="border:none"><span class="k">Costo por clienta nueva de Meta Ads</span><span class="v">'+(spend>0&&metaN>0?'S/'+(spend/metaN).toFixed(1):'—')+'</span></div>'
+      +(byS['Sin dato']?'<div class="pay-note" style="background:var(--cloud);color:var(--ink-2)">'+byS['Sin dato'].n+' clientas nuevas no tienen origen. Recepción puede completarlo al crearlas o desde su ficha (Editar datos).</div>':'');
+  }catch(e){canalHtml='<div style="color:var(--ink-3);font-size:13px">No se pudo calcular: '+esc2(e.message||String(e))+'</div>';}
 
   const maxV=Math.max(1,...ventasDia);
   let barsHtml=ventasDia.map((v,i)=>'<div class="bar-col"><div class="bar-v">'+(v>0?Math.round(v):'')+'</div><div class="bar-fill" style="height:'+(v/maxV*120)+'px"></div><div class="bar-x">'+(i+1)+'</div></div>').join('');
@@ -3162,7 +3227,8 @@ async function renderReports(){
      +'<div class="card"><div class="card-h">Facturación por manicurista</div><div class="card-b">'+perfHtml+'</div></div>'
      +'<div class="card"><div class="card-h">Ocupación (citas y horas)</div><div class="card-b">'+ocupHtml+'</div></div>'
    +'</div>'
-   +'<div class="card"><div class="card-h">Retorno por manicurista · '+esc2(periodoStr)+'</div><div class="card-b">'+retornoHtml+'</div></div>'
+   +'<div class="card"><div class="card-h">Retorno por manicurista · '+esc2(periodoStr)+'</div><div class="card-b">'+retornoHtml+'<div style="font-size:11.5px;color:var(--ink-3);margin-top:4px">Las reparaciones cuentan solo el servicio “Reparación” y se asignan a quien hizo el trabajo original.</div></div></div>'
+   +'<div class="card"><div class="card-h">Clientas nuevas por canal · '+esc2(periodoStr)+'</div><div class="card-b">'+canalHtml+'</div></div>'
    +'<div class="rep-grid">'
      +'<div class="card"><div class="card-h">Estados de citas</div><div class="card-b">'
        +'<div class="kv"><span class="k">Asistió</span><span class="v">'+estados.concluido+'</span></div>'
@@ -3312,21 +3378,537 @@ async function waFicha(id){
       +falta.map(f=>'• '+f).join('\n')
       +'\n\n¡Gracias bella! 💖';
   }
-  window.open('https://wa.me/'+c.phone.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(msg),'_blank');
 }
 
 async function waClient(id){
   const c=(await sb.from('clients').select('full_name,phone').eq('id',id).single()).data;
   if(!c||!c.phone){banner('Esta clienta no tiene teléfono registrado.','err');return;}
-  const tpl=(await sb.from('wa_templates').select('message').eq('company_id',me.company_id).eq('stage','retoque').limit(1)).data;
-  const msg=tpl&&tpl[0]?tpl[0].message:'Hola bella 💅';
-  const phone=c.phone.replace(/[^0-9]/g,'');
-  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
+  const msg='Hola '+(c.full_name||'').split(' ')[0]+' 💕';
+  window.open('https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(msg),'_blank');
 }
 
 
 document.getElementById('u-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 sb.auth.getSession().then(({data})=>{if(data.session)boot();});
+/* ===================== CRECIMIENTO Y OPERACIÓN (v1) ===================== */
+const SOURCES=['Instagram','Facebook','TikTok','Meta Ads','Google','Google Ads','Referida','WhatsApp','Web directa','Pasó por el local','Otro'];
+function escA(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sourceOptions(sel){
+  let h='<option value="">— Sin dato —</option>'+SOURCES.map(s=>'<option value="'+s+'"'+(s===sel?' selected':'')+'>'+s+'</option>').join('');
+  if(sel&&!SOURCES.includes(sel))h+='<option value="'+escA(sel)+'" selected>'+escA(sel)+'</option>';
+  return h;
+}
+function waPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.length===9)d='51'+d;return d;}
+function fillTpl(t,v){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>(v&&v[k]!=null)?v[k]:'');}
+function fv(id){const e=document.getElementById(id);return e&&String(e.value).trim()?String(e.value).trim():null;}
+async function fetchAll(mk,page=1000){
+  let out=[],from=0;
+  for(;;){const {data,error}=await mk().range(from,from+page-1);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<page)break;from+=page;if(from>30000)break;}
+  return out;
+}
+let _tplCache=null;
+async function getTemplates(force){
+  if(_tplCache&&!force)return _tplCache;
+  const {data}=await sb.from('wa_templates').select('id,stage,message').eq('company_id',me.company_id);
+  _tplCache={};(data||[]).forEach(t=>{_tplCache[t.stage]=t;});return _tplCache;
+}
+let _alertsCfgCache=null;
+async function getAlertsCfg(force){
+  if(_alertsCfgCache&&!force)return _alertsCfgCache;
+  const {data}=await sb.from('alerts_config').select('*').eq('company_id',me.company_id).limit(1);
+  _alertsCfgCache=(data&&data[0])||{retouch_days:20,followup_days:1,dormant_days:45,review_url:''};
+  return _alertsCfgCache;
+}
+function todayKey(){return ymd(new Date());}
+function addDaysKey(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d);}
+function dayBoundsISO(key){return [new Date(key+'T00:00:00').toISOString(),new Date(key+'T23:59:59.999').toISOString()];}
+async function futureClientSet(){
+  const rows=await fetchAll(()=>sb.from('appointments').select('client_id').eq('company_id',me.company_id).gte('starts_at',new Date().toISOString()).neq('status','cancelado'));
+  return new Set(rows.map(r=>r.client_id));
+}
+async function followupKeySet(kind){
+  const rows=await fetchAll(()=>sb.from('followups').select('client_id,ref_key').eq('company_id',me.company_id).eq('kind',kind));
+  return new Set(rows.map(r=>r.client_id+'|'+r.ref_key));
+}
+async function clientMap(ids){
+  const u=[...new Set((ids||[]).filter(Boolean))];const out={};
+  for(let i=0;i<u.length;i+=150){const {data}=await sb.from('clients').select('id,full_name,phone,email,birthdate,source').in('id',u.slice(i,i+150));(data||[]).forEach(c=>out[c.id]=c);}
+  return out;
+}
+function dynModal(id,title,body,actions){
+  let el=document.getElementById(id);
+  if(!el){el=document.createElement('div');el.className='modal-bg';el.id=id;el.addEventListener('click',e=>{if(e.target===el)closeAll();});document.body.appendChild(el);}
+  el.innerHTML='<div class="modal"><div class="modal-h"><div class="ttl">'+title+'</div><button class="modal-x" onclick="closeAll()">✕</button></div><div class="modal-b">'+body+'</div><div class="modal-actions">'+actions+'</div></div>';
+  el.classList.add('show');return el;
+}
+const PAY_OPTS='<option value="yape">Yape</option><option value="plin">Plin</option><option value="efectivo">Efectivo</option><option value="tarjeta">POS / Tarjeta</option><option value="transferencia">Transferencia</option>';
+const METHOD_LBL={yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS / Tarjeta',transferencia:'Transferencia',giftcard:'Canje de gift card',paquete:'Paquete'};
+
+/* ---------- Formulario de cita: paquetes, gift card y pagos ---------- */
+async function loadFormPackages(clientId,currentPkgId){
+  const box=document.getElementById('f-pack-box');if(!box)return;
+  window._formPacks=[];box.innerHTML='';box.style.display='none';
+  if(!clientId)return;
+  const {data}=await sb.from('client_packages_status').select('id,name,service_id,sessions_total,sessions_left,expires_at,vigente').eq('client_id',clientId);
+  const packs=(data||[]).filter(p=>p.id===currentPkgId||(p.vigente&&p.sessions_left>0));
+  if(!packs.length)return;
+  window._formPacks=packs;
+  box.innerHTML='<div class="flbl" style="margin-top:8px">Paquete de la clienta</div>'
+    +'<label class="pack-opt"><input type="radio" name="f-pack" value=""'+(currentPkgId?'':' checked')+'> No usar paquete</label>'
+    +packs.map(p=>{const sv=services.find(s=>s.id===p.service_id);
+      return '<label class="pack-opt"><input type="radio" name="f-pack" value="'+p.id+'"'+(p.id===currentPkgId?' checked':'')+'> Usar <b>'+esc2(p.name)+'</b> · '
+        +(p.id===currentPkgId?'ya usa una sesión':'quedan '+p.sessions_left)
+        +(sv?' · '+esc2(sv.name+(sv.system_type?' '+sv.system_type:'')):'')+(p.expires_at?' · vence '+fmtDate(p.expires_at):'')+'</label>';}).join('');
+  box.style.display='';
+}
+function selectedFormPack(){const r=document.querySelector('input[name="f-pack"]:checked');return r&&r.value?r.value:null;}
+function onBalMethodChange(){const m=document.getElementById('f-bal-method').value;const g=document.getElementById('f-gc-code');g.style.display=(m==='giftcard'||window._formHadGift)?'':'none';updatePayStatus();}
+async function syncApptPayments(apptId,clientId){
+  const dep=Number(document.getElementById('f-deposit').value||0);
+  const bal=Number(document.getElementById('f-balance').value||0);
+  const depM=document.getElementById('f-dep-method').value||'yape';
+  const balM=document.getElementById('f-bal-method').value||'yape';
+  const {data:ex,error:exErr}=await sb.from('payments').select('id,total,method,payment_type').eq('appointment_id',apptId);
+  if(exErr)throw exErr;
+  const list=ex||[];
+  const gifts=list.filter(p=>p.method==='giftcard');
+  const sep=list.find(p=>p.method!=='giftcard'&&p.payment_type==='separacion');
+  const sal=list.find(p=>p.method!=='giftcard'&&p.payment_type!=='separacion');
+  const keep=new Set([sep&&sep.id,sal&&sal.id].filter(Boolean));
+  for(const x of list.filter(p=>p.method!=='giftcard'&&!keep.has(p.id))){const {error}=await sb.from('payments').delete().eq('id',x.id);if(error)throw error;}
+  async function slot(cur,amount,method,type){
+    if(amount>0){
+      if(cur){
+        if(Number(cur.total)!==amount||cur.method!==method||cur.payment_type!==type){
+          const {error}=await sb.from('payments').update({total:amount,amount_received:amount,method,payment_type:type}).eq('id',cur.id);if(error)throw error;}
+      }else{
+        const {error}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:apptId,client_id:clientId||null,total:amount,method,amount_received:amount,payment_type:type,created_by:me.id});if(error)throw error;}
+    }else if(cur){const {error}=await sb.from('payments').delete().eq('id',cur.id);if(error)throw error;}
+  }
+  await slot(sep,dep,depM,'separacion');
+  if(balM==='giftcard'){
+    if(sal){const {error}=await sb.from('payments').delete().eq('id',sal.id);if(error)throw error;}
+    const yaCanjeado=gifts.reduce((s,p)=>s+Number(p.total||0),0);
+    const falta=Math.round((bal-yaCanjeado)*100)/100;
+    if(falta>0){
+      const code=(document.getElementById('f-gc-code').value||'').trim();
+      if(!code)throw new Error('escribe el código de la gift card.');
+      const {data:nb,error}=await sb.rpc('redeem_gift_card',{p_code:code,p_amount:falta,p_appointment:apptId});
+      if(error)throw new Error('gift card: '+error.message);
+      banner('Gift card aplicada. Le quedan S/'+Number(nb).toFixed(2)+'.','ok');
+    }
+  }else{
+    await slot(sal,bal,balM,'saldo');
+  }
+  const {data:all}=await sb.from('payments').select('total').eq('appointment_id',apptId);
+  return (all||[]).reduce((s,p)=>s+Number(p.total||0),0);
+}
+
+/* ---------- Alertas y seguimiento ---------- */
+window._fuRows=[];
+const FU_DEFAULT={
+  recordatorio:'Hola {nombre} 💅 Te recordamos tu cita mañana {fecha} a las {hora}. ¿Nos confirmas? 💕',
+  post_visita:'Hola {nombre} 💕 ¡Gracias por visitarnos! ¿Qué tal quedaron tus uñas? {resena}',
+  retoque:'Hola {nombre} 💅 ¿Te agendamos tu retoque?',
+  cumpleanos:'¡Feliz cumpleaños, {nombre}! 🎂💕',
+  reactivacion:'Hola {nombre} 💕 ¡Te extrañamos en Nailtopia Studio!'
+};
+function fuReg(row){window._fuRows.push(row);return window._fuRows.length-1;}
+function fuBtns(i){
+  return '<div style="display:flex;gap:6px">'
+    +'<button class="badge" style="border:none;cursor:pointer;margin:0" onclick="event.stopPropagation();fuSend('+i+')">✉️ WhatsApp</button>'
+    +'<button class="mini-btn" title="No enviar y quitar de la lista" onclick="event.stopPropagation();fuSkip('+i+')">Omitir</button></div>';
+}
+async function fuSend(i){
+  const r=window._fuRows[i];if(!r)return;
+  if(!r.phone){banner('Esta clienta no tiene teléfono registrado.','err');return;}
+  const [tpls,cfg]=await Promise.all([getTemplates(),getAlertsCfg()]);
+  const vars=Object.assign({resena:cfg.review_url||''},r.vars||{});
+  const base=(tpls[r.kind]&&tpls[r.kind].message)||FU_DEFAULT[r.kind]||'Hola {nombre} 💕';
+  window.open('https://wa.me/'+waPhone(r.phone)+'?text='+encodeURIComponent(fillTpl(base,vars).trim()),'_blank');
+  await fuMark(i,'enviado');
+}
+async function fuSkip(i){const okm=await fuMark(i,'omitido');if(okm){const el=document.getElementById('fu-r-'+i);if(el)el.remove();}}
+async function fuMark(i,status){
+  const r=window._fuRows[i];if(!r)return false;
+  const {error}=await sb.from('followups').upsert({company_id:me.company_id,client_id:r.client_id,appointment_id:r.appointment_id||null,kind:r.kind,ref_key:String(r.ref_key),status,sent_by:me.id,sent_at:new Date().toISOString()},{onConflict:'company_id,client_id,kind,ref_key'});
+  if(error){banner('No se pudo registrar el seguimiento: '+error.message,'err');return false;}
+  const el=document.getElementById('fu-r-'+i);if(el&&status==='enviado')el.classList.add('sent');
+  return true;
+}
+let fuTab='retoque';
+const FU_TABS=[['retoque','Retoque'],['recordatorio','Citas de mañana'],['post_visita','Post-visita'],['cumpleanos','Cumpleaños'],['reactivacion','Reactivar']];
+async function renderAlerts(){
+  const box=document.getElementById('page-alerts');
+  window._fuRows=[];
+  box.innerHTML='<div class="cfg-tabs">'+FU_TABS.map(t=>'<button class="cfg-tab'+(fuTab===t[0]?' on':'')+'" onclick="setFuTab(\''+t[0]+'\')">'+t[1]+'<span class="fu-count" id="fu-c-'+t[0]+'"></span></button>').join('')+'</div>'
+    +'<div id="fu-body"><div class="cl-empty">Cargando…</div></div>';
+  try{
+    if(fuTab==='retoque')return await renderRetoqueTab();
+    if(fuTab==='recordatorio')return await renderRecordatorioTab();
+    if(fuTab==='post_visita')return await renderPostVisitaTab();
+    if(fuTab==='cumpleanos')return await renderCumpleTab();
+    if(fuTab==='reactivacion')return await renderReactivarTab();
+  }catch(e){const b=document.getElementById('fu-body');if(b)b.innerHTML='<div class="cl-empty">No se pudo cargar: '+esc2(e.message||String(e))+'</div>';}
+}
+function setFuTab(t){fuTab=t;renderAlerts();}
+function fuSetCount(k,n){const el=document.getElementById('fu-c-'+k);if(el)el.textContent=n>0?n:'';}
+function fuRowHtml(ri,c,metaHtml,rightHtml,extra){
+  return '<div class="cl-row fu-row" id="fu-r-'+ri+'"><div class="avatar">'+((c.full_name||'·')[0]).toUpperCase()+'</div>'
+    +'<div style="flex:1;cursor:pointer" onclick="openFicha(\''+c.id+'\')"><div class="nm">'+esc2(c.full_name||'Clienta')+(extra||'')+'</div><div class="meta">'+metaHtml+'</div></div>'
+    +'<div class="fu-actions">'+(rightHtml||'')+fuBtns(ri)+'</div></div>';
+}
+async function renderRecordatorioTab(){
+  const box=document.getElementById('fu-body');
+  const key=addDaysKey(1);const [s,e]=dayBoundsISO(key);
+  const {data:ap,error}=await sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,status,booked_via')
+    .eq('company_id',me.company_id).gte('starts_at',s).lte('starts_at',e).in('status',['reservado','confirmado','pendiente','en_espera']).order('starts_at');
+  if(error)throw error;
+  const done=await followupKeySet('recordatorio');
+  const list=(ap||[]).filter(a=>a.client_id&&!done.has(a.client_id+'|'+a.id));
+  fuSetCount('recordatorio',list.length);
+  if(!list.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">No hay recordatorios pendientes para mañana. 🎉</div></div>';return;}
+  const cmap=await clientMap(list.map(a=>a.client_id));
+  const d=new Date(key+'T12:00:00');const fecha=DOWS[d.getDay()]+' '+d.getDate();
+  let h='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">Citas de mañana, '+fecha+'. Envía el recordatorio y marca cuando la clienta confirme.</div><div class="cl-panel">';
+  list.forEach(a=>{
+    const c=cmap[a.client_id]||{id:a.client_id};const sv=services.find(x=>x.id===a.service_id);const st=staff.find(x=>x.id===a.staff_id);
+    const hora=fmtHr(new Date(a.starts_at));const stt=STMAP[normStatus(a.status)]||STMAP.pendiente;
+    const ri=fuReg({kind:'recordatorio',client_id:a.client_id,appointment_id:a.id,ref_key:a.id,phone:c.phone,
+      vars:{nombre:(c.full_name||'').split(' ')[0],fecha,hora,servicio:sv?sv.name:'tu servicio',manicurista:st?st.full_name.split(' ')[0]:'nuestro equipo'}});
+    const conf=normStatus(a.status)!=='confirmado'?'<button class="mini-btn" onclick="event.stopPropagation();fuConfirm(\''+a.id+'\','+ri+')">✓ Confirmó</button>':'';
+    h+=fuRowHtml(ri,c,hora+' · '+(sv?esc2(sv.name):'')+(st?' · '+esc2(st.full_name.split(' ')[0]):'')+' · <span style="color:'+stt[3]+'">'+stt[1]+'</span>',conf,a.booked_via==='landing'?'<span class="src-chip">🌐 Web</span>':'');
+  });
+  box.innerHTML=h+'</div>';
+}
+async function fuConfirm(apptId,ri){
+  const {error}=await sb.from('appointments').update({status:'confirmado'}).eq('id',apptId);
+  if(error){banner(error.message,'err');return;}
+  await fuMark(ri,'enviado');banner('Cita confirmada.','ok');renderAlerts();
+}
+async function renderPostVisitaTab(){
+  const box=document.getElementById('fu-body');const cfg=await getAlertsCfg();
+  const minDays=Math.max(0,Number(cfg.followup_days??1));
+  const [s]=dayBoundsISO(addDaysKey(-7));const [,e]=dayBoundsISO(addDaysKey(-minDays));
+  const {data:ap,error}=await sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at')
+    .eq('company_id',me.company_id).eq('status','concluido').gte('starts_at',s).lte('starts_at',e).order('starts_at',{ascending:false});
+  if(error)throw error;
+  const done=await followupKeySet('post_visita');
+  const seen=new Set(),list=[];
+  (ap||[]).forEach(a=>{if(!a.client_id||seen.has(a.client_id))return;seen.add(a.client_id);if(!done.has(a.client_id+'|'+a.id))list.push(a);});
+  fuSetCount('post_visita',list.length);
+  let h=cfg.review_url?'':'<div class="pay-note" style="background:#fff6e6;color:#8a5d10;margin-bottom:10px">Agrega el enlace para dejar reseña en Google en Configuración → Alertas y mensajes, para que salga en el mensaje.</div>';
+  if(!list.length){box.innerHTML=h+'<div class="cl-panel"><div class="cl-empty">No hay mensajes de post-visita pendientes. 🎉</div></div>';return;}
+  const cmap=await clientMap(list.map(a=>a.client_id));
+  h+='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">Clientas atendidas en los últimos 7 días. Agradece y pide su reseña.</div><div class="cl-panel">';
+  list.forEach(a=>{
+    const c=cmap[a.client_id]||{id:a.client_id};const sv=services.find(x=>x.id===a.service_id);const st=staff.find(x=>x.id===a.staff_id);
+    const dias=Math.floor((Date.now()-new Date(a.starts_at))/864e5);
+    const ri=fuReg({kind:'post_visita',client_id:a.client_id,appointment_id:a.id,ref_key:a.id,phone:c.phone,vars:{nombre:(c.full_name||'').split(' ')[0]}});
+    h+=fuRowHtml(ri,c,(dias<=0?'Hoy':dias===1?'Ayer':'Hace '+dias+' días')+(sv?' · '+esc2(sv.name):'')+(st?' · '+esc2(st.full_name.split(' ')[0]):''));
+  });
+  box.innerHTML=h+'</div>';
+}
+async function renderCumpleTab(){
+  const box=document.getElementById('fu-body');
+  const rows=await fetchAll(()=>sb.from('clients').select('id,full_name,phone,birthdate').eq('company_id',me.company_id).not('birthdate','is',null));
+  const today=new Date();today.setHours(0,0,0,0);const yr=today.getFullYear();
+  const done=await followupKeySet('cumpleanos');
+  const list=[];
+  rows.forEach(c=>{
+    const b=new Date(String(c.birthdate).slice(0,10)+'T12:00:00');if(isNaN(b))return;
+    let next=new Date(yr,b.getMonth(),b.getDate());if(next<today)next=new Date(yr+1,b.getMonth(),b.getDate());
+    const diff=Math.round((next-today)/864e5);const ref=String(next.getFullYear());
+    if(diff<=7&&!done.has(c.id+'|'+ref))list.push({c,diff,next,ref});
+  });
+  list.sort((a,b)=>a.diff-b.diff);
+  fuSetCount('cumpleanos',list.length);
+  if(!list.length){box.innerHTML='<div class="cl-panel"><div class="cl-empty">No hay cumpleaños en los próximos 7 días. 🎂</div></div>';return;}
+  let h='<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">Cumpleaños de hoy y los próximos 7 días.</div><div class="cl-panel">';
+  list.forEach(x=>{
+    const ri=fuReg({kind:'cumpleanos',client_id:x.c.id,ref_key:x.ref,phone:x.c.phone,vars:{nombre:(x.c.full_name||'').split(' ')[0]}});
+    const lbl=x.diff===0?'<b style="color:var(--rose-deep)">🎂 ¡Hoy!</b>':'En '+x.diff+' día'+(x.diff>1?'s':'')+' · '+x.next.getDate()+' '+MONS[x.next.getMonth()];
+    h+=fuRowHtml(ri,x.c,lbl+(x.c.phone?'':' · sin teléfono'));
+  });
+  box.innerHTML=h+'</div>';
+}
+let reSeg='dormidas';
+async function renderReactivarTab(force){
+  const box=document.getElementById('fu-body');const cfg=await getAlertsCfg();const DORM=cfg.dormant_days||45;
+  if(force||!window._segData||window._segData.ts<Date.now()-120000){
+    box.innerHTML='<div class="cl-empty">Armando segmentos…</div>';
+    const [stats,cls,fut]=await Promise.all([
+      fetchAll(()=>sb.from('client_stats').select('client_id,visitas,ultima_visita').eq('company_id',me.company_id)),
+      fetchAll(()=>sb.from('clients').select('id,full_name,phone,email,created_at,source').eq('company_id',me.company_id)),
+      futureClientSet()]);
+    window._segData={stats,cls,fut,ts:Date.now()};
+  }
+  const {stats,cls,fut}=window._segData;
+  const st={};stats.forEach(s=>st[s.client_id]=s);
+  const now=Date.now();const days=iso=>iso?Math.floor((now-new Date(iso))/864e5):99999;
+  const segs={
+    dormidas:{t:'Dormidas ('+DORM+'+ días)',d:'Vinieron alguna vez y no vuelven hace más de '+DORM+' días. No tienen cita futura.',f:c=>{const s=st[c.id];return s&&Number(s.visitas)>0&&days(s.ultima_visita)>=DORM&&!fut.has(c.id);}},
+    una_visita:{t:'Vinieron 1 sola vez',d:'Una sola visita hace más de 30 días y sin cita futura. Es el grupo más grande a recuperar.',f:c=>{const s=st[c.id];return s&&Number(s.visitas)===1&&days(s.ultima_visita)>=30&&!fut.has(c.id);}},
+    nunca:{t:'Nunca vinieron',d:'Contactos registrados que aún no tienen una visita concluida ni cita futura.',f:c=>{const s=st[c.id];return (!s||!Number(s.visitas))&&!fut.has(c.id)&&days(c.created_at)>=7;}},
+    frecuentes:{t:'Frecuentes (3+ visitas)',d:'Tus mejores clientas. Súbelas a Meta Ads como base para un público similar (lookalike).',f:c=>{const s=st[c.id];return s&&Number(s.visitas)>=3;}}
+  };
+  const seg=segs[reSeg]||segs.dormidas;const list=cls.filter(seg.f);
+  window._segList=list;
+  const mk=reSeg+'-'+todayKey().slice(0,7);
+  const done=await followupKeySet('reactivacion');
+  const pend=list.filter(c=>c.phone&&!done.has(c.id+'|'+mk));
+  fuSetCount('reactivacion',cls.filter(segs.dormidas.f).length);
+  let h='<div class="seg-btns">'+Object.entries(segs).map(([k,v])=>'<button class="'+(k===reSeg?'on':'')+'" onclick="reSeg=\''+k+'\';renderReactivarTab()">'+v.t+' · '+cls.filter(v.f).length+'</button>').join('')+'</div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div style="font-size:12.5px;color:var(--ink-2);max-width:560px">'+seg.d+'</div>'
+    +'<button class="pill-btn dark" onclick="exportSegmentCSV()">⬇ Exportar para Meta Ads ('+list.length+')</button></div>';
+  if(reSeg==='frecuentes'){box.innerHTML=h+'<div class="cl-panel"><div class="cl-empty">Este segmento es para exportar a Meta Ads, no para enviar mensajes.</div></div>';return;}
+  if(!pend.length){box.innerHTML=h+'<div class="cl-panel"><div class="cl-empty">No hay mensajes pendientes en este segmento este mes. 🎉</div></div>';return;}
+  h+='<div class="cl-panel">';
+  pend.slice(0,60).forEach(c=>{
+    const s=st[c.id];
+    const ri=fuReg({kind:'reactivacion',client_id:c.id,ref_key:mk,phone:c.phone,vars:{nombre:(c.full_name||'').split(' ')[0]}});
+    h+=fuRowHtml(ri,c,(s&&s.ultima_visita?'Última visita: '+fmtDate(s.ultima_visita)+' ('+days(s.ultima_visita)+' días)':'Sin visitas')+(c.source?' · '+esc2(c.source):''));
+  });
+  h+='</div>'+(pend.length>60?'<div style="font-size:12px;color:var(--ink-3);margin-top:8px">Mostrando 60 de '+pend.length+'. Para llegar a todas, usa la exportación en una campaña de Meta Ads.</div>':'');
+  box.innerHTML=h;
+}
+function exportSegmentCSV(){
+  const list=window._segList||[];
+  if(!list.length){banner('Este segmento está vacío.','err');return;}
+  const rows=[['phone','email','fn','ln','country']];
+  list.forEach(c=>{const ph=waPhone(c.phone);const parts=String(c.full_name||'').trim().split(/\s+/);
+    if(ph.length<11&&!c.email)return;
+    rows.push([ph.length>=11?'+'+ph:'',String(c.email||'').toLowerCase(),parts[0]||'',parts.slice(1).join(' '),'PE']);});
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='segmento_'+reSeg+'_'+todayKey()+'.csv';document.body.appendChild(a);a.click();a.remove();
+  banner('Archivo listo ('+(rows.length-1)+' contactos). Súbelo en Meta Ads → Públicos → Crear público → Lista de clientes.','ok');
+}
+
+/* ---------- Tesorería: cierre de caja y gift cards ---------- */
+async function renderCierre(key){
+  const box=document.getElementById('tr-cierre');if(!box)return;
+  box.innerHTML='<div style="color:var(--ink-3);font-size:13px">Calculando…</div>';
+  const [s,e]=dayBoundsISO(key);
+  const [{data:pays},{data:ap}]=await Promise.all([
+    sb.from('payments').select('id,total,method,payment_type,appointment_id').eq('company_id',me.company_id).gte('paid_at',s).lte('paid_at',e),
+    sb.from('appointments').select('id,client_id,price,client_package_id,starts_at').eq('company_id',me.company_id).eq('status','concluido').gte('starts_at',s).lte('starts_at',e)]);
+  const by={};let caja=0;
+  (pays||[]).forEach(p=>{by[p.method]=(by[p.method]||0)+Number(p.total||0);if(p.method!=='giftcard'&&p.method!=='paquete')caja+=Number(p.total||0);});
+  const ids=(ap||[]).map(a=>a.id);const conPago=new Set();
+  if(ids.length){const {data:pp}=await sb.from('payments').select('appointment_id').in('appointment_id',ids);(pp||[]).forEach(x=>conPago.add(x.appointment_id));}
+  const sinPago=(ap||[]).filter(a=>Number(a.price)>0&&!a.client_package_id&&!conPago.has(a.id));
+  const cmap=sinPago.length?await clientMap(sinPago.map(a=>a.client_id)):{};
+  let h='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><input class="fin" type="date" value="'+key+'" style="margin:0;max-width:170px" onchange="renderCierre(this.value)"><span style="font-size:12px;color:var(--ink-3)">'+(ap||[]).length+' citas atendidas</span></div>';
+  const order=['efectivo','yape','plin','tarjeta','transferencia','giftcard'];
+  const keys=order.filter(m=>by[m]).concat(Object.keys(by).filter(m=>!order.includes(m)));
+  h+=keys.length?keys.map(m=>'<div class="kv"><span class="k">'+(METHOD_LBL[m]||m)+(m==='giftcard'?' <span style="font-size:11px;color:var(--ink-3)">(no suma a caja)</span>':'')+'</span><span class="v">S/'+by[m].toFixed(2)+'</span></div>').join('')
+    :'<div style="color:var(--ink-3);font-size:13px">Sin pagos registrados este día.</div>';
+  h+='<div class="kv" style="border:none;font-size:15px;padding-top:8px"><span class="k" style="font-weight:600;color:var(--ink)">Total cobrado del día</span><span class="v" style="font-size:17px">S/'+caja.toFixed(2)+'</span></div>'
+    +'<div style="font-size:12px;color:var(--ink-2)">Efectivo que debe haber en caja: <b>S/'+(by.efectivo||0).toFixed(2)+'</b></div>';
+  if(sinPago.length){
+    h+='<div class="pay-note" style="background:#fff6e6;color:#8a5d10"><b>'+sinPago.length+' cita'+(sinPago.length>1?'s atendidas':' atendida')+' sin pago registrado:</b>'
+      +sinPago.map(a=>{const c=cmap[a.client_id]||{};return '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>'+fmtHr(new Date(a.starts_at))+' · '+esc2(c.full_name||'Clienta')+' · S/'+Number(a.price).toFixed(0)+'</span><a href="javascript:void(0)" onclick="viewApptFromHist(\''+a.id+'\')" style="color:#8a5d10;font-weight:600;white-space:nowrap">Registrar ›</a></div>';}).join('')+'</div>';
+  }
+  box.innerHTML=h;
+}
+async function renderGiftCards(){
+  const box=document.getElementById('tr-gifts');if(!box)return;
+  const {data,error}=await sb.from('gift_cards').select('*').eq('company_id',me.company_id).order('sold_at',{ascending:false}).limit(30);
+  if(error){box.innerHTML='<div style="color:#b1373a;font-size:13px">'+esc2(error.message)+'</div>';return;}
+  if(!data||!data.length){box.innerHTML='<div style="color:var(--ink-3);font-size:13px">Aún no hay gift cards. El dinero entra a caja al venderla y luego se descuenta de su saldo cuando la usan en una cita.</div>';return;}
+  window._giftCache={};const today=todayKey();
+  box.innerHTML=data.map(g=>{window._giftCache[g.id]=g;
+    const venc=g.expires_at&&g.expires_at<today;const est=g.status==='anulada'?'Anulada':venc?'Vencida':Number(g.balance)<=0?'Usada':'Activa';
+    return '<div class="kv"><span class="k"><b>'+esc2(g.code)+'</b>'+(g.recipient_name?' · '+esc2(g.recipient_name):'')+'<div style="font-size:11px;color:var(--ink-3)">'+est+(g.expires_at?' · vence '+fmtDate(g.expires_at):'')+'</div></span>'
+      +'<span class="v" style="display:flex;gap:10px;align-items:center">S/'+Number(g.balance).toFixed(0)+' de '+Number(g.amount).toFixed(0)
+      +'<a href="javascript:void(0)" onclick="printGiftCard(\''+g.id+'\')" title="Imprimir">🖨</a>'
+      +(g.status==='activa'&&me.role==='admin'?'<a href="javascript:void(0)" onclick="voidGiftCard(\''+g.id+'\')" title="Anular" style="color:#b1373a">✕</a>':'')+'</span></div>';}).join('');
+}
+function genGiftCode(){const ch='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='NT-';for(let i=0;i<6;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s;}
+function openGiftCard(){
+  const exp=new Date();exp.setMonth(exp.getMonth()+6);
+  dynModal('giftModal','Vender gift card',
+    '<div class="edit-grid"><div><div class="flbl first">Monto (S/)</div><input class="fin" id="gc-amount" type="number" min="1" step="1" placeholder="100"></div>'
+    +'<div><div class="flbl first">Vence</div><input class="fin" id="gc-exp" type="date" value="'+ymd(exp)+'"></div>'
+    +'<div><div class="flbl">Para (quien la recibe)</div><input class="fin" id="gc-to"></div>'
+    +'<div><div class="flbl">Quién la compra</div><input class="fin" id="gc-buyer"></div>'
+    +'<div><div class="flbl">Celular de quien compra</div><input class="fin" id="gc-phone"></div>'
+    +'<div><div class="flbl">Método de pago</div><select class="fin" id="gc-method">'+PAY_OPTS+'</select></div>'
+    +'<div class="full"><div class="flbl">Mensaje (opcional)</div><input class="fin" id="gc-msg" placeholder="¡Feliz cumpleaños! 💕"></div></div>',
+    '<button class="ma" onclick="closeAll()">Cancelar</button><button class="ma go" id="gc-save" onclick="saveGiftCard()">Vender y registrar pago</button>');
+}
+async function saveGiftCard(){
+  const amount=Number(document.getElementById('gc-amount').value||0);
+  if(amount<=0){banner('Escribe un monto válido.','err');return;}
+  const btn=document.getElementById('gc-save');btn.disabled=true;btn.textContent='Guardando…';
+  let gc=null,err=null;
+  for(let t=0;t<4&&!gc;t++){
+    const r=await sb.from('gift_cards').insert({company_id:me.company_id,code:genGiftCode(),amount,balance:amount,buyer_name:fv('gc-buyer'),buyer_phone:fv('gc-phone'),recipient_name:fv('gc-to'),message:fv('gc-msg'),expires_at:fv('gc-exp'),created_by:me.id}).select('*').single();
+    if(!r.error)gc=r.data;else{err=r.error;if(!/duplicate|unique/i.test(r.error.message))break;}
+  }
+  if(!gc){btn.disabled=false;btn.textContent='Vender y registrar pago';banner('No se pudo crear: '+(err&&err.message),'err');return;}
+  const {error:pe}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:null,total:amount,amount_received:amount,method:document.getElementById('gc-method').value,payment_type:'giftcard_venta',gift_card_id:gc.id,note:'Venta gift card '+gc.code,created_by:me.id});
+  if(pe)banner('Gift card '+gc.code+' creada, pero el pago no se registró: '+pe.message,'err');
+  else banner('Gift card '+gc.code+' vendida por S/'+amount.toFixed(0)+'.','ok');
+  closeAll();window._giftCache=window._giftCache||{};window._giftCache[gc.id]=gc;printGiftCard(gc.id);renderTreasury();
+}
+function printGiftCard(id){
+  const g=(window._giftCache||{})[id];if(!g)return;
+  const w=window.open('','_blank');if(!w){banner('Permite las ventanas emergentes para imprimir.','err');return;}
+  const e=escA;
+  w.document.write('<html><head><title>Gift card '+e(g.code)+'</title><style>body{font-family:Georgia,serif;background:#f6eeee;display:flex;justify-content:center;padding:40px}'
+    +'.gc{width:520px;border-radius:22px;background:linear-gradient(135deg,#fbeff0,#f3dfe2);border:1px solid #e7cfd3;padding:34px 36px;color:#5a4a4d;box-shadow:0 10px 30px rgba(90,74,77,.15)}'
+    +'.b{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#A77379}.t{font-size:34px;margin:14px 0 6px;color:#A77379}.m{font-size:44px;font-weight:bold;margin:8px 0 14px}'
+    +'.r{font-size:15px;line-height:1.7}.c{margin-top:18px;font-family:monospace;font-size:20px;letter-spacing:.2em;background:#fff;border-radius:12px;padding:10px 14px;display:inline-block}'
+    +'.f{margin-top:18px;font-size:12px;color:#8a777b}button{margin-top:22px;font-family:Arial;padding:10px 18px;border:none;background:#1d1d1f;color:#fff;border-radius:8px;cursor:pointer}@media print{button{display:none}body{background:#fff}}</style></head><body><div>'
+    +'<div class="gc"><div class="b">Nailtopia Studio</div><div class="t">Gift card</div><div class="m">S/ '+Number(g.amount).toFixed(0)+'</div>'
+    +'<div class="r">'+(g.recipient_name?'Para: <b>'+e(g.recipient_name)+'</b><br>':'')+(g.buyer_name?'De: '+e(g.buyer_name)+'<br>':'')+(g.message?'<i>“'+e(g.message)+'”</i>':'')+'</div>'
+    +'<div class="c">'+e(g.code)+'</div><div class="f">'+(g.expires_at?'Válida hasta el '+e(fmtDate(g.expires_at))+'. ':'')+'Reserva tu cita y menciona este código.</div></div>'
+    +'<button onclick="window.print()">Imprimir / Guardar PDF</button></div></body></html>');
+  w.document.close();
+}
+async function voidGiftCard(id){
+  const g=(window._giftCache||{})[id];
+  if(!confirm('¿Anular la gift card '+(g?g.code:'')+'?\n\nYa no se podrá usar. Si hay que devolver dinero, regístralo aparte como gasto.'))return;
+  const {error}=await sb.from('gift_cards').update({status:'anulada'}).eq('id',id);
+  if(error){banner(error.message,'err');return;}banner('Gift card anulada.','ok');renderGiftCards();
+}
+
+/* ---------- Ficha: paquetes ---------- */
+async function loadFichaPackages(clientId){
+  const box=document.getElementById('fi-packs');if(!box)return;
+  const {data}=await sb.from('client_packages_status').select('*').eq('client_id',clientId).order('sold_at',{ascending:false});
+  box.innerHTML=(data&&data.length)?data.map(p=>{const est=!p.vigente?'Vencido':p.sessions_left<=0?'Completado':'Activo';
+      return '<div class="kv"><span class="k">'+esc2(p.name)+'<div style="font-size:11px;color:var(--ink-3)">'+est+' · vendido '+fmtDate(p.sold_at)+(p.expires_at?' · vence '+fmtDate(p.expires_at):'')+'</div></span><span class="v">'+p.sessions_used+' de '+p.sessions_total+' usadas</span></div>';}).join('')
+    :'<div style="color:var(--ink-3);font-size:13px">Sin paquetes.</div>';
+}
+async function openSellPackage(clientId){
+  const {data:pk}=await sb.from('packages').select('*').eq('company_id',me.company_id).eq('active',true).order('name');
+  if(!pk||!pk.length){banner('Primero crea paquetes en Configuración → Paquetes.','err');return;}
+  window._sellPk=pk;
+  dynModal('sellPackModal','Vender paquete',
+    '<div class="flbl first">Paquete</div><select class="fin" id="sp-pk">'+pk.map(p=>'<option value="'+p.id+'">'+esc2(p.name)+' · '+p.sessions+' sesiones · S/'+Number(p.price).toFixed(0)+'</option>').join('')+'</select>'
+    +'<div class="flbl">Método de pago</div><select class="fin" id="sp-method">'+PAY_OPTS+'</select>'
+    +'<div class="flbl">Nota (opcional)</div><input class="fin" id="sp-note">',
+    '<button class="ma" onclick="closeAll()">Cancelar</button><button class="ma go" id="sp-save" onclick="sellPackage(\''+clientId+'\')">Vender y registrar pago</button>');
+}
+async function sellPackage(clientId){
+  const p=(window._sellPk||[]).find(x=>x.id===document.getElementById('sp-pk').value);if(!p)return;
+  const btn=document.getElementById('sp-save');btn.disabled=true;btn.textContent='Guardando…';
+  const exp=new Date();exp.setDate(exp.getDate()+Number(p.validity_days||90));
+  const {data:cp,error}=await sb.from('client_packages').insert({company_id:me.company_id,client_id:clientId,package_id:p.id,name:p.name,service_id:p.service_id,sessions_total:p.sessions,price_paid:p.price,expires_at:ymd(exp),sold_by:me.id,notes:fv('sp-note')}).select('id').single();
+  if(error){btn.disabled=false;btn.textContent='Vender y registrar pago';banner('No se pudo vender: '+error.message,'err');return;}
+  if(Number(p.price)>0){
+    const {error:pe}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:null,client_id:clientId,client_package_id:cp.id,total:p.price,amount_received:p.price,method:document.getElementById('sp-method').value,payment_type:'paquete_venta',note:'Venta paquete '+p.name,created_by:me.id});
+    if(pe)banner('Paquete vendido, pero el pago no se registró: '+pe.message,'err');else banner('Paquete vendido.','ok');
+  }else banner('Paquete asignado.','ok');
+  closeAll();openFicha(clientId);
+}
+
+/* ---------- Configuración: paquetes, comisiones, mensajes ---------- */
+async function renderCfgPackages(b){
+  b.innerHTML='<div class="cl-empty">Cargando…</div>';
+  const {data}=await sb.from('packages').select('*').eq('company_id',me.company_id).order('created_at');
+  window._cfgPk=data||[];
+  const rows=(data||[]).map(p=>{const sv=services.find(s=>s.id===p.service_id);
+    return '<div class="row"><div><div class="nm">'+esc2(p.name)+'</div><div class="meta">'+p.sessions+' sesiones · S/'+Number(p.price).toFixed(0)+' · vence a los '+p.validity_days+' días · '+(sv?esc2(sv.name+(sv.system_type?' '+sv.system_type:'')):'cualquier servicio')+'</div></div>'
+      +'<div class="acts"><button class="mini-btn" onclick="editPackage(\''+p.id+'\')">Editar</button><button class="mini-btn '+(p.active?'':'off')+'" onclick="togglePackage(\''+p.id+'\','+p.active+')">'+(p.active?'Activo':'Inactivo')+'</button></div></div>';}).join('');
+  b.innerHTML='<div style="font-size:12.5px;color:var(--ink-2);margin-bottom:10px">Paquetes prepagados: la clienta paga por adelantado varias sesiones y en cada cita se descuenta una. Se venden desde la ficha de la clienta.</div>'
+    +'<div style="margin-bottom:12px"><button class="pill-btn dark" onclick="editPackage(null)">＋ Nuevo paquete</button></div><div class="cl-panel cfg-list">'+(rows||'<div class="cl-empty">Aún no hay paquetes. Ejemplo: “3 retoques Rubber” a S/150, vence en 90 días.</div>')+'</div>';
+}
+function editPackage(id){
+  const p=(window._cfgPk||[]).find(x=>x.id===id)||{name:'',service_id:null,sessions:3,price:0,validity_days:90};
+  const svcOpts='<option value="">Cualquier servicio</option>'+services.filter(s=>!s.is_repair).map(s=>'<option value="'+s.id+'"'+(s.id===p.service_id?' selected':'')+'>'+esc2(s.name+(s.system_type?' · '+s.system_type:''))+' (S/'+s.price+')</option>').join('');
+  dynModal('pkgModal',id?'Editar paquete':'Nuevo paquete',
+    '<div class="flbl first">Nombre</div><input class="fin" id="pk-name" value="'+escA(p.name)+'" placeholder="Ej. 3 retoques Rubber">'
+    +'<div class="flbl">Servicio incluido</div><select class="fin" id="pk-svc">'+svcOpts+'</select>'
+    +'<div class="edit-grid"><div><div class="flbl">Sesiones</div><input class="fin" id="pk-ses" type="number" min="1" value="'+p.sessions+'"></div>'
+    +'<div><div class="flbl">Precio total (S/)</div><input class="fin" id="pk-price" type="number" min="0" value="'+Number(p.price)+'"></div>'
+    +'<div><div class="flbl">Vence a los (días)</div><input class="fin" id="pk-days" type="number" min="1" value="'+p.validity_days+'"></div></div>',
+    '<button class="ma" onclick="closeAll()">Cancelar</button><button class="ma go" onclick="savePackage('+(id?'\''+id+'\'':'null')+')">Guardar</button>');
+}
+async function savePackage(id){
+  const name=fv('pk-name');if(!name){banner('Escribe el nombre del paquete.','err');return;}
+  const payload={company_id:me.company_id,name,service_id:fv('pk-svc'),sessions:Math.max(1,Number(fv('pk-ses')||1)),price:Math.max(0,Number(fv('pk-price')||0)),validity_days:Math.max(1,Number(fv('pk-days')||90))};
+  const {error}=id?await sb.from('packages').update(payload).eq('id',id):await sb.from('packages').insert(payload);
+  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  banner('Paquete guardado.','ok');closeAll();renderCfgBody();
+}
+async function togglePackage(id,act){const {error}=await sb.from('packages').update({active:!act}).eq('id',id);if(error){banner(error.message,'err');return;}renderCfgBody();}
+
+let _comCfgCache=null;
+async function getCommissionCfg(force){
+  if(_comCfgCache&&!force)return _comCfgCache;
+  const {data}=await sb.from('commission_config').select('*').eq('company_id',me.company_id).limit(1);
+  _comCfgCache=(data&&data[0])||{enabled:false,pct_services:0,pct_complements:0,bonus_per_returning_client:0,penalty_per_repair:0,min_production:0};
+  return _comCfgCache;
+}
+async function renderCfgCommissions(b){
+  b.innerHTML='<div class="cl-empty">Cargando…</div>';
+  const k=await getCommissionCfg(true);
+  const now=new Date();const mk=ymd(new Date(now.getFullYear(),now.getMonth(),1));
+  const inp=(id,label,val,suf)=>'<div><div class="flbl">'+label+'</div><div class="frow" style="align-items:center;gap:6px"><input class="fin" id="'+id+'" type="number" min="0" step="0.5" value="'+Number(val||0)+'"><span style="font-size:12px;color:var(--ink-3)">'+suf+'</span></div></div>';
+  let h='<div class="card"><div class="card-h">Reglas de comisión <span class="badge" style="margin-left:8px;background:'+(k.enabled?'#e8f5ec;color:#2f7d4f':'var(--cloud);color:var(--ink-2)')+'">'+(k.enabled?'Activas':'Desactivadas · no afectan sueldos')+'</span></div><div class="card-b">'
+    +'<div style="font-size:12.5px;color:var(--ink-2);margin-bottom:6px">Se calculan sobre las citas atendidas del mes (sin contar reparaciones). Las reparaciones se atribuyen a la manicurista que hizo el trabajo original.</div>'
+    +'<div class="edit-grid">'+inp('cm-ps','% sobre servicios',k.pct_services,'%')+inp('cm-pc','% sobre complementos',k.pct_complements,'%')
+    +inp('cm-br','Bono por clienta que vuelve',k.bonus_per_returning_client,'S/ c/u')+inp('cm-pr','Descuento por reparación',k.penalty_per_repair,'S/ c/u')
+    +inp('cm-min','Producción mínima para comisionar',k.min_production,'S/ al mes')+'</div>'
+    +'<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px"><input type="checkbox" id="cm-en"'+(k.enabled?' checked':'')+'> Aplicar comisiones en planilla, boleta y Tesorería</label>'
+    +'<button class="pill-btn dark" style="margin-top:12px" onclick="saveCommission()">Guardar reglas</button></div></div>'
+    +'<div class="card"><div class="card-h">Simulación del mes actual</div><div class="card-b" id="cm-prev"><div style="color:var(--ink-3);font-size:13px">Calculando…</div></div></div>';
+  b.innerHTML=h;
+  const out=[];
+  for(const s of staff){try{const {data}=await sb.rpc('calc_commission',{p_staff:s.id,p_month:mk});if(data&&data[0])out.push({n:s.full_name,...data[0]});}catch(e){}}
+  const prev=document.getElementById('cm-prev');if(!prev)return;
+  prev.innerHTML=out.length?'<div class="tbl-wrap"><table class="mini-tbl"><tr><th>Manicurista</th><th>Producción</th><th>Comisión</th><th>Vuelven</th><th>Bono</th><th>Reparaciones</th><th>Desc.</th><th>Total</th></tr>'
+    +out.map(r=>'<tr><td>'+esc2(r.n)+'</td><td>S/'+Number(r.produccion).toFixed(0)+'</td><td>S/'+Number(r.comision).toFixed(2)+'</td><td>'+r.clientas_retorno+'</td><td>S/'+Number(r.bono_retorno).toFixed(2)+'</td><td>'+r.reparaciones+'</td><td>− S/'+Number(r.penalidad).toFixed(2)+'</td><td><b>S/'+Number(r.total).toFixed(2)+'</b></td></tr>').join('')
+    +'</table></div><div style="font-size:11.5px;color:var(--ink-3);margin-top:8px">'+(k.enabled?'Estos montos se suman a la planilla.':'Solo simulación: mientras esté desactivado no se suma a ningún pago.')+'</div>'
+    :'<div style="color:var(--ink-3);font-size:13px">Sin datos para simular.</div>';
+}
+async function saveCommission(){
+  const en=document.getElementById('cm-en').checked;
+  if(en&&!confirm('¿Activar comisiones?\n\nSe sumarán a la planilla, a la boleta y a los sueldos de Tesorería desde este mes.'))return;
+  const n=id=>Math.max(0,Number(document.getElementById(id).value||0));
+  const {error}=await sb.from('commission_config').upsert({company_id:me.company_id,enabled:en,pct_services:Math.min(100,n('cm-ps')),pct_complements:Math.min(100,n('cm-pc')),bonus_per_returning_client:n('cm-br'),penalty_per_repair:n('cm-pr'),min_production:n('cm-min'),updated_at:new Date().toISOString()},{onConflict:'company_id'});
+  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  _comCfgCache=null;banner('Reglas guardadas.','ok');renderCfgBody();
+}
+const TPL_STAGES=[['recordatorio','Recordatorio de cita (el día anterior)','{nombre} {fecha} {hora} {servicio} {manicurista}'],['post_visita','Post-visita (gracias + reseña)','{nombre} {resena}'],['retoque','Retoque','{nombre} {dias}'],['cumpleanos','Cumpleaños','{nombre}'],['reactivacion','Reactivación','{nombre}']];
+async function renderCfgAlertsV2(b){
+  b.innerHTML='<div class="cl-empty">Cargando…</div>';
+  const [cfg,tpls]=await Promise.all([getAlertsCfg(true),getTemplates(true)]);
+  let h='<div class="card"><div class="card-h">Tiempos de seguimiento</div><div class="card-b"><div class="edit-grid">'
+    +'<div><div class="flbl first">Retoque: avisar desde (días sin venir)</div><input class="fin" id="al-days" type="number" min="1" value="'+(cfg.retouch_days||20)+'"></div>'
+    +'<div><div class="flbl first">Pasa a “Dormida” desde (días)</div><input class="fin" id="al-dorm" type="number" min="1" value="'+(cfg.dormant_days||45)+'"></div>'
+    +'<div><div class="flbl">Post-visita: escribir a los (días)</div><input class="fin" id="al-fu" type="number" min="0" value="'+(cfg.followup_days??1)+'"></div>'
+    +'<div class="full"><div class="flbl">Enlace para dejar reseña en Google</div><input class="fin" id="al-rev" placeholder="https://g.page/r/..." value="'+escA(cfg.review_url||'')+'"></div>'
+    +'</div><button class="pill-btn dark" style="margin-top:12px" onclick="saveFollowCfg()">Guardar</button></div></div>';
+  TPL_STAGES.forEach(([k,lbl,vars])=>{const t=tpls[k];
+    h+='<div class="card"><div class="card-h">Mensaje · '+lbl+'</div><div class="card-b">'
+      +'<textarea class="fin" id="tpl-'+k+'" style="min-height:74px">'+escA(t?t.message:(FU_DEFAULT[k]||''))+'</textarea>'
+      +'<div style="font-size:11.5px;color:var(--ink-3);margin-top:6px">Puedes usar: '+vars+'</div>'
+      +'<button class="pill-btn dark" style="margin-top:10px" onclick="saveTpl(\''+k+'\')">Guardar mensaje</button></div></div>';});
+  b.innerHTML=h;
+}
+async function saveFollowCfg(){
+  const cfg=await getAlertsCfg(true);
+  const payload={retouch_days:Math.max(1,Number(fv('al-days')||20)),dormant_days:Math.max(1,Number(fv('al-dorm')||45)),followup_days:Math.max(0,Number(document.getElementById('al-fu').value||0)),review_url:fv('al-rev')};
+  if(payload.dormant_days<=payload.retouch_days){banner('“Dormida” debe ser mayor que los días de retoque.','err');return;}
+  const {error}=cfg&&cfg.id?await sb.from('alerts_config').update(payload).eq('id',cfg.id):await sb.from('alerts_config').insert({company_id:me.company_id,...payload});
+  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  _alertsCfgCache=null;banner('Guardado.','ok');
+}
+async function saveTpl(stage){
+  const msg=(document.getElementById('tpl-'+stage).value||'').trim();if(!msg){banner('El mensaje no puede estar vacío.','err');return;}
+  const tpls=await getTemplates(true);const t=tpls[stage];
+  const {error}=t?await sb.from('wa_templates').update({message:msg}).eq('id',t.id):await sb.from('wa_templates').insert({company_id:me.company_id,stage,message:msg,active:true});
+  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  _tplCache=null;banner('Mensaje guardado.','ok');
+}
+/* ===================== FIN CRECIMIENTO Y OPERACIÓN ===================== */
+
 </script>
 </body>
 </html>
