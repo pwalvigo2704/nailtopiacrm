@@ -817,7 +817,12 @@ async function doLogin(){
   if(!email||!pass){banner('Escribe tu correo y contraseña.','err');return;}
   const btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Ingresando…';
   try{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await initSidebar();boot();}
-  catch(e){banner('No se pudo ingresar: '+(e.message||e),'err');btn.disabled=false;btn.textContent='Ingresar';}
+  catch(e){
+    const m=String(e.message||e);
+    const msg=/not confirmed/i.test(m)?'Esta cuenta aún no está activada. Pide a la administración que la revise.'
+      :/invalid login credentials/i.test(m)?'Correo o contraseña incorrectos.'
+      :m;
+    banner('No se pudo ingresar: '+msg,'err');btn.disabled=false;btn.textContent='Ingresar';}
 }
 async function doLogout(){await sb.auth.signOut();location.reload();}
 function toggleSidebar(){
@@ -836,8 +841,9 @@ function initSidebar(){
 }
 async function boot(){
   const {data:{user}}=await sb.auth.getUser();
-  const {data:prof,error:pe}=await sb.from('app_users').select('id,role,full_name,company_id,location_id,staff_id').eq('auth_uid',user.id).single();
+  const {data:prof,error:pe}=await sb.from('app_users').select('id,role,full_name,company_id,location_id,staff_id,active').eq('auth_uid',user.id).single();
   if(pe||!prof){banner('Tu usuario entró pero no está enlazado a una empresa (Tarea C, paso 5).','err');return;}
+  if(prof.active===false){await sb.auth.signOut();banner('Tu acceso está suspendido. Consulta con la administración.','err');setTimeout(()=>location.reload(),2500);return;}
   me=prof;
   let locName='NailTopia';
   if(me.location_id){const {data:loc}=await sb.from('locations').select('name,schedule_json').eq('id',me.location_id).single();if(loc){locName=loc.name;locationSchedule=loc.schedule_json||{};}}
@@ -2146,6 +2152,12 @@ function newStaff(){
   document.getElementById('sf-position').value='manicurista';
   document.getElementById('sf-ctype').value='manicurista_pt';
   document.getElementById('sf-del').style.display='none';
+  // limpiar acceso (evita arrastrar datos de otra persona) y generar clave automática
+  document.getElementById('sf-login-email').value='';
+  document.getElementById('sf-login-role').value='manicurista';
+  document.getElementById('sf-login-active-wrap').style.display='none';
+  document.getElementById('sf-login-hint').textContent='Clave generada automáticamente. Cópiala antes de guardar para compartirla. Si no pones correo, no se crea acceso.';
+  genStaffPass();
   buildSfDays();
   document.getElementById('staffModal').classList.add('show');
 }
@@ -2171,10 +2183,13 @@ async function editStaff(id){
   const email=s.email||'';
   document.getElementById('sf-login-email').value='';
   document.getElementById('sf-login-pass').value='';
-  if(email){
-    const {data:usr}=await sb.from('app_users').select('id,role,active').eq('company_id',me.company_id).eq('email',email).limit(1);
+  document.getElementById('sf-login-active-wrap').style.display='none';
+  document.getElementById('sf-login-hint').textContent='Si completas el correo y contraseña se creará el acceso automáticamente.';
+  {
+    let {data:usr}=await sb.from('app_users').select('id,role,active,email').eq('company_id',me.company_id).eq('staff_id',id).limit(1);
+    if((!usr||!usr.length)&&email){({data:usr}=await sb.from('app_users').select('id,role,active,email').eq('company_id',me.company_id).ilike('email',email).limit(1));}
     if(usr&&usr.length>0){
-      document.getElementById('sf-login-email').value=email;
+      document.getElementById('sf-login-email').value=usr[0].email||email;
       document.getElementById('sf-login-role').value=usr[0].role||'manicurista';
       document.getElementById('sf-login-active-wrap').style.display='';
       document.getElementById('sf-login-active').value=usr[0].active!==false?'1':'0';
@@ -2275,16 +2290,16 @@ async function saveStaff(){
   await sb.from('staff_salary').upsert({staff_id:sid,company_id:me.company_id,monthly_salary:salary},{onConflict:'staff_id'});
   btn.disabled=false;btn.textContent='Guardar';
   // Crear/actualizar acceso al sistema si se llenó el correo
-  const loginEmail=document.getElementById('sf-login-email').value.trim();
+  const loginEmail=document.getElementById('sf-login-email').value.trim().toLowerCase();
   const loginPass=document.getElementById('sf-login-pass').value.trim();
   const loginRole=document.getElementById('sf-login-role').value;
   const loginActive=document.getElementById('sf-login-active')?.value!=='0';
   if(loginEmail){
     // Verificar si ya tiene acceso
-    const {data:existing}=await sb.from('app_users').select('id,auth_uid').eq('company_id',me.company_id).eq('email',loginEmail).limit(1);
+    const {data:existing}=await sb.from('app_users').select('id,auth_uid').eq('company_id',me.company_id).ilike('email',loginEmail).limit(1);
     if(existing&&existing.length>0){
       // Actualizar rol y estado
-      await sb.from('app_users').update({role:loginRole,full_name:name,active:loginActive}).eq('id',existing[0].id);
+      await sb.from('app_users').update({role:loginRole,full_name:name,active:loginActive,staff_id:sid}).eq('id',existing[0].id);
       if(loginPass&&loginPass.length>=6){
         try{
           const {data:{session}}=await sb.auth.getSession();
@@ -2298,15 +2313,20 @@ async function saveStaff(){
         }catch(e){banner('Colaborador guardado (contraseña no actualizada).','ok');}
       } else {banner('Colaborador y acceso actualizados.','ok');}
     } else if(loginPass&&loginPass.length>=6){
-      // Crear nuevo acceso
-      const {data:authData,error:authErr}=await sb.auth.signUp({email:loginEmail,password:loginPass,options:{data:{full_name:name,role:loginRole,company_id:me.company_id,location_id:me.location_id}}});
-      if(authErr){banner('Colaborador guardado pero error al crear acceso: '+authErr.message,'err');}
-      else{
-        const uid=authData?.user?.id;
-        if(uid){await sb.from('app_users').insert({auth_uid:uid,full_name:name,email:loginEmail,role:loginRole,company_id:me.company_id,location_id:me.location_id,active:true});}
-        banner('Colaborador creado con acceso al sistema. Anota: '+loginEmail+' / '+loginPass,'ok');
-      }
-    } else {banner('Escribe una contraseña (mín. 6 caracteres) para crear el acceso.','err');}
+      // Crear nuevo acceso con la función del servidor (queda confirmado, sin correo de verificación)
+      try{
+        const {data:{session}}=await sb.auth.getSession();
+        const resp=await fetch(SUPABASE_URL+'/functions/v1/create-user',{method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+(session?.access_token||''),'apikey':SUPABASE_ANON},
+          body:JSON.stringify({email:loginEmail,password:loginPass,full_name:name,role:loginRole,staff_id:sid})});
+        const out=await resp.json().catch(()=>({error:'Respuesta inválida del servidor'}));
+        if(!resp.ok||out.error){banner('Colaborador guardado, pero no se pudo crear el acceso: '+(out.error||resp.status),'err');}
+        else{
+          if(!payload.email){await sb.from('staff').update({email:loginEmail}).eq('id',sid);}
+          banner('✓ Acceso creado. Ya puede ingresar con '+loginEmail+' y la contraseña que copiaste.','ok');
+        }
+      }catch(e){banner('Colaborador guardado, pero falló la creación del acceso: '+(e.message||e),'err');}
+    } else {banner('Escribe o genera una contraseña (mín. 6 caracteres) para crear el acceso.','err');}
   } else {banner('Colaborador guardado.','ok');}
   closeAll();
   staff=((await sb.from('staff').select('*').eq('active',true).order('full_name')).data||[]).filter(s=>(s.position||'manicurista')==='manicurista');
