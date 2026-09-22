@@ -653,6 +653,7 @@ textarea.fin{resize:vertical;min-height:54px}
           <div><div class="flbl" style="margin-top:0">Rol en el sistema</div>
             <select class="fin" id="sf-login-role">
               <option value="manicurista">Manicurista</option>
+              <option value="supervisora">Supervisora (ve todas las agendas)</option>
               <option value="recepcion">Recepción</option>
               <option value="admin">Administrador</option>
             </select>
@@ -797,7 +798,7 @@ textarea.fin{resize:vertical;min-height:54px}
       <div class="flbl" id="usr-pass-lbl">Contraseña</div>
       <div class="frow"><input class="fin" id="usr-pass" placeholder="mínimo 6 caracteres"><button class="mini-btn" onclick="genPass()">Generar</button></div>
       <div class="flbl">Rol</div>
-      <select class="fin" id="usr-role"><option value="recepcion">Recepción</option><option value="manicurista">Manicurista</option><option value="admin">Administrador</option></select>
+      <select class="fin" id="usr-role"><option value="recepcion">Recepción</option><option value="manicurista">Manicurista</option><option value="supervisora">Supervisora (ve todas las agendas)</option><option value="admin">Administrador</option></select>
       <div id="usr-active-wrap" style="display:none;margin-top:10px"><label style="font-size:13px;display:flex;align-items:center;gap:8px"><input type="checkbox" id="usr-active" checked> Acceso activo (puede iniciar sesión)</label></div>
       <div style="font-size:12px;color:var(--ink-3);margin-top:10px" id="usr-help">El colaborador entrará a la misma dirección web con este correo y contraseña. Anótalos para entregárselos.</div>
     </div>
@@ -888,7 +889,7 @@ async function boot(){
   if(me.role==='admin')document.getElementById('nav-treasury').style.display='flex';
   if(me.role==='admin')document.getElementById('nav-config').style.display='flex';
   if(me.role==='admin'){document.getElementById('nav-reports').style.display='flex';document.getElementById('lbl-reports').style.display='block';}
-  if(me.role==='manicurista'){
+  if(isReadOnlyRole()){
     document.querySelector('a[data-page="clients"]').style.display='none';
     document.querySelector('a[data-page="alerts"]').style.display='none';
     document.getElementById('fab').style.display='none';
@@ -905,7 +906,7 @@ async function boot(){
 }
 // Páginas válidas según el rol (las ocultas no son accesibles por enlace directo)
 function allowedPages(){
-  if(me&&me.role==='manicurista')return ['agenda'];
+  if(isReadOnlyRole())return ['agenda'];
   const base=['agenda','clients','alerts'];
   if(me&&(me.role==='admin'||me.role==='recepcion'))base.push('insumos');
   if(me&&me.role==='admin')base.push('team','treasury','config','reports');
@@ -1050,6 +1051,8 @@ function lunchMinutes(date){
   return {start:toMin(d.lunch[0]),end:toMin(d.lunch[1])};
 }
 function isMobile(){return window.innerWidth<=768;}
+function isReadOnlyRole(){return !!me&&(me.role==='manicurista'||me.role==='supervisora');}
+function myStaffIdOf(){return me.staff_id||(staff.find(s=>s.email===me.email)||{}).id||(staff.find(s=>s.full_name===me.full_name)||{}).id||null;}
 function renderGrid(){
   if(isMobile()&&me.role==='manicurista')return renderGridMobile();
 
@@ -1064,11 +1067,13 @@ function renderGrid(){
     manis=myStaff?[myStaff]:[{id:myStaffId||null,full_name:me.full_name}];
   }else{
     manis=staff.length?staff:[{id:null,full_name:'(sin equipo)'}];
+    if(me.role==='supervisora'){const mine=myStaffIdOf();if(mine){manis=[...manis].sort((a,b)=>(a.id===mine?-1:b.id===mine?1:0));}}
   }
   const colW=isMobile()?'150px':'1fr';
   const col='70px '+manis.map(()=>colW).join(' ');
   let head='<div class="cal-head" style="grid-template-columns:'+col+'"><div class="corner"></div>';
-  manis.forEach(m=>head+='<div class="mani"><div class="nm">'+m.full_name+'</div></div>');
+  const _mine=me.role==='supervisora'?myStaffIdOf():null;
+  manis.forEach(m=>head+='<div class="mani"><div class="nm">'+m.full_name+(_mine&&m.id===_mine?' <span style="font-size:10px;color:var(--rose-deep)">· tú</span>':'')+'</div></div>');
   head+='</div>';
   let body='<div class="cal-body" style="grid-template-columns:'+col+'">';
   body+='<div class="time-col">';
@@ -1098,7 +1103,7 @@ function renderGrid(){
       let hgt=dur; if(top+hgt>trackH)hgt=trackH-top;
       const st=STMAP[normStatus(a.status)]||STMAP.pendiente;
       const sv=services.find(x=>x.id===a.service_id);
-      track+='<div class="appt '+st[0]+'" draggable="true" style="top:'+top+'px;height:'+hgt+'px" '
+      track+='<div class="appt '+st[0]+'" draggable="'+(isReadOnlyRole()?'false':'true')+'" style="top:'+top+'px;height:'+hgt+'px" '
         +'data-id="'+a.id+'" ondragstart="dragStart(event,\''+a.id+'\')" ondragend="dragEnd(event)" '
         +'ontouchstart="apptTouchStart(event,\''+a.id+'\')" ontouchmove="apptTouchMove(event)" ontouchend="apptTouchEnd(event)" '
         +'onclick="event.stopPropagation();openForm(\''+a.id+'\')">'
@@ -1181,7 +1186,7 @@ function yToMin(track,clientY,grab){
   return min;
 }
 async function moveAppt(apptId,track,clientY,grab){
-  if(me.role==='manicurista')return;
+  if(isReadOnlyRole())return;
   if(!apptId)return;
   const a=appts.find(x=>x.id===apptId);if(!a)return;
   const newStaff=track.dataset.staff||null;
@@ -1251,7 +1256,7 @@ async function apptTouchEnd(e){
 }
 function trackClick(e,track){
   if(e.target!==track)return; // solo área vacía
-  if(me.role==='manicurista')return; // manicurista no puede crear citas
+  if(isReadOnlyRole())return; // manicurista y supervisora no crean citas
   const startMin=yToMin(track,e.clientY,0);
   openForm(null);
   document.getElementById('f-staff').value=track.dataset.staff||'';
@@ -1390,18 +1395,19 @@ function openApptSummary(id){
 }
 function openForm(id,forceEdit){
   // Resumen primero para citas existentes (admin/recepción), salvo que se pida edición directa
-  if(id&&!forceEdit&&me.role!=='manicurista'){
+  if(id&&!forceEdit&&!isReadOnlyRole()){
     openApptSummary(id);
     return;
   }
   const editBtn=document.getElementById('f-editBtn');
   if(editBtn)editBtn.style.display='none';
   // Manicurista: solo vista de lectura con datos permitidos
-  if(me.role==='manicurista'){
+  if(isReadOnlyRole()){
     if(!id)return; // no puede crear citas
     const a=appts.find(x=>x.id===id);if(!a)return;
     const st=STMAP[normStatus(a.status)]||STMAP.pendiente;
-    document.getElementById('f-title').textContent='Mi cita';
+    const _stf=staff.find(s=>s.id===a.staff_id);
+    document.getElementById('f-title').textContent=(me.role==='supervisora'&&a.staff_id!==myStaffIdOf())?'Cita de '+(_stf?_stf.full_name.split(' ')[0]:'otra manicurista'):'Mi cita';
     document.getElementById('f-statusBtn').style.background=st[2];
     document.getElementById('f-statusBtn').style.color=st[3];
     document.getElementById('f-statusDot').style.background=st[3];
@@ -1433,6 +1439,7 @@ function openForm(id,forceEdit){
         +'<div style="font-size:12px;color:var(--ink-3);margin-top:2px">'+DOWS[sDate.getDay()]+' '+sDate.getDate()+' de '+MONS[sDate.getMonth()]+'</div></div>'
       +'</div>'
       // filas de info
+      +(me.role==='supervisora'?row('Manicurista', _stf?_stf.full_name:'—'):'')
       +row('Hora', fmtHr(sDate)+' – '+fmtHr(eDate))
       +row('Servicio', svName)
       +(svSys?row('Sistema / Técnica', svSys):'')
@@ -2894,7 +2901,7 @@ async function saveWa(stage,id){
 async function renderCfgUsers(b){
   b.innerHTML='<div class="cl-empty">Cargando…</div>';
   const {data}=await sb.from('app_users').select('id,full_name,email,role,active').eq('company_id',me.company_id).order('full_name');
-  const RL={admin:'Administrador',recepcion:'Recepción',manicurista:'Manicurista'};
+  const RL={admin:'Administrador',recepcion:'Recepción',manicurista:'Manicurista',supervisora:'Supervisora'};
   let rows=(data||[]).map(u=>'<div class="row"><div class="avatar">'+(u.full_name[0]||'·').toUpperCase()+'</div><div style="flex:1"><div class="nm">'+u.full_name+(u.active===false?' <span style="font-size:11px;color:var(--ink-3)">(inactivo)</span>':'')+'</div><div class="meta">'+(u.email||'')+' · '+(RL[u.role]||u.role)+'</div></div><div class="acts"><button class="mini-btn" onclick="editUser(\''+u.id+'\',\''+(u.full_name||'').replace(/'/g,"\\'")+'\',\''+(u.email||'').replace(/'/g,"\\'")+'\',\''+u.role+'\','+(u.active!==false)+')">Editar</button>'+(u.id===me.id?'':'<button class="mini-btn" style="color:#b1373a;border-color:#f0caca" onclick="deleteUser(\''+u.id+'\',\''+(u.full_name||'').replace(/'/g,"\\'")+'\')">Eliminar</button>')+'</div></div>').join('');
   b.innerHTML='<div style="margin-bottom:12px"><button class="pill-btn dark" onclick="openUser()">＋ Crear acceso</button></div><div class="cl-panel cfg-list">'+(rows||'<div class="cl-empty">Sin usuarios.</div>')+'</div>'
     +'<div style="font-size:12px;color:var(--ink-3);margin-top:12px">Cada acceso permite entrar con su correo y contraseña. La recepción ve agenda, clientas y alertas; la manicurista solo su agenda.</div>';
