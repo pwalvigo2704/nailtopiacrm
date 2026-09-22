@@ -613,7 +613,11 @@ textarea.fin{resize:vertical;min-height:54px}
           <div><div class="flbl" style="margin-top:0">Correo de acceso</div><input class="fin" id="sf-login-email" type="email" placeholder="correo@ejemplo.com" autocomplete="off"></div>
           <div>
             <div class="flbl" style="margin-top:0">Contraseña</div>
-            <div class="frow"><input class="fin" id="sf-login-pass" type="password" placeholder="mínimo 6 caracteres"><button class="mini-btn" type="button" onclick="genStaffPass()">Generar</button></div>
+            <div class="frow" style="gap:6px">
+              <input class="fin" id="sf-login-pass" type="password" placeholder="mínimo 6 caracteres" style="flex:1">
+              <button class="mini-btn" type="button" onclick="genStaffPass()" title="Generar clave automática">Generar</button>
+              <button class="mini-btn" type="button" onclick="copyStaffPass()" title="Copiar clave" id="sf-copy-btn">Copiar</button>
+            </div>
           </div>
           <div><div class="flbl" style="margin-top:0">Rol en el sistema</div>
             <select class="fin" id="sf-login-role">
@@ -2186,9 +2190,29 @@ function toggleSfDay(el,k){if(sfDays.has(k)){sfDays.delete(k);el.classList.remov
 function genStaffPass(){
   const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#';
   let p='';for(let i=0;i<10;i++)p+=chars[Math.floor(Math.random()*chars.length)];
-  document.getElementById('sf-login-pass').value=p;
-  document.getElementById('sf-login-pass').type='text';
-  setTimeout(()=>{const el=document.getElementById('sf-login-pass');if(el)el.type='password';},3000);
+  const el=document.getElementById('sf-login-pass');
+  el.value=p;el.type='text';
+  setTimeout(()=>{const el2=document.getElementById('sf-login-pass');if(el2)el2.type='password';},4000);
+}
+function copyStaffPass(){
+  const el=document.getElementById('sf-login-pass');
+  const val=el.value.trim();
+  if(!val){banner('Primero genera o escribe una contraseña.','err');return;}
+  el.type='text'; // mostrar mientras se copia
+  navigator.clipboard.writeText(val).then(()=>{
+    const btn=document.getElementById('sf-copy-btn');
+    if(btn){btn.textContent='¡Copiado!';btn.style.background='var(--rose-deep)';btn.style.color='#fff';}
+    setTimeout(()=>{
+      const el2=document.getElementById('sf-login-pass');if(el2)el2.type='password';
+      const btn2=document.getElementById('sf-copy-btn');
+      if(btn2){btn2.textContent='Copiar';btn2.style.background='';btn2.style.color='';}
+    },2000);
+  }).catch(()=>{
+    // fallback para navegadores que no soportan clipboard API
+    el.select();document.execCommand('copy');
+    banner('Contraseña copiada.','ok');
+    setTimeout(()=>{const el2=document.getElementById('sf-login-pass');if(el2)el2.type='password';},1500);
+  });
 }
 function onDepositChange(){
   const price=Number(document.getElementById('f-price').value||0);
@@ -2263,10 +2287,14 @@ async function saveStaff(){
       await sb.from('app_users').update({role:loginRole,full_name:name,active:loginActive}).eq('id',existing[0].id);
       if(loginPass&&loginPass.length>=6){
         try{
-          const resp=await fetch(SUPABASE_URL+'/functions/v1/update-user',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sb.supabaseKey},body:JSON.stringify({user_id:existing[0].auth_uid,password:loginPass})});
+          const {data:{session}}=await sb.auth.getSession();
+          const token=session?.access_token||SUPABASE_ANON;
+          const resp=await fetch(SUPABASE_URL+'/functions/v1/update-user',{method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_ANON},
+            body:JSON.stringify({user_id:existing[0].auth_uid,password:loginPass})});
           const out=await resp.json();
-          if(out.error)banner('Perfil guardado. Contraseña: '+out.error,'err');
-          else banner('Colaborador y acceso actualizados.','ok');
+          if(out.error)banner('Perfil guardado. No se pudo cambiar contraseña: '+out.error,'err');
+          else banner('Colaborador y contraseña actualizados. ✓','ok');
         }catch(e){banner('Colaborador guardado (contraseña no actualizada).','ok');}
       } else {banner('Colaborador y acceso actualizados.','ok');}
     } else if(loginPass&&loginPass.length>=6){
