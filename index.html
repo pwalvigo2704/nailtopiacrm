@@ -387,6 +387,18 @@ textarea.fin{resize:vertical;min-height:54px}
 .attday:hover{border-color:var(--ink-3)}
 .attday.on{background:var(--st-disp);border-color:transparent;color:#3f6b51;font-weight:700}
 .attday.off{opacity:.4;background:transparent;cursor:pointer}
+.attday{position:relative}
+.attday.auto{background:#eaf6ef;border-color:#cfe9d9;color:#2f7d4f;font-weight:700}
+.attday.auto::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#2f7d4f}
+.attday.falta{background:#fdecea;border-color:#f3c4c4;color:#b1373a;font-weight:700}
+.attday.conf{background:#fff6e6;border-color:#f1d9a8;color:#a8741a;font-weight:700}
+.attday.extra{background:#e8f0fd;border-color:#c9daf6;color:#2c5ea8;font-weight:700}
+.attday.fuera{opacity:.25;background:transparent;cursor:default;text-decoration:line-through}
+.attday.hoy{outline:2px solid var(--ink);outline-offset:1px}
+.att-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:11.5px;color:var(--ink-2)}
+.att-legend span{display:inline-flex;align-items:center;gap:5px}
+.att-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.pay-note{font-size:12px;border-radius:9px;padding:9px 11px;margin:10px 0 2px;line-height:1.45}
 /* ===== Vista lista mobile (agenda día) ===== */
 .cal-list{display:flex;flex-direction:column}
 .cal-list-empty{padding:50px 20px;text-align:center;color:var(--ink-3);font-size:13.5px}
@@ -2097,21 +2109,52 @@ async function openStaff(id){
   const now=new Date();const y=now.getFullYear(),mo=now.getMonth();
   const monthStr=MONS[mo].charAt(0).toUpperCase()+MONS[mo].slice(1)+' '+y;
   const first=new Date(y,mo,1), last=new Date(y,mo+1,0);
-  const {data:att}=await sb.from('attendance').select('work_date,confirmed').eq('staff_id',id)
-    .gte('work_date',ymd(first)).lte('work_date',ymd(last));
-  const attMap={};(att||[]).forEach(a=>attMap[a.work_date]=a.confirmed);
-  const {data:pr}=await sb.rpc('calc_payroll',{p_staff:id,p_month:ymd(first)});
-  const p=pr&&pr[0]?pr[0]:{base:salary,dias_programados:0,dias_asistidos:0,dias_falta:0,descuento:0,a_pagar:salary};
+  const [{data:pdays},{data:pr}]=await Promise.all([
+    sb.rpc('payroll_days',{p_staff:id,p_month:ymd(first)}),
+    sb.rpc('calc_payroll',{p_staff:id,p_month:ymd(first)})
+  ]);
+  const p=pr&&pr[0]?pr[0]:{base:salary,sueldo_mensual:salary,proporcional:false,dias_programados:0,dias_asistidos:0,dias_extra:0,dias_falta:0,dias_por_confirmar:0,dias_pendientes:0,descuento:0,a_pagar:salary};
+  window._payrollCache=window._payrollCache||{};window._payrollCache[id]={...p,monthStr};
   const workdays=Array.isArray(s.workdays)?s.workdays:[];
+  const EST={
+    asistio:['on','Asistió (marcado)'], asistio_citas:['auto','Asistió (tuvo citas)'],
+    extra:['extra','Día extra fuera de su horario'], falta:['falta','Falta'],
+    por_confirmar:['conf','Por confirmar: sin citas ni asistencia marcada'],
+    pendiente:['','Pendiente'], descanso:['off','Descanso'], fuera:['fuera','Fuera de su periodo (antes del ingreso o después del contrato)']
+  };
+  const hoyKey=ymd(new Date());
   let daysHtml='';
-  for(let d=1;d<=last.getDate();d++){
-    const dt=new Date(y,mo,d);const key=ymd(dt);
-    const dow=['sun','mon','tue','wed','thu','fri','sat'][dt.getDay()];
-    const isWork=workdays.includes(dow);
-    const on=attMap[key]===true;
-    const cls=on?'on':(isWork?'':'off');
-    daysHtml+='<button class="attday '+cls+'" onclick="toggleAtt(\''+id+'\',\''+key+'\','+(on?'true':'false')+')" title="'+key+'">'+d+'</button>';
+  (pdays||[]).forEach(r=>{
+    const d=Number(String(r.day).slice(8,10));
+    const e=EST[r.estado]||['',''];
+    const tip=e[1]+(r.citas?' · '+r.citas+' cita'+(r.citas>1?'s':''):'');
+    daysHtml+='<button class="attday '+e[0]+(r.day===hoyKey?' hoy':'')+'" title="'+r.day+' · '+tip+'" '
+      +(r.estado==='fuera'?'disabled':'onclick="toggleAtt(\''+id+'\',\''+r.day+'\',\''+r.estado+'\','+(r.marca===null?'null':r.marca)+')"')+'>'+d+'</button>';
+  });
+  const legend='<div class="att-legend">'
+    +'<span><i style="background:#eaf6ef;border-color:#cfe9d9"></i>Tuvo citas</span>'
+    +'<span><i style="background:var(--st-disp)"></i>Asistió (marcado)</span>'
+    +'<span><i style="background:#fdecea;border-color:#f3c4c4"></i>Falta</span>'
+    +'<span><i style="background:#fff6e6;border-color:#f1d9a8"></i>Por confirmar</span>'
+    +'<span><i style="background:#e8f0fd;border-color:#c9daf6"></i>Día extra</span>'
+    +'<span><i style="opacity:.4"></i>Descanso</span></div>';
+  const fmtCorto=iso=>{if(!iso)return'';const t=new Date(iso+'T12:00:00');return t.getDate()+' '+MONS[t.getMonth()].slice(0,3);};
+  const kv=(k,v,st)=>'<div class="kv"><span class="k">'+k+'</span><span class="v"'+(st?' style="'+st+'"':'')+'>'+v+'</span></div>';
+  let payHtml=kv('Sueldo mensual','S/'+Number(p.sueldo_mensual??p.base).toFixed(2));
+  if(p.proporcional&&Number(p.dias_periodo)>0){
+    payHtml+=kv('Periodo',fmtCorto(p.fecha_inicio)+' – '+fmtCorto(p.fecha_fin)+' ('+p.dias_periodo+' días)')
+      +kv('Sueldo del periodo','S/'+Number(p.base).toFixed(2),'font-weight:700');
   }
+  payHtml+=kv('Días programados',p.dias_programados)
+    +kv('Días asistidos',p.dias_asistidos)
+    +(Number(p.dias_extra)>0?kv('Días extra (fuera de horario)',p.dias_extra,'color:#2c5ea8'):'')
+    +kv('Faltas',p.dias_falta,Number(p.dias_falta)>0?'color:#b1373a':'')
+    +(Number(p.dias_por_confirmar)>0?kv('Por confirmar',p.dias_por_confirmar,'color:#a8741a'):'')
+    +(Number(p.dias_pendientes)>0?kv('Días pendientes del mes',p.dias_pendientes,'color:var(--ink-3)'):'')
+    +kv('Descuento por faltas','− S/'+Number(p.descuento).toFixed(2),'color:#b1373a')
+    +'<div class="kv" style="border:none;font-size:15px;padding-top:10px"><span class="k" style="font-weight:600;color:var(--ink)">A pagar</span><span class="v" style="font-size:18px">S/'+Number(p.a_pagar).toFixed(2)+'</span></div>';
+  if(Number(p.dias_por_confirmar)>0)payHtml+='<div class="pay-note" style="background:#fff6e6;color:#8a5d10">Hay '+p.dias_por_confirmar+' día'+(p.dias_por_confirmar>1?'s':'')+' laborable'+(p.dias_por_confirmar>1?'s':'')+' sin citas ni asistencia marcada. No se descuentan: tócalos en el calendario para marcar si asistió o faltó.</div>';
+  if(Number(p.dias_pendientes)>0)payHtml+='<div class="pay-note" style="background:var(--cloud);color:var(--ink-2)">Cálculo a la fecha. Los días que faltan del mes no se descuentan.</div>';
   box.innerHTML=
    '<div class="ficha">'
    +'<div class="back-link" onclick="goPage(\'team\')">‹ Volver al equipo</div>'
@@ -2120,16 +2163,11 @@ async function openStaff(id){
      +'<div class="acts"><button class="pill-btn" onclick="genContract(\''+id+'\')">Generar contrato</button><button class="pill-btn dark" onclick="editStaff(\''+id+'\')">Editar</button><button class="pill-btn" style="color:#b1373a;border-color:#f0caca" onclick="deleteStaffById(\''+id+'\',\''+(s.full_name||'').replace(/'/g,"\\'")+'\')">Eliminar</button></div></div>'
    +'<div class="ficha-grid"><div>'
      +'<div class="card"><div class="card-h">Asistencia · '+monthStr+'</div><div class="card-b">'
-       +'<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">Toca un día para marcar/desmarcar asistencia. Los días apagados no son laborables.</div>'
-       +'<div class="att-grid">'+daysHtml+'</div></div></div>'
+       +'<div style="font-size:12px;color:var(--ink-3);margin-bottom:10px">Los días con citas se marcan solos. Toca un día para marcar asistencia o falta; tu marca siempre manda.</div>'
+       +'<div class="att-grid">'+daysHtml+'</div>'+legend+'</div></div>'
    +'</div><div>'
      +'<div class="card"><div class="card-h">Planilla · '+monthStr+'</div><div class="card-b">'
-       +'<div class="kv"><span class="k">Sueldo base</span><span class="v">S/'+Number(p.base).toFixed(0)+'</span></div>'
-       +'<div class="kv"><span class="k">Días programados</span><span class="v">'+p.dias_programados+'</span></div>'
-       +'<div class="kv"><span class="k">Días asistidos</span><span class="v">'+p.dias_asistidos+'</span></div>'
-       +'<div class="kv"><span class="k">Faltas</span><span class="v">'+p.dias_falta+'</span></div>'
-       +'<div class="kv"><span class="k">Descuento</span><span class="v" style="color:#b1373a">− S/'+Number(p.descuento).toFixed(2)+'</span></div>'
-       +'<div class="kv" style="border:none;font-size:15px;padding-top:10px"><span class="k" style="font-weight:600;color:var(--ink)">A pagar</span><span class="v" style="font-size:18px">S/'+Number(p.a_pagar).toFixed(2)+'</span></div>'
+       +payHtml
        +'<button class="pill-btn dark" style="width:100%;margin-top:12px" onclick="genBoleta(\''+id+'\','+Number(p.a_pagar)+',\''+monthStr+'\')">Generar boleta de pago</button>'
      +'</div></div>'
      +'<div class="card"><div class="card-h">Datos</div><div class="card-b">'
@@ -2139,10 +2177,17 @@ async function openStaff(id){
      +'</div></div>'
    +'</div></div></div>';
 }
-async function toggleAtt(staffId,dateKey,currentlyOn){
-  const newVal=!currentlyOn;
-  const {error}=await sb.from('attendance').upsert({company_id:me.company_id,staff_id:staffId,work_date:dateKey,confirmed:newVal,confirmed_by:me.id},{onConflict:'staff_id,work_date'});
-  if(error){banner('No se pudo guardar asistencia: '+error.message,'err');return;}
+async function toggleAtt(staffId,dateKey,estado,marca){
+  let res;
+  if(estado==='extra'){
+    if(marca!==true){banner('Ese día trabajó fuera de su horario porque tuvo citas. Se cuenta como día extra.','ok');return;}
+    res=await sb.from('attendance').delete().eq('staff_id',staffId).eq('work_date',dateKey); // quitar día extra marcado
+  }else{
+    // asistió (marcado o por citas) → falta; cualquier otro estado → asistió
+    const newVal=!(estado==='asistio'||estado==='asistio_citas');
+    res=await sb.from('attendance').upsert({company_id:me.company_id,staff_id:staffId,work_date:dateKey,confirmed:newVal,confirmed_by:me.id},{onConflict:'staff_id,work_date'});
+  }
+  if(res.error){banner('No se pudo guardar asistencia: '+res.error.message,'err');return;}
   openStaff(staffId);
 }
 function newStaff(){
@@ -2508,7 +2553,24 @@ async function contractWord(P){
 }
 function genBoleta(id,monto,mes){
   const s=teamCache.find(x=>x.id===id);
-  const body='BOLETA DE PAGO\n\nNailTopia Studio\nColaborador: '+(s?s.full_name:'')+'\nMes: '+mes+'\n\nMonto a pagar: S/ '+Number(monto).toFixed(2)+'\n\nFecha de emisión: '+fmtDate(new Date().toISOString())+'\n\n_______________________\n      Recibí conforme';
+  const p=(window._payrollCache||{})[id]||null;
+  if(p){
+    const avisos=[];
+    if(Number(p.dias_pendientes)>0)avisos.push('El mes aún no termina: quedan '+p.dias_pendientes+' días laborables por delante.');
+    if(Number(p.dias_por_confirmar)>0)avisos.push('Hay '+p.dias_por_confirmar+' días sin asistencia confirmada.');
+    if(avisos.length&&!confirm(avisos.join('\n')+'\n\nLa boleta quedará registrada como pagada con S/'+Number(monto).toFixed(2)+'. ¿Generarla igual?'))return;
+  }
+  const f2=n=>'S/ '+Number(n||0).toFixed(2);
+  const fmtD=iso=>iso?fmtDate(iso):'';
+  let det='';
+  if(p){
+    det='\nSueldo mensual: '+f2(p.sueldo_mensual)
+      +(p.proporcional?'\nPeriodo laborado: '+fmtD(p.fecha_inicio)+' al '+fmtD(p.fecha_fin)+' ('+p.dias_periodo+' días)\nSueldo del periodo: '+f2(p.base):'')
+      +'\nDías asistidos: '+p.dias_asistidos+(Number(p.dias_extra)>0?' (+'+p.dias_extra+' extra)':'')
+      +'\nFaltas: '+p.dias_falta
+      +'\nDescuento por faltas: − '+f2(p.descuento)+'\n';
+  }
+  const body='BOLETA DE PAGO\n\nNailTopia Studio\nColaborador: '+(s?s.full_name:'')+'\nMes: '+mes+'\n'+det+'\nMonto a pagar: S/ '+Number(monto).toFixed(2)+'\n\nFecha de emisión: '+fmtDate(new Date().toISOString())+'\n\n_______________________\n      Recibí conforme';
   printDoc('Boleta — '+(s?s.full_name:''), body);
   const now=new Date();const first=ymd(new Date(now.getFullYear(),now.getMonth(),1));
   sb.from('payroll').upsert({company_id:me.company_id,staff_id:id,period_month:first,final_amount:monto,paid:true,paid_at:new Date().toISOString()},{onConflict:'staff_id,period_month'});
@@ -2547,13 +2609,13 @@ async function renderTreasury(){
   const salMap={};(salRows||[]).forEach(r=>salMap[r.staff_id]=Number(r.monthly_salary||0));
   let sueldos=0; const sueldoDetalle=[];
   for(const s of (team||[])){
-    let ap=0;
+    let ap=null;
     try{
       const {data:pr}=await sb.rpc('calc_payroll',{p_staff:s.id,p_month:mk});
       if(pr&&pr[0]&&pr[0].a_pagar!=null)ap=Number(pr[0].a_pagar);
     }catch(e){}
-    // si la planilla aún no calcula nada (sin asistencia marcada), usa el sueldo configurado
-    if(!ap)ap=salMap[s.id]||0;
+    // solo si la planilla no respondió, usa el sueldo configurado (0 = no trabajó ese mes)
+    if(ap===null)ap=salMap[s.id]||0;
     sueldos+=ap; sueldoDetalle.push({nombre:s.full_name,monto:ap});
   }
 
