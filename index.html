@@ -563,7 +563,7 @@ textarea.fin{resize:vertical;min-height:54px}
           </div>
           <div>
             <div class="flbl" style="margin-top:0">Saldo cobrado (S/)</div>
-            <input class="fin" id="f-balance" type="number" min="0" step="1" placeholder="0" oninput="onBalanceChange()">
+            <input class="fin" id="f-balance" type="number" min="0" step="1" placeholder="0" oninput="onBalanceChange();onCashRecvChange()">
             <div class="flbl" style="margin-top:8px">Método saldo</div>
             <select class="fin" id="f-bal-method" onchange="onBalMethodChange()">
               <option value="">— pendiente —</option>
@@ -575,6 +575,16 @@ textarea.fin{resize:vertical;min-height:54px}
               <option value="giftcard">Gift card</option>
             </select>
             <input class="fin" id="f-gc-code" placeholder="Código (ej. NT-8K2P4Q)" style="display:none;margin-top:6px;text-transform:uppercase">
+            <div id="f-cash-box" style="display:none;margin-top:8px">
+              <div class="flbl" style="margin-top:0">¿Con cuánto pagó? (S/)</div>
+              <input class="fin" id="f-cash-recv" type="number" min="0" step="0.5" placeholder="Si pagó exacto, déjalo vacío" oninput="onCashRecvChange()">
+              <div id="f-change-box" style="display:none;margin-top:6px;padding:8px 10px;border-radius:9px;background:#fff6e6">
+                <div style="font-size:13px;font-weight:600;color:#8a5d10">Vuelto: S/<span id="f-change-amt">0</span></div>
+                <div class="flbl" style="margin-top:6px">¿Con qué se le devolvió el vuelto?</div>
+                <select class="fin" id="f-change-method" onchange="updatePayStatus()"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="plin">Plin</option><option value="transferencia">Transferencia</option></select>
+              </div>
+              <div id="f-cash-warn" style="display:none;margin-top:6px;font-size:12px;color:#b1373a"></div>
+            </div>
           </div>
         </div>
         <div id="f-pay-status" style="font-size:12px;color:var(--ink-3);margin-top:6px;padding:6px 10px;background:var(--cloud);border-radius:8px;display:none"></div>
@@ -1471,7 +1481,9 @@ function openForm(id,forceEdit){
   document.getElementById('f-phone').value='';
   {const fsrc=document.getElementById('f-source');fsrc.style.display='none';fsrc.value='';
    const gcc=document.getElementById('f-gc-code');gcc.style.display='none';gcc.value='';gcc.placeholder='Código (ej. NT-8K2P4Q)';
-   window._formHadGift=false;loadFormPackages(null,null);}
+   window._formHadGift=false;loadFormPackages(null,null);
+   document.getElementById('f-cash-recv').value='';document.getElementById('f-change-method').value='efectivo';
+   document.getElementById('f-cash-box').style.display='none';document.getElementById('f-change-box').style.display='none';document.getElementById('f-cash-warn').style.display='none';}
   document.getElementById('f-note-shared').value='';
   document.getElementById('f-note-internal').value='';
   const pf=document.getElementById('f-price');pf.value='';delete pf.dataset.touched;pf.oninput=()=>{pf.dataset.touched='1';};
@@ -1510,15 +1522,17 @@ function openForm(id,forceEdit){
     if(a.price!=null && Number(a.price)>0){pf.value=a.price;pf.dataset.touched='1';}
     // respeta el estado de pago realmente guardado (pickStatus pudo forzar "Sí")
     // cargar pagos existentes (separación / saldo / gift card)
-    sb.from('payments').select('total,method,payment_type').eq('appointment_id',a.id).then(({data})=>{
+    sb.from('payments').select('total,method,payment_type,amount_received,change_amount,change_method').eq('appointment_id',a.id).then(({data})=>{
       if(!data||!data.length)return;
-      let depT=0,depM='',balT=0,balM='';
+      let depT=0,depM='',balT=0,balM='',cashRecv=0,chM='efectivo';
       data.forEach(p=>{
         if(p.payment_type==='separacion'){depT+=Number(p.total||0);depM=p.method;}
-        else{balT+=Number(p.total||0);balM=(balM==='giftcard')?balM:p.method;}
+        else{balT+=Number(p.total||0);balM=(balM==='giftcard')?balM:p.method;if(p.method==='efectivo'&&Number(p.change_amount||0)>0){cashRecv=Number(p.amount_received||0);chM=p.change_method||'efectivo';}}
       });
       if(depT>0){document.getElementById('f-deposit').value=depT;document.getElementById('f-dep-method').value=depM||'';}
       if(balT>0){const b=document.getElementById('f-balance');b.value=balT;b.dataset.touched='1';document.getElementById('f-bal-method').value=balM||'';}
+      if(balM==='efectivo'&&cashRecv>balT){document.getElementById('f-cash-recv').value=cashRecv;document.getElementById('f-change-method').value=chM;}
+      syncCashBox();
       window._formHadGift=data.some(p=>p.method==='giftcard');
       if(window._formHadGift){const g=document.getElementById('f-gc-code');g.style.display='';g.placeholder='Gift card ya aplicada';}
       updatePayStatus();
@@ -1588,6 +1602,7 @@ async function saveForm(){
   }
   {
     const usePk=selectedFormPack();
+    if(document.getElementById('f-bal-method').value==='efectivo'){const rv=document.getElementById('f-cash-recv').value;const bl=Number(document.getElementById('f-balance').value||0);if(rv!==''&&Number(rv)<bl){banner('El monto con que pagó (S/'+Number(rv)+') es menor al saldo (S/'+bl+'). Corrígelo antes de guardar.','err');return;}}
     const depV=Number(document.getElementById('f-deposit').value||0), balV=Number(document.getElementById('f-balance').value||0), priceV=Number(document.getElementById('f-price').value||0);
     if(formStatus==='concluido'&&priceV>0&&!usePk&&depV+balV<=0&&!window._formHadGift){
       if(!confirm('Vas a marcar la cita como "Asistió" sin registrar ningún pago.\n\n¿Guardar igual? (Cancelar = volver y registrar el pago)'))return;
@@ -2350,6 +2365,7 @@ function updatePayStatus(){
     if(paid>=price)txt+=' ✓ Pagado completo';
     else if(paid>0)txt+=' · Falta S/'+resto;
   }
+  {const cb=cashChangeInfo();if(cb)txt+=' · Pagó S/'+cb.recv+', vuelto S/'+cb.change+' ('+fmtM(cb.method)+')';}
   el.textContent=txt;
   // sync hidden f-paymethod for backward compat
   document.getElementById('f-paymethod').value=depM||balM||'';
@@ -3470,13 +3486,32 @@ async function loadFormPackages(clientId,currentPkgId){
   box.style.display='';
 }
 function selectedFormPack(){const r=document.querySelector('input[name="f-pack"]:checked');return r&&r.value?r.value:null;}
-function onBalMethodChange(){const m=document.getElementById('f-bal-method').value;const g=document.getElementById('f-gc-code');g.style.display=(m==='giftcard'||window._formHadGift)?'':'none';updatePayStatus();}
+function onBalMethodChange(){const m=document.getElementById('f-bal-method').value;const g=document.getElementById('f-gc-code');g.style.display=(m==='giftcard'||window._formHadGift)?'':'none';syncCashBox();updatePayStatus();}
+function syncCashBox(){const m=document.getElementById('f-bal-method').value;const box=document.getElementById('f-cash-box');if(box)box.style.display=(m==='efectivo')?'':'none';onCashRecvChange();}
+function cashChangeInfo(){
+  if(document.getElementById('f-bal-method').value!=='efectivo')return null;
+  const rv=document.getElementById('f-cash-recv').value;if(rv==='')return null;
+  const bal=Number(document.getElementById('f-balance').value||0),recv=Number(rv);
+  const change=Math.round((recv-bal)*100)/100;
+  return change>0?{recv,change,method:document.getElementById('f-change-method').value||'efectivo'}:null;
+}
+function onCashRecvChange(){
+  const box=document.getElementById('f-change-box'),warn=document.getElementById('f-cash-warn');if(!box)return;
+  box.style.display='none';warn.style.display='none';
+  const rv=document.getElementById('f-cash-recv').value;const bal=Number(document.getElementById('f-balance').value||0);
+  if(document.getElementById('f-bal-method').value==='efectivo'&&rv!==''&&bal>0){
+    const ch=Math.round((Number(rv)-bal)*100)/100;const f=n=>n.toFixed(2).replace(/\.00$/,'');
+    if(ch>0){document.getElementById('f-change-amt').textContent=f(ch);box.style.display='';}
+    else if(ch<0){warn.textContent='Pagó menos que el saldo: faltan S/'+f(-ch)+'.';warn.style.display='';}
+  }
+  if(typeof updatePayStatus==='function')updatePayStatus();
+}
 async function syncApptPayments(apptId,clientId){
   const dep=Number(document.getElementById('f-deposit').value||0);
   const bal=Number(document.getElementById('f-balance').value||0);
   const depM=document.getElementById('f-dep-method').value||'yape';
   const balM=document.getElementById('f-bal-method').value||'yape';
-  const {data:ex,error:exErr}=await sb.from('payments').select('id,total,method,payment_type').eq('appointment_id',apptId);
+  const {data:ex,error:exErr}=await sb.from('payments').select('id,total,method,payment_type,amount_received,change_amount,change_method').eq('appointment_id',apptId);
   if(exErr)throw exErr;
   const list=ex||[];
   const gifts=list.filter(p=>p.method==='giftcard');
@@ -3484,13 +3519,14 @@ async function syncApptPayments(apptId,clientId){
   const sal=list.find(p=>p.method!=='giftcard'&&p.payment_type!=='separacion');
   const keep=new Set([sep&&sep.id,sal&&sal.id].filter(Boolean));
   for(const x of list.filter(p=>p.method!=='giftcard'&&!keep.has(p.id))){const {error}=await sb.from('payments').delete().eq('id',x.id);if(error)throw error;}
-  async function slot(cur,amount,method,type){
+  async function slot(cur,amount,method,type,extra){
+    const x=Object.assign({amount_received:amount,change_amount:0,change_method:null},extra||{});
     if(amount>0){
       if(cur){
-        if(Number(cur.total)!==amount||cur.method!==method||cur.payment_type!==type){
-          const {error}=await sb.from('payments').update({total:amount,amount_received:amount,method,payment_type:type}).eq('id',cur.id);if(error)throw error;}
+        if(Number(cur.total)!==amount||cur.method!==method||cur.payment_type!==type||Number(cur.amount_received)!==Number(x.amount_received)||Number(cur.change_amount||0)!==Number(x.change_amount)||(cur.change_method||null)!==x.change_method){
+          const {error}=await sb.from('payments').update({total:amount,method,payment_type:type,...x}).eq('id',cur.id);if(error)throw error;}
       }else{
-        const {error}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:apptId,client_id:clientId||null,total:amount,method,amount_received:amount,payment_type:type,created_by:me.id});if(error)throw error;}
+        const {error}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:apptId,client_id:clientId||null,total:amount,method,payment_type:type,created_by:me.id,...x});if(error)throw error;}
     }else if(cur){const {error}=await sb.from('payments').delete().eq('id',cur.id);if(error)throw error;}
   }
   await slot(sep,dep,depM,'separacion');
@@ -3506,7 +3542,8 @@ async function syncApptPayments(apptId,clientId){
       banner('Gift card aplicada. Le quedan S/'+Number(nb).toFixed(2)+'.','ok');
     }
   }else{
-    await slot(sal,bal,balM,'saldo');
+    const cb=(balM==='efectivo')?cashChangeInfo():null;
+    await slot(sal,bal,balM,'saldo',cb?{amount_received:cb.recv,change_amount:cb.change,change_method:cb.method}:null);
   }
   const {data:all}=await sb.from('payments').select('total').eq('appointment_id',apptId);
   return (all||[]).reduce((s,p)=>s+Number(p.total||0),0);
@@ -3699,10 +3736,15 @@ async function renderCierre(key){
   box.innerHTML='<div style="color:var(--ink-3);font-size:13px">Calculando…</div>';
   const [s,e]=dayBoundsISO(key);
   const [{data:pays},{data:ap}]=await Promise.all([
-    sb.from('payments').select('id,total,method,payment_type,appointment_id').eq('company_id',me.company_id).gte('paid_at',s).lte('paid_at',e),
+    sb.from('payments').select('id,total,method,payment_type,appointment_id,amount_received,change_amount,change_method').eq('company_id',me.company_id).gte('paid_at',s).lte('paid_at',e),
     sb.from('appointments').select('id,client_id,price,client_package_id,starts_at').eq('company_id',me.company_id).eq('status','concluido').gte('starts_at',s).lte('starts_at',e)]);
   const by={};let caja=0;
-  (pays||[]).forEach(p=>{by[p.method]=(by[p.method]||0)+Number(p.total||0);if(p.method!=='giftcard'&&p.method!=='paquete')caja+=Number(p.total||0);});
+  let efCaja=0;const vueltoDig={};
+  (pays||[]).forEach(p=>{by[p.method]=(by[p.method]||0)+Number(p.total||0);if(p.method!=='giftcard'&&p.method!=='paquete')caja+=Number(p.total||0);
+    if(p.method==='efectivo'){const ch=Number(p.change_amount||0);
+      if(ch>0&&p.change_method&&p.change_method!=='efectivo'){efCaja+=Number(p.amount_received||p.total||0);vueltoDig[p.change_method]=(vueltoDig[p.change_method]||0)+ch;}
+      else efCaja+=Number(p.total||0);}
+  });
   const ids=(ap||[]).map(a=>a.id);const conPago=new Set();
   if(ids.length){const {data:pp}=await sb.from('payments').select('appointment_id').in('appointment_id',ids);(pp||[]).forEach(x=>conPago.add(x.appointment_id));}
   const sinPago=(ap||[]).filter(a=>Number(a.price)>0&&!a.client_package_id&&!conPago.has(a.id));
@@ -3712,8 +3754,9 @@ async function renderCierre(key){
   const keys=order.filter(m=>by[m]).concat(Object.keys(by).filter(m=>!order.includes(m)));
   h+=keys.length?keys.map(m=>'<div class="kv"><span class="k">'+(METHOD_LBL[m]||m)+(m==='giftcard'?' <span style="font-size:11px;color:var(--ink-3)">(no suma a caja)</span>':'')+'</span><span class="v">S/'+by[m].toFixed(2)+'</span></div>').join('')
     :'<div style="color:var(--ink-3);font-size:13px">Sin pagos registrados este día.</div>';
+  Object.keys(vueltoDig).forEach(m=>{h+='<div class="kv"><span class="k">Vuelto devuelto por '+(METHOD_LBL[m]||m)+' <span style="font-size:11px;color:var(--ink-3)">(de pagos en efectivo)</span></span><span class="v" style="color:#b1373a">− S/'+vueltoDig[m].toFixed(2)+'</span></div>';});
   h+='<div class="kv" style="border:none;font-size:15px;padding-top:8px"><span class="k" style="font-weight:600;color:var(--ink)">Total cobrado del día</span><span class="v" style="font-size:17px">S/'+caja.toFixed(2)+'</span></div>'
-    +'<div style="font-size:12px;color:var(--ink-2)">Efectivo que debe haber en caja: <b>S/'+(by.efectivo||0).toFixed(2)+'</b></div>';
+    +'<div style="font-size:12px;color:var(--ink-2)">Efectivo que debe haber en caja: <b>S/'+efCaja.toFixed(2)+'</b>'+(Object.keys(vueltoDig).length?' <span style="color:var(--ink-3)">(incluye el efectivo de los vueltos dados por otro medio)</span>':'')+'</div>';
   if(sinPago.length){
     h+='<div class="pay-note" style="background:#fff6e6;color:#8a5d10"><b>'+sinPago.length+' cita'+(sinPago.length>1?'s atendidas':' atendida')+' sin pago registrado:</b>'
       +sinPago.map(a=>{const c=cmap[a.client_id]||{};return '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>'+fmtHr(new Date(a.starts_at))+' · '+esc2(c.full_name||'Clienta')+' · S/'+Number(a.price).toFixed(0)+'</span><a href="javascript:void(0)" onclick="viewApptFromHist(\''+a.id+'\')" style="color:#8a5d10;font-weight:600;white-space:nowrap">Registrar ›</a></div>';}).join('')+'</div>';
