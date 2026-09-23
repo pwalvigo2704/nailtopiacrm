@@ -109,6 +109,12 @@ a.nav-item.active,a.nav-item.active:visited{color:var(--rose-deep)}
 .time-cell{height:60px;padding-right:10px;font-size:11.5px;color:var(--ink-3);font-weight:500;text-align:right;box-sizing:border-box;line-height:1}
 .track{border-left:1px solid var(--line);position:relative;cursor:pointer}
 .track.drop{box-shadow:inset 0 0 0 2px var(--rose-deep)}
+.track.noshift{background-color:#fafafa!important;background-blend-mode:multiply}
+.track.noshift::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(0,0,0,.028) 0 8px,transparent 8px 16px)}
+.cal-head .mani.noshift{background:#fafafa}
+.cal-head .mani.noshift .nm{color:var(--ink-3);font-weight:500}
+.mani-tag{display:block;font-size:10px;color:var(--ink-3);margin-top:1px}
+.day-note{font-size:12px;color:var(--ink-3);padding:6px 12px}
 .appt{position:absolute;left:5px;right:5px;border-radius:9px;padding:5px 9px;font-size:11.5px;cursor:grab;border:1px solid rgba(0,0,0,.05);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:box-shadow .12s;user-select:none;touch-action:none}
 .lunch-block{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(140,140,150,.10) 0 8px,rgba(140,140,150,.16) 8px 16px);border-top:1px dashed rgba(120,120,130,.4);border-bottom:1px dashed rgba(120,120,130,.4);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-3);font-weight:600;pointer-events:none;z-index:1}
 .view-toggle{display:inline-flex;background:var(--cloud);border-radius:9px;padding:3px}
@@ -1061,6 +1067,16 @@ function lunchMinutes(date){
   return {start:toMin(d.lunch[0]),end:toMin(d.lunch[1])};
 }
 function isMobile(){return window.innerWidth<=768;}
+function staffWorksOn(s,d){
+  if(!s||!s.id)return true;
+  const k=['sun','mon','tue','wed','thu','fri','sat'][d.getDay()];
+  const wd=Array.isArray(s.workdays)?s.workdays:[];
+  if(wd.length&&!wd.includes(k))return false;
+  const key=ymd(d), from=s.hire_date||s.contract_start;
+  if(from&&key<String(from).slice(0,10))return false;
+  if(s.contract_end&&key>String(s.contract_end).slice(0,10))return false;
+  return true;
+}
 function isReadOnlyRole(){return !!me&&(me.role==='manicurista'||me.role==='supervisora');}
 function myStaffIdOf(){return me.staff_id||(staff.find(s=>s.email===me.email)||{}).id||(staff.find(s=>s.full_name===me.full_name)||{}).id||null;}
 function renderGrid(){
@@ -1076,14 +1092,21 @@ function renderGrid(){
     const myStaff=staff.find(s=>s.id===myStaffId);
     manis=myStaff?[myStaff]:[{id:myStaffId||null,full_name:me.full_name}];
   }else{
-    manis=staff.length?staff:[{id:null,full_name:'(sin equipo)'}];
+    // solo las manicuristas programadas ese día; si alguna no lo está pero tiene cita, se muestra marcada
+    const conCita=new Set((appts||[]).filter(a=>a.staff_id&&normStatus(a.status)!=='cancelado').map(a=>a.staff_id));
+    const delDia=staff.filter(s=>staffWorksOn(s,curDate)||conCita.has(s.id));
+    manis=delDia.length?delDia:(staff.length?staff:[{id:null,full_name:'(sin equipo)'}]);
+    window._sinProgramar=delDia.length===0&&staff.length>0;
     if(me.role==='supervisora'){const mine=myStaffIdOf();if(mine){manis=[...manis].sort((a,b)=>(a.id===mine?-1:b.id===mine?1:0));}}
   }
   const colW=isMobile()?'150px':'1fr';
   const col='70px '+manis.map(()=>colW).join(' ');
   let head='<div class="cal-head" style="grid-template-columns:'+col+'"><div class="corner"></div>';
   const _mine=me.role==='supervisora'?myStaffIdOf():null;
-  manis.forEach(m=>head+='<div class="mani"><div class="nm">'+m.full_name+(_mine&&m.id===_mine?' <span style="font-size:10px;color:var(--rose-deep)">· tú</span>':'')+'</div></div>');
+  const _off={};
+  manis.forEach(m=>{const off=!staffWorksOn(m,curDate);_off[m.id||'']=off;
+    head+='<div class="mani'+(off?' noshift':'')+'"><div class="nm">'+m.full_name+(_mine&&m.id===_mine?' <span style="font-size:10px;color:var(--rose-deep)">· tú</span>':'')+'</div>'
+      +(off?'<span class="mani-tag">no programada hoy</span>':'')+'</div>';});
   head+='</div>';
   let body='<div class="cal-body" style="grid-template-columns:'+col+'">';
   body+='<div class="time-col">';
@@ -1094,7 +1117,7 @@ function renderGrid(){
     +'repeating-linear-gradient(to bottom,var(--line-faint) 0 1px,transparent 1px '+HOUR_PX+'px)';
   const lunch=lunchMinutes(curDate);
   manis.forEach(m=>{
-    let track='<div class="track" style="'+gridStyle+'" data-staff="'+(m.id||'')+'" '
+    let track='<div class="track'+(_off[m.id||'']?' noshift':'')+'" style="'+gridStyle+'" data-staff="'+(m.id||'')+'" '
       +'ondragover="trackOver(event,this)" ondragleave="trackLeave(this)" ondrop="trackDrop(event,this)" onclick="trackClick(event,this)">';
     if(lunch){
       let lTop=lunch.start-startH*60; let lH=lunch.end-lunch.start;
@@ -1125,7 +1148,7 @@ function renderGrid(){
     body+=track;
   });
   body+='</div>';
-  document.getElementById('cal').innerHTML=head+body;
+  document.getElementById('cal').innerHTML=(window._sinProgramar?'<div class="day-note">Nadie está programado para este día según los horarios de Equipo. Se muestran todas por si necesitas agendar.</div>':'')+head+body;
   const visD=appts.filter(a=>normStatus(a.status)!=='cancelado').length;
   document.getElementById('dayCount').textContent=visD+' cita'+(visD===1?'':'s');
 }
@@ -1278,7 +1301,7 @@ function toggleStatusMenu(e){e.stopPropagation();document.getElementById('f-stat
 function pickStatus(k){formStatus=k;const v=STMAP[k];document.getElementById('f-statusLbl').textContent=v[1];document.getElementById('f-statusDot').style.background=v[3];document.getElementById('f-statusBtn').style.background=v[2];document.getElementById('f-statusBtn').style.color=v[3];document.getElementById('f-statusMenu').classList.remove('show');
   if(k==='concluido'){document.getElementById('f-adv').classList.add('open');document.getElementById('f-advToggle').classList.add('open');}}function fillSelects(){
   document.getElementById('f-service').innerHTML=services.map(s=>'<option value="'+s.id+'">'+s.name+(s.system_type?' · '+s.system_type:'')+' — S/'+s.price+' ('+s.est_minutes+' min)</option>').join('');
-  document.getElementById('f-staff').innerHTML=staff.map(s=>'<option value="'+s.id+'">'+s.full_name+'</option>').join('');
+  refreshStaffOptions();
 }
 function buildComps(){document.getElementById('f-comps').innerHTML=complements.map(c=>'<button type="button" class="comp" data-id="'+c.id+'" onclick="toggleComp(this,\''+c.id+'\')">'+c.name+' +S/'+c.price+'</button>').join('')||'<span style="font-size:12px;color:var(--ink-3)">Sin complementos configurados</span>';}
 function toggleComp(el,id){if(selComps.has(id)){selComps.delete(id);el.classList.remove('on');}else{selComps.add(id);el.classList.add('on');}recalcEnd();}
@@ -1324,7 +1347,16 @@ function refreshHint(){
   document.getElementById('f-save').disabled=false;
   const pf=document.getElementById('f-price');if(!pf.dataset.touched)pf.value=servicePrice();
 }
-function onStartChange(){suggestEnd(false);refreshHint();}
+function refreshStaffOptions(){
+  const sel=document.getElementById('f-staff');if(!sel)return;
+  const dv=document.getElementById('f-date').value;
+  const d=dv?new Date(dv+'T12:00:00'):null;
+  const keep=sel.value;
+  sel.innerHTML=staff.map(s=>{const off=d&&!staffWorksOn(s,d);
+    return '<option value="'+s.id+'">'+s.full_name+(off?' · no trabaja ese día':'')+'</option>';}).join('');
+  if(keep)sel.value=keep;
+}
+function onStartChange(){refreshStaffOptions();suggestEnd(false);refreshHint();}
 function onServiceChange(){endManual=false;suggestEnd(true);refreshHint();}
 function onEndChange(){endManual=true;refreshHint();}
 // compat: algunas llamadas internas usaban recalcEnd
