@@ -942,7 +942,7 @@ async function loadDay(){
   renderMiniCal();renderDayLabel();
   const start=new Date(curDate);start.setHours(0,0,0,0);
   const end=new Date(curDate);end.setHours(23,59,59,999);
-  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,note_internal,booked_via,source,client_package_id').gte('starts_at',start.toISOString()).lte('starts_at',end.toISOString());
+  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,note_internal,booked_via,source,client_package_id,created_at').gte('starts_at',start.toISOString()).lte('starts_at',end.toISOString());
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
@@ -982,7 +982,7 @@ async function loadWeek(){
   const {mon,sun}=weekBounds(curDate);
   document.getElementById('dayLabel').textContent='Semana del '+mon.getDate()+' '+MONS[mon.getMonth()].slice(0,3);
   document.getElementById('pgSub').textContent='Semana del '+mon.getDate()+' al '+sun.getDate()+' de '+MONS[sun.getMonth()]+' '+sun.getFullYear();
-  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,booked_via,source,client_package_id').gte('starts_at',mon.toISOString()).lte('starts_at',sun.toISOString());
+  let q=sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,note_shared,booked_via,source,client_package_id,created_at').gte('starts_at',mon.toISOString()).lte('starts_at',sun.toISOString());
   if(me.location_id)q=q.eq('location_id',me.location_id);
   // manicurista solo ve sus propias citas
   if(me.role==='manicurista'){
@@ -1396,7 +1396,7 @@ function buildApptSummaryHtml(a){
     +(svSys?row('Sistema / Técnica', svSys):'')
     +(compsNames.length?row('Complementos', compsNames.join(', ')):'')
     +row('Total', precio)
-    +row('Pago', pagado)+(a.client_package_id?row('Paquete','Usa una sesión de paquete'):'')+(a.booked_via==='landing'?row('Reserva','🌐 Hecha desde la web'+(a.source?' · '+esc2(a.source):'')):'')
+    +row('Pago', pagado)+(a.client_package_id?row('Paquete','Usa una sesión de paquete'):'')+(a.booked_via==='landing'?row('Reserva','🌐 Hecha desde la web'+(a.source?' · '+esc2(a.source):'')+(a.created_at?'<div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">Reservó el '+fmtBooked(a.created_at)+'</div>':'')):'')
     +notaShared
     +notaInternal;
 }
@@ -3453,6 +3453,13 @@ function sourceOptions(sel){
   let h='<option value="">— Sin dato —</option>'+SOURCES.map(s=>'<option value="'+s+'"'+(s===sel?' selected':'')+'>'+s+'</option>').join('');
   if(sel&&!SOURCES.includes(sel))h+='<option value="'+escA(sel)+'" selected>'+escA(sel)+'</option>';
   return h;
+}
+function fmtBooked(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  const hoy=new Date(), ayer=new Date(Date.now()-864e5);
+  const mismo=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+  const dia=mismo(d,hoy)?'hoy':mismo(d,ayer)?'ayer':DOWS[d.getDay()]+' '+d.getDate()+' de '+MONS[d.getMonth()];
+  return dia+' a las '+fmtHr(d);
 }
 function waPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.length===9)d='51'+d;return d;}
 function fillTpl(t,v){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>(v&&v[k]!=null)?v[k]:'');}
