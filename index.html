@@ -419,6 +419,21 @@ textarea.fin{resize:vertical;min-height:54px}
 .mini-tbl th{text-align:left;font-weight:600;color:var(--ink-3);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mini-tbl td{padding:7px 6px;border-bottom:1px solid var(--line-faint);vertical-align:top}
 .tbl-wrap{overflow-x:auto}
+.imgdrop{border:1.5px dashed var(--line);border-radius:12px;padding:15px 12px;text-align:center;font-size:12.5px;color:var(--ink-3);cursor:pointer;background:#fcfcfd;transition:.15s}
+.imgdrop:hover,.imgdrop.over{border-color:var(--rose-deep);background:var(--rose-tint);color:var(--rose-deep)}
+.imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.imgs .ith{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--cloud)}
+.imgs .ith img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.imgs .ith .x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.imgs .ith .up{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.78);font-size:10.5px;color:var(--ink-2)}
+.ro-imgwrap{margin-top:14px;padding:12px 14px;background:var(--cloud);border-radius:10px}
+.ro-imgwrap .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin-bottom:7px}
+.ro-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.ro-imgs img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.imgviewer{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.imgviewer.show{display:flex}
+.imgviewer img{max-width:100%;max-height:100%;border-radius:8px}
+.imgviewer .cls{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:19px;cursor:pointer}
 /* ===== Vista lista mobile (agenda día) ===== */
 .cal-list{display:flex;flex-direction:column}
 .cal-list-empty{padding:50px 20px;text-align:center;color:var(--ink-3);font-size:13.5px}
@@ -599,6 +614,14 @@ textarea.fin{resize:vertical;min-height:54px}
         <textarea class="fin" id="f-note-shared" placeholder="Ej. No limar muy fuerte"></textarea>
         <div class="flbl">Nota interna (solo recepción/admin)</div>
         <textarea class="fin" id="f-note-internal" placeholder="Ej. Cliente frecuente, ofrecer promo"></textarea>
+        <div class="flbl">Foto de referencia (la ve la manicurista)</div>
+        <div class="imgdrop" id="f-imgdrop" onclick="document.getElementById('f-imgfile').click()"
+             ondragover="event.preventDefault();this.classList.add('over')"
+             ondragleave="this.classList.remove('over')"
+             ondrop="apptImgDrop(event,this)">Pega la foto con Ctrl+V, arrástrala aquí o toca para elegir</div>
+        <input type="file" id="f-imgfile" accept="image/*" multiple style="display:none" onchange="apptImgPick(event)">
+        <div class="imgs" id="f-imglist"></div>
+        <div style="font-size:11.5px;color:var(--ink-3);margin-top:5px">Hasta 4 fotos. Se borran solas 5 días después de la cita.</div>
       </div>
       </div><!-- /modal-edit-body -->
     </div><!-- /modal-b -->
@@ -609,6 +632,7 @@ textarea.fin{resize:vertical;min-height:54px}
     </div>
   </div>
 </div>
+<div class="imgviewer" id="imgViewer" onclick="closeImgViewer()"><button class="cls" onclick="closeImgViewer()">✕</button><img id="imgViewerSrc" alt=""></div>
 <div class="modal-bg" id="clientModal" onclick="if(event.target===this)closeAll()">
   <div class="modal">
     <div class="modal-h"><div class="ttl" id="cf-title">Datos de la clienta</div><button class="modal-x" onclick="closeAll()">✕</button></div>
@@ -917,6 +941,7 @@ async function boot(){
   document.getElementById('app').style.display='block';
   buildLegend();buildTimeOptions();buildStatusMenu();fillSelects();buildComps();
   await loadDay();subscribeRealtime();
+  initApptImages();
   applyHashRoute();
   window.addEventListener('hashchange',applyHashRoute);
 }
@@ -1398,7 +1423,8 @@ function buildApptSummaryHtml(a){
     +row('Total', precio)
     +row('Pago', pagado)+(a.client_package_id?row('Paquete','Usa una sesión de paquete'):'')+(a.booked_via==='landing'?row('Reserva','🌐 Hecha desde la web'+(a.source?' · '+esc2(a.source):'')+(a.created_at?'<div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">Reservó el '+fmtBooked(a.created_at)+'</div>':'')):'')
     +notaShared
-    +notaInternal;
+    +notaInternal
+    +'<div id="ro-imgs"></div>';
 }
 function openClientNewTab(clientId){
   window.open(location.pathname+'#clients/'+clientId,'_blank');
@@ -1416,6 +1442,7 @@ function openApptSummary(id){
   document.getElementById('modal-readonly-body').style.display='block';
   document.getElementById('modal-edit-body').style.display='none';
   document.getElementById('modal-readonly-body').innerHTML=buildApptSummaryHtml(a);
+  apptImgShow('ro-imgs',a.id);
   document.getElementById('f-del').style.display='';
   document.getElementById('f-save').style.display='none';
   // botón Editar reemplaza al botón Cancelar en este modo
@@ -1489,7 +1516,9 @@ function openForm(id,forceEdit){
       +row('Total', precio)
       +row('Pago', pagado)
       // nota compartida
-      +nota;
+      +nota
+      +'<div id="ro-imgs"></div>';
+    apptImgShow('ro-imgs',a.id);
     document.getElementById('f-del').style.display='none';
     document.getElementById('f-save').style.display='none';
     const editBtn0=document.getElementById('f-editBtn');if(editBtn0)editBtn0.style.display='none';
@@ -1514,6 +1543,7 @@ function openForm(id,forceEdit){
   {const fsrc=document.getElementById('f-source');fsrc.style.display='none';fsrc.value='';
    const gcc=document.getElementById('f-gc-code');gcc.style.display='none';gcc.value='';gcc.placeholder='Código (ej. NT-8K2P4Q)';
    window._formHadGift=false;loadFormPackages(null,null);
+   apptImgReset();
    document.getElementById('f-cash-recv').value='';document.getElementById('f-change-method').value='efectivo';
    document.getElementById('f-cash-box').style.display='none';document.getElementById('f-change-box').style.display='none';document.getElementById('f-cash-warn').style.display='none';}
   document.getElementById('f-note-shared').value='';
@@ -1545,6 +1575,7 @@ function openForm(id,forceEdit){
     if(et.querySelector('option[value="'+ev+'"]'))et.value=ev;
     endManual=true; // respeta la duración guardada de esa cita
     selClient={id:a.client_id,name:a._client};
+    apptImgLoadForEdit(a.id);
     loadFormPackages(a.client_id,a.client_package_id||null);
     document.getElementById('f-client').value=a._client||'';
     document.getElementById('f-clientResults').innerHTML='<div class="client-result sel">✓ '+(a._client||'')+'</div>';
@@ -1704,6 +1735,8 @@ async function saveForm(){
         banner('La cita se guardó, pero el pago no: '+(pe.message||pe),'err');
         closeAll();loadDay();btn.disabled=false;btn.textContent=editingId?'Guardar cambios':'Guardar cita';return;
       }
+      try{ await apptImgSave(savedId,d); }
+      catch(ie){ banner('La cita se guardó, pero la foto no: '+(ie.message||ie),'err'); }
     }
     banner(editingId?'Cita actualizada.':'Cita creada.','ok');closeAll();loadDay();
   }catch(e){banner('No se pudo guardar: '+(e.message||e),'err');}
@@ -1712,6 +1745,7 @@ async function saveForm(){
 async function deleteAppt(){
   if(!editingId)return;
   if(!confirm('¿Eliminar esta cita? No se puede deshacer.'))return;
+  await apptImgDeleteAll(editingId);
   const {error}=await sb.from('appointments').delete().eq('id',editingId);
   if(error){banner('No se pudo eliminar: '+error.message,'err');return;}
   banner('Cita eliminada.','ok');closeAll();loadDay();
@@ -3997,6 +4031,178 @@ async function saveTpl(stage){
   _tplCache=null;banner('Mensaje guardado.','ok');
 }
 /* ===================== FIN CRECIMIENTO Y OPERACIÓN ===================== */
+
+/* ===================== FOTOS DE REFERENCIA EN LA CITA ===================== */
+const APPT_IMG_MAX=4, APPT_IMG_BYTES=5*1024*1024;
+let apptImgs={existing:[],add:[],del:[]};
+function apptImgUid(){
+  try{return crypto.randomUUID().replace(/-/g,'');}catch(e){}
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function apptImgExpiry(dateStr){
+  const d=dateStr?new Date(dateStr+'T12:00:00'):new Date();
+  d.setDate(d.getDate()+5);return ymd(d);
+}
+function apptImgReset(){
+  (apptImgs.add||[]).forEach(it=>{try{URL.revokeObjectURL(it.url);}catch(e){}});
+  apptImgs={existing:[],add:[],del:[]};
+  const l=document.getElementById('f-imglist');if(l)l.innerHTML='';
+}
+function apptImgCount(){return apptImgs.existing.length+apptImgs.add.length;}
+async function apptImgSigned(paths){
+  if(!paths||!paths.length)return [];
+  const {data,error}=await sb.storage.from('citas').createSignedUrls(paths,3600);
+  if(error)return paths.map(()=>null);
+  return (data||[]).map(x=>x&&x.signedUrl||null);
+}
+async function apptImgLoadForEdit(apptId){
+  apptImgReset();
+  const {data}=await sb.from('appointment_images').select('id,path').eq('appointment_id',apptId).order('created_at');
+  if(!data||!data.length)return;
+  const urls=await apptImgSigned(data.map(x=>x.path));
+  apptImgs.existing=data.map((x,i)=>({id:x.id,path:x.path,url:urls[i]}));
+  apptImgRender();
+}
+async function apptImgCompress(file){
+  const t=(file.type||'').toLowerCase();
+  if(!/^image\//.test(t))throw new Error('Ese archivo no es una imagen.');
+  try{
+    const bmp=await createImageBitmap(file);
+    const max=1400;const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const w=Math.max(1,Math.round(bmp.width*sc)),h=Math.max(1,Math.round(bmp.height*sc));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(bmp,0,0,w,h);
+    if(bmp.close)bmp.close();
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.82));
+    if(blob&&blob.size>0&&(blob.size<file.size||file.size>APPT_IMG_BYTES))
+      return {blob,ext:'jpg',type:'image/jpeg'};
+  }catch(e){
+    if(!/jpeg|jpg|png|webp/.test(t))
+      throw new Error('No pudimos leer esa foto. Guárdala como JPG o tómale una captura de pantalla.');
+  }
+  if(file.size>APPT_IMG_BYTES)throw new Error('La foto pesa más de 5 MB. Tómale una captura de pantalla y súbela.');
+  const ext={'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[t]||'jpg';
+  return {blob:file,ext,type:t||'image/jpeg'};
+}
+async function apptImgAddFiles(files){
+  const list=[...(files||[])].filter(f=>f&&/^image\//.test(f.type||''));
+  if(!list.length){banner('No se encontró ninguna imagen para pegar.','err');return;}
+  for(const f of list){
+    if(apptImgCount()>=APPT_IMG_MAX){banner('Máximo '+APPT_IMG_MAX+' fotos por cita.','err');break;}
+    try{
+      const r=await apptImgCompress(f);
+      apptImgs.add.push({blob:r.blob,ext:r.ext,type:r.type,url:URL.createObjectURL(r.blob)});
+    }catch(e){banner(e.message||String(e),'err');}
+  }
+  apptImgRender();
+}
+function apptImgPick(e){apptImgAddFiles(e.target.files);e.target.value='';}
+function apptImgDrop(e,el){e.preventDefault();el.classList.remove('over');apptImgAddFiles(e.dataTransfer&&e.dataTransfer.files);}
+function apptImgRender(){
+  const box=document.getElementById('f-imglist');if(!box)return;
+  const delIds=new Set(apptImgs.del.map(x=>x.id));
+  let h='';
+  apptImgs.existing.filter(x=>!delIds.has(x.id)).forEach(x=>{
+    h+='<div class="ith">'+(x.url?'<img src="'+x.url+'" onclick="openImgViewer(this.src)" alt="Referencia">':'<div class="up">foto</div>')
+      +'<button class="x" type="button" title="Quitar" onclick="apptImgDropExisting(\''+x.id+'\')">✕</button></div>';
+  });
+  apptImgs.add.forEach((x,i)=>{
+    h+='<div class="ith"><img src="'+x.url+'" onclick="openImgViewer(this.src)" alt="Nueva">'
+      +'<button class="x" type="button" title="Quitar" onclick="apptImgDropNew('+i+')">✕</button></div>';
+  });
+  box.innerHTML=h;
+  const drop=document.getElementById('f-imgdrop');
+  if(drop)drop.style.display=apptImgCount()>=APPT_IMG_MAX?'none':'';
+}
+function apptImgDropExisting(id){
+  const it=apptImgs.existing.find(x=>x.id===id);
+  if(it&&!apptImgs.del.some(x=>x.id===id))apptImgs.del.push({id:it.id,path:it.path});
+  apptImgRender();
+}
+function apptImgDropNew(i){
+  const it=apptImgs.add[i];if(!it)return;
+  try{URL.revokeObjectURL(it.url);}catch(e){}
+  apptImgs.add.splice(i,1);apptImgRender();
+}
+async function apptImgSave(apptId,dateStr){
+  if(!apptId)return;
+  if(apptImgs.del.length){
+    const paths=apptImgs.del.map(x=>x.path);
+    await sb.storage.from('citas').remove(paths);
+    const {error}=await sb.from('appointment_images').delete().in('id',apptImgs.del.map(x=>x.id));
+    if(error)throw new Error(error.message);
+  }
+  if(!apptImgs.add.length)return;
+  const exp=apptImgExpiry(dateStr);
+  for(const it of apptImgs.add){
+    const path=me.company_id+'/'+apptId+'/'+apptImgUid()+'.'+it.ext;
+    const {error}=await sb.storage.from('citas').upload(path,it.blob,{contentType:it.type,upsert:false});
+    if(error)throw new Error(error.message);
+    const {error:re}=await sb.from('appointment_images').insert({
+      company_id:me.company_id,appointment_id:apptId,path,bytes:it.blob.size,created_by:me.id,expires_on:exp});
+    if(re){await sb.storage.from('citas').remove([path]);throw new Error(re.message);}
+  }
+}
+async function apptImgDeleteAll(apptId){
+  try{
+    const {data}=await sb.from('appointment_images').select('path').eq('appointment_id',apptId);
+    if(data&&data.length)await sb.storage.from('citas').remove(data.map(x=>x.path));
+  }catch(e){}
+}
+async function apptImgShow(containerId,apptId){
+  const box=document.getElementById(containerId);if(!box)return;
+  box.innerHTML='';
+  const {data}=await sb.from('appointment_images').select('id,path').eq('appointment_id',apptId).order('created_at');
+  if(!data||!data.length)return;
+  const urls=(await apptImgSigned(data.map(x=>x.path))).filter(Boolean);
+  if(!urls.length)return;
+  window._roImgUrls=urls;
+  box.innerHTML='<div class="ro-imgwrap"><div class="t">📷 Foto de referencia</div><div class="ro-imgs">'
+    +urls.map((u,i)=>'<img src="'+u+'" onclick="openImgViewer(window._roImgUrls['+i+'])" alt="Referencia">').join('')
+    +'</div></div>';
+}
+function openImgViewer(src){
+  if(!src)return;
+  document.getElementById('imgViewerSrc').src=src;
+  document.getElementById('imgViewer').classList.add('show');
+}
+function closeImgViewer(){
+  const v=document.getElementById('imgViewer');if(!v)return;
+  v.classList.remove('show');document.getElementById('imgViewerSrc').src='';
+}
+async function purgeExpiredApptImages(){
+  if(!me||!(me.role==='admin'||me.role==='recepcion'))return;
+  try{if(localStorage.getItem('nt_purge_day')===todayKey())return;}catch(e){}
+  try{
+    const {data,error}=await sb.rpc('expired_appointment_images');
+    if(error)return;
+    if(data&&data.length){
+      await sb.storage.from('citas').remove(data.map(x=>x.path));
+      await sb.from('appointment_images').delete().in('id',data.map(x=>x.id));
+    }
+    try{localStorage.setItem('nt_purge_day',todayKey());}catch(e){}
+  }catch(e){}
+}
+function initApptImages(){
+  if(window._apptImgsInit)return;window._apptImgsInit=true;
+  document.addEventListener('paste',e=>{
+    const m=document.getElementById('formModal');
+    const eb=document.getElementById('modal-edit-body');
+    if(!m||!m.classList.contains('show'))return;
+    if(!eb||eb.style.display==='none')return;
+    const tag=(e.target&&e.target.tagName||'').toLowerCase();
+    const items=(e.clipboardData&&e.clipboardData.items)||[];
+    const files=[...items].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile());
+    if(!files.length)return;
+    if(tag==='textarea'||tag==='input')e.preventDefault();
+    apptImgAddFiles(files);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){const v=document.getElementById('imgViewer');if(v&&v.classList.contains('show')){e.stopPropagation();closeImgViewer();}}
+  },true);
+  purgeExpiredApptImages();
+}
+/* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 </script>
 </body>
