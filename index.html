@@ -433,6 +433,12 @@ textarea.fin{resize:vertical;min-height:54px}
 .imgviewer{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 .imgviewer.show{display:flex}
 .imgviewer img{max-width:100%;max-height:100%;border-radius:8px}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:300;display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;max-width:calc(100vw - 24px)}
+.updbar.show{display:flex}
+.updbar .go{border:none;background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.updbar .later{border:none;background:transparent;color:rgba(255,255,255,.6);font-family:inherit;font-size:12.5px;cursor:pointer;padding:6px 4px;white-space:nowrap}
+.app-build{font-size:9.5px;color:var(--ink-3);opacity:.75;letter-spacing:.02em;margin-top:2px}
+@media(max-width:560px){.updbar{left:10px;right:10px;transform:none;bottom:10px;gap:8px;padding:10px 10px 10px 13px}}
 .imgviewer .cls{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:19px;cursor:pointer}
 /* ===== Vista lista mobile (agenda día) ===== */
 .cal-list{display:flex;flex-direction:column}
@@ -488,7 +494,7 @@ textarea.fin{resize:vertical;min-height:54px}
       </button>
       <div class="side-foot">
         <div class="avatar" id="meAv">·</div>
-        <div><div class="who" id="meName">—</div><div class="role" id="meRole">—</div></div>
+        <div><div class="who" id="meName">—</div><div class="role" id="meRole">—</div><div class="app-build" id="appBuild"></div></div>
         <button class="logout" onclick="doLogout()">Salir</button>
       </div>
     </aside>
@@ -631,6 +637,11 @@ textarea.fin{resize:vertical;min-height:54px}
       <button class="ma go" id="f-save" onclick="saveForm()">Guardar cita</button>
     </div>
   </div>
+</div>
+<div class="updbar" id="updBar">
+  <span>✨ <b>Nueva versión del sistema</b></span>
+  <button class="go" type="button" onclick="applyAppUpdate()">Actualizar</button>
+  <button class="later" type="button" onclick="dismissAppUpdate()">Después</button>
 </div>
 <div class="imgviewer" id="imgViewer" onclick="closeImgViewer()"><button class="cls" onclick="closeImgViewer()">✕</button><img id="imgViewerSrc" alt=""></div>
 <div class="modal-bg" id="clientModal" onclick="if(event.target===this)closeAll()">
@@ -942,6 +953,7 @@ async function boot(){
   buildLegend();buildTimeOptions();buildStatusMenu();fillSelects();buildComps();
   await loadDay();subscribeRealtime();
   initApptImages();
+  initAppUpdate();
   applyHashRoute();
   window.addEventListener('hashchange',applyHashRoute);
 }
@@ -4203,6 +4215,64 @@ function initApptImages(){
   purgeExpiredApptImages();
 }
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
+
+/* ===================== AVISO DE NUEVA VERSIÓN ===================== */
+const APP_BUILD='20-10-2026 · fotos de referencia';
+let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
+async function checkAppUpdate(force){
+  const now=Date.now();
+  if(!force&&now-_updLast<60000)return;
+  _updLast=now;
+  if(_updShown||now<_updSnooze)return;
+  try{
+    const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});
+    if(!r.ok)return;
+    const tag=r.headers.get('etag')||r.headers.get('last-modified');
+    if(!tag)return;
+    if(!_appTag){_appTag=tag;return;}
+    if(tag!==_appTag){
+      _updShown=true;
+      const b=document.getElementById('updBar');if(b)b.classList.add('show');
+    }
+  }catch(e){}
+}
+function dismissAppUpdate(){
+  _updShown=false;_updSnooze=Date.now()+30*60000;
+  const b=document.getElementById('updBar');if(b)b.classList.remove('show');
+}
+function appUpdateUrl(){
+  try{
+    const u=new URL(location.href);
+    u.searchParams.set('_v',String(Date.now()));
+    return u.toString();
+  }catch(e){return null;}
+}
+async function applyAppUpdate(){
+  const m=document.getElementById('formModal');
+  if(m&&m.classList.contains('show')&&!confirm('Tienes una ventana abierta sin guardar. ¿Actualizar de todas formas?'))return;
+  const btn=document.querySelector('#updBar .go');
+  if(btn){btn.disabled=true;btn.textContent='Actualizando…';}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
+  const dest=appUpdateUrl();
+  try{ if(dest)location.replace(dest); else location.reload(); }catch(e){location.reload();}
+}
+function initAppUpdate(){
+  if(window._updInit)return;window._updInit=true;
+  const el=document.getElementById('appBuild');if(el)el.textContent='v '+APP_BUILD;
+  // limpia el ?_v= que deja la actualización
+  try{
+    const u=new URL(location.href);
+    if(u.searchParams.has('_v')){
+      u.searchParams.delete('_v');
+      history.replaceState(null,'',u.pathname+(u.search||'')+(u.hash||''));
+    }
+  }catch(e){}
+  checkAppUpdate(true);
+  setInterval(()=>checkAppUpdate(false),10*60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdate(false);});
+  window.addEventListener('focus',()=>checkAppUpdate(false));
+}
+/* ===================== FIN AVISO DE NUEVA VERSIÓN ===================== */
 
 </script>
 </body>
