@@ -115,6 +115,17 @@ a.nav-item.active,a.nav-item.active:visited{color:var(--rose-deep)}
 .cal-head .mani.noshift .nm{color:var(--ink-3);font-weight:500}
 .mani-tag{display:block;font-size:10px;color:var(--ink-3);margin-top:1px}
 .day-note{font-size:12px;color:var(--ink-3);padding:6px 12px}
+.day-note.closed{background:#fdecea;color:#9c3b3b;font-size:13px;padding:9px 12px;border-bottom:1px solid #f3c4c4}
+.mini .d.cerrado{color:#c76b6b;text-decoration:line-through;text-decoration-thickness:1px}
+.ovr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-faint);font-size:13px}
+.ovr-row:last-child{border:none}
+.ovr-row .d{font-weight:600;min-width:118px}
+.ovr-row .tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:7px;white-space:nowrap}
+.ovr-row .tag.no{background:#fdecea;color:#b1373a}
+.ovr-row .tag.si{background:#e8f5ec;color:#2f7d4f}
+.ovr-row .nota{color:var(--ink-3);flex:1;font-size:12.5px}
+.ovr-row .del{cursor:pointer;color:var(--ink-3);padding:2px 6px}
+.ovr-row .del:hover{color:#b1373a}
 .appt{position:absolute;left:5px;right:5px;border-radius:9px;padding:5px 9px;font-size:11.5px;cursor:grab;border:1px solid rgba(0,0,0,.05);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:box-shadow .12s;user-select:none;touch-action:none}
 .lunch-block{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(140,140,150,.10) 0 8px,rgba(140,140,150,.16) 8px 16px);border-top:1px dashed rgba(120,120,130,.4);border-bottom:1px dashed rgba(120,120,130,.4);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-3);font-weight:600;pointer-events:none;z-index:1}
 .view-toggle{display:inline-flex;background:var(--cloud);border-radius:9px;padding:3px}
@@ -950,6 +961,7 @@ async function boot(){
   complements=(await sb.from('complements').select('*').eq('active',true).order('sort_order')).data||[];
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
+  await loadSchedOverrides();
   buildLegend();buildTimeOptions();buildStatusMenu();fillSelects();buildComps();
   await loadDay();subscribeRealtime();
   initApptImages();
@@ -1104,14 +1116,35 @@ function lunchMinutes(date){
   return {start:toMin(d.lunch[0]),end:toMin(d.lunch[1])};
 }
 function isMobile(){return window.innerWidth<=768;}
+let schedOvr={all:{},staff:{},list:[]};
+async function loadSchedOverrides(){
+  try{
+    const desde=ymd(new Date(Date.now()-180*864e5));
+    const {data}=await sb.from('schedule_overrides')
+      .select('id,staff_id,day,available,note').eq('company_id',me.company_id)
+      .gte('day',desde).order('day');
+    schedOvr={all:{},staff:{},list:data||[]};
+    (data||[]).forEach(o=>{
+      if(o.staff_id)schedOvr.staff[o.day+'|'+o.staff_id]=o; else schedOvr.all[o.day]=o;
+    });
+  }catch(e){}
+}
+function companyClosedOn(d){
+  const o=schedOvr.all[typeof d==='string'?d:ymd(d)];
+  return (o&&o.available===false)?o:null;
+}
 function staffWorksOn(s,d){
   if(!s||!s.id)return true;
+  const key=ymd(d);
+  if(companyClosedOn(key))return false;
+  const from=s.hire_date||s.contract_start;
+  if(from&&key<String(from).slice(0,10))return false;
+  if(s.contract_end&&key>String(s.contract_end).slice(0,10))return false;
+  const ov=schedOvr.staff[key+'|'+s.id];
+  if(ov)return ov.available===true;
   const k=['sun','mon','tue','wed','thu','fri','sat'][d.getDay()];
   const wd=Array.isArray(s.workdays)?s.workdays:[];
   if(wd.length&&!wd.includes(k))return false;
-  const key=ymd(d), from=s.hire_date||s.contract_start;
-  if(from&&key<String(from).slice(0,10))return false;
-  if(s.contract_end&&key>String(s.contract_end).slice(0,10))return false;
   return true;
 }
 function isReadOnlyRole(){return !!me&&(me.role==='manicurista'||me.role==='supervisora');}
@@ -1185,7 +1218,11 @@ function renderGrid(){
     body+=track;
   });
   body+='</div>';
-  document.getElementById('cal').innerHTML=(window._sinProgramar?'<div class="day-note">Nadie está programado para este día según los horarios de Equipo. Se muestran todas por si necesitas agendar.</div>':'')+head+body;
+  const _cer=companyClosedOn(curDate);
+  const _nota=_cer
+    ?'<div class="day-note closed">🚫 <b>Estudio cerrado este día</b>'+(_cer.note?' · '+esc2(_cer.note):'')+'</div>'
+    :(window._sinProgramar?'<div class="day-note">Nadie está programado para este día según los horarios de Equipo. Se muestran todas por si necesitas agendar.</div>':'');
+  document.getElementById('cal').innerHTML=_nota+head+body;
   const visD=appts.filter(a=>normStatus(a.status)!=='cancelado').length;
   document.getElementById('dayCount').textContent=visD+' cita'+(visD===1?'':'s');
 }
@@ -1235,7 +1272,9 @@ function renderMiniCal(){
   let h='';['L','M','M','J','V','S','D'].forEach(d=>h+='<div class="dow">'+d+'</div>');
   const first=new Date(y,mo,1);let lead=(first.getDay()+6)%7;const days=new Date(y,mo+1,0).getDate();
   for(let i=0;i<lead;i++)h+='<div class="d muted"></div>';
-  for(let dd=1;dd<=days;dd++){const dt=new Date(y,mo,dd);const sel=sameDay(dt,curDate)?' sel':'';h+='<div class="d'+sel+'" onclick="pickDate('+y+','+mo+','+dd+')">'+dd+'</div>';}
+  for(let dd=1;dd<=days;dd++){const dt=new Date(y,mo,dd);const sel=sameDay(dt,curDate)?' sel':'';
+    const cer=companyClosedOn(dt)?' cerrado':'';
+    h+='<div class="d'+sel+cer+'" title="'+(cer?'Estudio cerrado':'')+'" onclick="pickDate('+y+','+mo+','+dd+')">'+dd+'</div>';}
   document.getElementById('mcGrid').innerHTML=h;
 }
 function pickDate(y,mo,dd){curDate=new Date(y,mo,dd);mcRef=new Date(y,mo,1);if(agendaView==='week')loadWeek();else loadDay();}
@@ -1681,6 +1720,16 @@ async function saveForm(){
     const depV=Number(document.getElementById('f-deposit').value||0), balV=Number(document.getElementById('f-balance').value||0), priceV=Number(document.getElementById('f-price').value||0);
     if(formStatus==='concluido'&&priceV>0&&!usePk&&depV+balV<=0&&!window._formHadGift){
       if(!confirm('Vas a marcar la cita como "Asistió" sin registrar ningún pago.\n\n¿Guardar igual? (Cancelar = volver y registrar el pago)'))return;
+    }
+  }
+  {
+    const dObj=new Date(d+'T12:00:00');
+    const cer=companyClosedOn(d);
+    const stObj=staff.find(x=>x.id===stId);
+    if(cer){
+      if(!confirm('Ese día el estudio figura como CERRADO'+(cer.note?' ('+cer.note+')':'')+'.\n\n¿Agendar de todas formas?'))return;
+    }else if(stObj&&!staffWorksOn(stObj,dObj)){
+      if(!confirm(stObj.full_name+' no trabaja ese día según su horario.\n\n¿Agendar de todas formas?'))return;
     }
   }
   const btn=document.getElementById('f-save');btn.disabled=true;btn.textContent='Guardando…';
@@ -2858,7 +2907,7 @@ let cfgTab='servicios';
 function renderConfig(){
   const box=document.getElementById('page-config');
   if(me.role!=='admin'){box.innerHTML='<div class="cl-empty">Solo el administrador puede ver Configuración.</div>';return;}
-  const tabs=[['servicios','Servicios'],['complementos','Complementos'],['paquetes','Paquetes'],['horarios','Horarios'],['alertas','Alertas y mensajes'],['comisiones','Comisiones'],['usuarios','Usuarios']];
+  const tabs=[['servicios','Servicios'],['complementos','Complementos'],['paquetes','Paquetes'],['horarios','Horarios'],['dias','Días especiales'],['alertas','Alertas y mensajes'],['comisiones','Comisiones'],['usuarios','Usuarios']];
   let html='<div class="cfg-tabs">'+tabs.map(t=>'<button class="cfg-tab'+(cfgTab===t[0]?' on':'')+'" onclick="setCfgTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div id="cfg-body"></div>';
   box.innerHTML=html;
   renderCfgBody();
@@ -2869,6 +2918,7 @@ async function renderCfgBody(){
   if(cfgTab==='servicios')return renderCfgServices(b);
   if(cfgTab==='complementos')return renderCfgComplements(b);
   if(cfgTab==='horarios')return renderCfgHours(b);
+  if(cfgTab==='dias')return renderCfgDias(b);
   if(cfgTab==='alertas')return renderCfgAlertsV2(b);
   if(cfgTab==='paquetes')return renderCfgPackages(b);
   if(cfgTab==='comisiones')return renderCfgCommissions(b);
@@ -4217,7 +4267,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='20-10-2026 · fotos de referencia';
+const APP_BUILD='04-11-2026 · días especiales';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
@@ -4273,6 +4323,92 @@ function initAppUpdate(){
   window.addEventListener('focus',()=>checkAppUpdate(false));
 }
 /* ===================== FIN AVISO DE NUEVA VERSIÓN ===================== */
+
+/* ===================== DÍAS ESPECIALES (feriados y cambios de turno) ===================== */
+function ovrFechaLarga(day){
+  const d=new Date(day+'T12:00:00');
+  return DOWS[d.getDay()]+' '+d.getDate()+' '+MONS[d.getMonth()].slice(0,3);
+}
+function ovrStaffName(id){
+  const s=staff.find(x=>x.id===id)||(window.teamCache||[]).find(x=>x.id===id);
+  return s?s.full_name:'(ya no está en el equipo)';
+}
+async function renderCfgDias(b){
+  b.innerHTML='<div class="cl-empty">Cargando…</div>';
+  await loadSchedOverrides();
+  const hoy=todayKey();
+  const list=(schedOvr.list||[]).filter(o=>o.day>=hoy);
+  const cierres=list.filter(o=>!o.staff_id);
+  const porMani=list.filter(o=>o.staff_id);
+  const fila=o=>'<div class="ovr-row">'
+    +'<span class="d">'+ovrFechaLarga(o.day)+'</span>'
+    +(o.staff_id?'<span style="min-width:110px">'+esc2(ovrStaffName(o.staff_id))+'</span>':'')
+    +'<span class="tag '+(o.available?'si':'no')+'">'+(o.available?'Sí trabaja':(o.staff_id?'No trabaja':'Cerrado'))+'</span>'
+    +'<span class="nota">'+(o.note?esc2(o.note):'')+'</span>'
+    +'<span class="del" title="Quitar" onclick="delOverride(\''+o.id+'\')">✕</span>'
+  +'</div>';
+  const vacio=t=>'<div style="color:var(--ink-3);font-size:13px">'+t+'</div>';
+  b.innerHTML=
+   '<div class="card"><div class="card-h">Cerrar el estudio · feriados y días sin atención</div><div class="card-b">'
+    +'<div class="edit-grid">'
+      +'<div><div class="flbl first">Día</div><input class="fin" type="date" id="ov-c-day" min="'+hoy+'"></div>'
+      +'<div><div class="flbl first">Motivo (opcional)</div><input class="fin" id="ov-c-note" placeholder="Ej. Feriado · Navidad"></div>'
+    +'</div>'
+    +'<button class="pill-btn dark" style="margin-top:12px" onclick="addOverride(false,false)">Cerrar ese día</button>'
+    +'<div style="font-size:12px;color:var(--ink-3);margin-top:9px">Ese día desaparece de la agenda y nadie puede reservar desde la web.</div>'
+    +'<div style="margin-top:14px">'+(cierres.length?cierres.map(fila).join(''):vacio('No hay días cerrados próximos.'))+'</div>'
+   +'</div></div>'
+   +'<div class="card"><div class="card-h">Cambios por manicurista</div><div class="card-b">'
+    +'<div style="font-size:12.5px;color:var(--ink-2);margin-bottom:12px">Para un cambio de turno, haz las dos cosas: <b>bloquea</b> el día que no vendrá y <b>habilita</b> el día que sí vendrá. Ejemplo: bloqueas su sábado y domingo, y habilitas el jueves y el viernes.</div>'
+    +'<div class="edit-grid">'
+      +'<div><div class="flbl first">Manicurista</div><select class="fin" id="ov-s-staff">'
+        +staff.map(s=>'<option value="'+s.id+'">'+esc2(s.full_name)+'</option>').join('')+'</select></div>'
+      +'<div><div class="flbl first">Día</div><input class="fin" type="date" id="ov-s-day" min="'+hoy+'"></div>'
+      +'<div class="full"><div class="flbl">Motivo (opcional)</div><input class="fin" id="ov-s-note" placeholder="Ej. Cambia su turno del domingo"></div>'
+    +'</div>'
+    +'<div class="frow" style="margin-top:12px;gap:8px;flex-wrap:wrap">'
+      +'<button class="pill-btn" onclick="addOverride(true,false)">🚫 Ese día no trabaja</button>'
+      +'<button class="pill-btn dark" onclick="addOverride(true,true)">✓ Ese día sí trabaja</button>'
+    +'</div>'
+    +'<div style="margin-top:14px">'+(porMani.length?porMani.map(fila).join(''):vacio('Sin cambios próximos.'))+'</div>'
+   +'</div></div>';
+}
+async function addOverride(perStaff,available){
+  const day=(document.getElementById(perStaff?'ov-s-day':'ov-c-day').value||'').trim();
+  if(!day){banner('Elige el día.','err');return;}
+  const staffId=perStaff?(document.getElementById('ov-s-staff').value||''):'';
+  if(perStaff&&!staffId){banner('Elige la manicurista.','err');return;}
+  const note=(document.getElementById(perStaff?'ov-s-note':'ov-c-note').value||'').trim()||null;
+  if(!available){
+    try{
+      let q=sb.from('appointments').select('id',{count:'exact',head:true})
+        .eq('company_id',me.company_id).neq('status','cancelado')
+        .gte('starts_at',new Date(day+'T00:00:00').toISOString())
+        .lte('starts_at',new Date(day+'T23:59:59').toISOString());
+      if(staffId)q=q.eq('staff_id',staffId);
+      const {count}=await q;
+      if(count>0&&!confirm('Ese día ya hay '+count+' cita'+(count>1?'s agendadas':' agendada')+'.\n\nBloquearlo no las borra: siguen en la agenda y tendrás que reprogramarlas.\n\n¿Continuar igual?'))return;
+    }catch(e){}
+  }
+  let del=sb.from('schedule_overrides').delete().eq('company_id',me.company_id).eq('day',day);
+  del = staffId ? del.eq('staff_id',staffId) : del.is('staff_id',null);
+  await del;
+  const {error}=await sb.from('schedule_overrides').insert({
+    company_id:me.company_id, staff_id:staffId||null, day, available, note, created_by:me.id});
+  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  banner(available?'Día habilitado.':'Día bloqueado.','ok');
+  const n=document.getElementById(perStaff?'ov-s-note':'ov-c-note');if(n)n.value='';
+  await loadSchedOverrides();
+  renderCfgBody();
+}
+async function delOverride(id){
+  const {error}=await sb.from('schedule_overrides').delete().eq('id',id);
+  if(error){banner('No se pudo quitar: '+error.message,'err');return;}
+  banner('Quitado.','ok');
+  await loadSchedOverrides();
+  renderCfgBody();
+}
+/* ===================== FIN DÍAS ESPECIALES ===================== */
 
 </script>
 </body>
