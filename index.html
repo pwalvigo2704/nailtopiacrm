@@ -137,6 +137,8 @@ a.nav-item.active,a.nav-item.active:visited{color:var(--rose-deep)}
 .week-head .wd.today{background:var(--rose-tint)}
 .week-head .wd .dn{font-size:11px;color:var(--ink-3);text-transform:uppercase}
 .week-head .wd .dd{font-size:16px;font-weight:600}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--rose-deep);flex:none;margin-left:auto}
+.shell.collapsed .nav-dot{position:absolute;top:7px;right:7px;margin:0}
 .nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--rose-deep);pointer-events:none;z-index:6}
 .nowline::after{content:'';position:absolute;left:0;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--rose-deep)}
 .nowline .nowchip{position:absolute;left:10px;top:-9px;background:var(--rose-deep);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -226,6 +228,131 @@ textarea.fin{resize:vertical;min-height:54px}
 .shell.collapsed .nav-item{position:relative}
 .shell.collapsed .nav-item:hover::after{content:attr(data-label);position:absolute;left:56px;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;font-size:12px;padding:5px 10px;border-radius:7px;white-space:nowrap;z-index:100;pointer-events:none}
 .drawer-bg{display:none}
+/* ============================================================
+   PROMOCIONES
+   ============================================================ */
+.promo-sw{position:relative;display:inline-flex;align-items:center;flex:none;width:44px;height:27px;cursor:pointer}
+.promo-sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.promo-sw .tr{width:44px;height:27px;border-radius:14px;background:#e3e3e8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);transition:background .18s ease}
+.promo-sw .kn{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s ease;pointer-events:none}
+.promo-sw input:checked+.tr{background:var(--rose-deep)}
+.promo-sw input:checked~.kn{transform:translateX(17px)}
+.promo-sw input:focus-visible+.tr{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04),0 0 0 3px var(--rose-tint)}
+.promo-sw input:disabled{cursor:default}
+.promo-sw.busy{opacity:.5;pointer-events:none}
+.promo-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:3px 9px;border-radius:20px;white-space:nowrap;vertical-align:middle;flex:none}
+.promo-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.promo-chip.on{background:var(--st-disp);color:#2f6b48}
+.promo-chip.soon{background:var(--st-pend);color:#7a5a10}
+.promo-chip.exp{background:var(--st-canc);color:#9a3434}
+.promo-chip.off{background:var(--st-noas);color:#5a5a5f}
+.promo-chip.urge{background:var(--st-pend);color:#7a5a10}
+.promo-list{max-width:760px}
+.promo-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface);transition:background .12s,opacity .12s}
+.promo-row:last-child{border-bottom:none}
+.promo-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.promo-row.is-on::before{background:var(--st-disp-b)}
+.promo-row.is-soon::before{background:var(--st-pend-b)}
+.promo-row.is-exp::before{background:var(--st-canc-b)}
+.promo-row.is-exp{background:#fffafa}
+.promo-row.is-off{opacity:.62}
+.promo-row.is-off::before{background:var(--line)}
+.promo-row.is-off .promo-t .nm{color:var(--ink-2)}
+.promo-ord{display:flex;flex-direction:column;gap:3px;flex:none;padding-top:1px}
+.promo-ord .mini-btn{padding:2px 7px;font-size:11px;line-height:1.35;color:var(--ink-3)}
+.promo-ord .mini-btn:disabled{opacity:.28;cursor:default;border-color:var(--line)}
+.promo-main{flex:1;min-width:0}
+.promo-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.promo-t .nm{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.promo-prev{font-size:12.5px;color:var(--ink-2);line-height:1.4;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.promo-meta{font-size:11.5px;color:var(--ink-3);margin-top:5px}
+.promo-row.is-exp .promo-meta{color:#9a3434}
+.promo-acts{display:flex;align-items:center;gap:6px;flex:none;padding-top:2px}
+.promo-acts .promo-del{color:#b1373a;border-color:#f0cccd;background:#fdf2f2}
+.promo-acts .promo-del:hover{background:#fbe6e6;border-color:#e0a9aa}
+.promo-copy{min-width:64px}
+.promo-copied{background:var(--rose-deep)!important;color:#fff!important;border-color:var(--rose-deep)!important}
+.promo-ro-note{display:flex;align-items:flex-start;gap:9px;max-width:760px;margin-bottom:14px;padding:10px 13px;font-size:12.5px;line-height:1.45;color:var(--ink-2);background:var(--rose-tint);border:1px solid #f3e2e5;border-radius:var(--radius-sm)}
+.promo-ro-note svg{flex:none;margin-top:1px;color:var(--rose-deep)}
+.promo-wrap.ro .promo-admin{display:none!important}
+.promo-empty{padding:46px 24px;text-align:center}
+.promo-empty .ic{width:46px;height:46px;border-radius:14px;margin:0 auto 14px;background:var(--rose-tint);color:var(--rose-deep);display:flex;align-items:center;justify-content:center}
+.promo-empty .t{font-size:15px;font-weight:600;margin-bottom:5px}
+.promo-empty .s{font-size:13px;color:var(--ink-3);line-height:1.5;max-width:330px;margin:0 auto 18px}
+textarea.fin.promo-msg{min-height:132px;line-height:1.5}
+.promo-msg-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:var(--ink-3)}
+.promo-msg-foot .cnt{margin-left:auto;font-variant-numeric:tabular-nums}
+.promo-var{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--cloud);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--ink-2)}
+.promo-sw-row{display:flex;align-items:center;gap:11px;margin-top:16px;padding:12px 13px;background:#fafafb;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.promo-sw-row .tx{flex:1;min-width:0}
+.promo-sw-row .t{font-size:13px;font-weight:600}
+.promo-sw-row .s{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+/* --- popup matutino --- */
+.modal.promo-am{width:420px}
+.promo-am-sub{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.promo-am-head{margin-bottom:12px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.promo-am-list{max-height:min(46vh,360px);overflow:auto;-webkit-overflow-scrolling:touch}
+.promo-am-item{position:relative;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 13px;margin-bottom:9px;background:var(--surface);transition:opacity .15s,border-color .15s}
+.promo-am-item:last-child{margin-bottom:2px}
+.promo-am-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.promo-am-h .nm{flex:1;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.promo-am-msg{font-size:12.5px;color:var(--ink-2);line-height:1.5;white-space:pre-wrap;background:var(--rose-tint);border-radius:9px;padding:10px 11px}
+.promo-am-copy{width:100%;margin-top:9px;padding:9px;font-weight:600}
+.promo-am-item.done{opacity:.6;border-color:var(--st-disp-b)}
+.promo-am-item.done .promo-am-copy{background:var(--st-disp);border-color:var(--st-disp-b);color:#2f6b48}
+.promo-am.single .promo-am-item{border:none;padding:0;margin:0}
+.promo-am.single .promo-am-msg{font-size:13.5px;padding:14px 15px}
+.promo-am.single .promo-am-copy{margin-top:12px;padding:12px;font-size:14px;background:var(--ink);color:#fff;border-color:var(--ink);border-radius:10px}
+.promo-am.single .promo-am-copy:hover{background:#000}
+.promo-am.single .promo-am-item.done .promo-am-copy{background:var(--st-disp);border-color:var(--st-disp-b);color:#2f6b48}
+.promo-am.compact .promo-am-item{padding:10px 12px;margin-bottom:7px}
+.promo-am.compact .promo-am-h{margin-bottom:4px}
+.promo-am.compact .promo-am-msg{background:none;padding:0;font-size:12px;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.promo-am.compact .promo-am-copy{margin-top:8px;padding:8px;font-size:12.5px}
+.promo-am-scrollhint{font-size:11px;color:var(--ink-3);text-align:center;padding:4px 0 2px}
+/* --- boton de promo en Alertas --- */
+.promo-fu-group{display:flex;gap:6px}
+.promo-fu-group .badge{margin:0;border:none;cursor:pointer}
+.promo-fu-btn{color:var(--rose-deep);border-color:#eccfd4;background:var(--rose-tint);font-weight:600;white-space:nowrap}
+.promo-fu-btn:hover{border-color:var(--rose-deep)}
+.promo-fu-btn.off,.promo-fu-btn:disabled{color:var(--ink-3);background:#fafafb;border-color:var(--line);font-weight:500;cursor:default}
+.promo-fu-btn.off:hover{border-color:var(--line)}
+.promo-fu-hint{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:9px 12px;font-size:12px;color:var(--ink-2);background:var(--cloud);border-radius:9px}
+.promo-fu-hint svg{flex:none;color:var(--ink-3)}
+.promo-fu-hint a{margin-left:auto;color:var(--rose-deep);font-weight:600;text-decoration:none;white-space:nowrap}
+.promo-pick-who{margin-bottom:11px;font-size:12.5px;color:var(--ink-3)}
+.promo-pick .cl-row{padding:13px 14px;align-items:flex-start}
+.promo-pick .cl-row .tx{flex:1;min-width:0}
+.promo-pick .cl-row .nm{font-size:13.5px;margin-bottom:2px}
+.promo-pick .cl-row .pv{font-size:12px;color:var(--ink-3);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.promo-pick .cl-row .go{margin-left:auto;align-self:center;color:var(--rose-deep);font-size:16px}
+@media(max-width:880px){
+  .promo-list,.promo-ro-note{max-width:100%}
+  .promo-row{flex-wrap:wrap;align-items:center;gap:9px 10px;padding:13px 14px 12px}
+  .promo-main{order:1;flex:1 1 60%;min-width:0}
+  .promo-sw{order:2;margin-left:auto}
+  .promo-acts{order:3;flex:0 1 auto;padding-top:0}
+  .promo-ord{order:4;flex-direction:row;margin-left:auto;padding-top:0}
+  .promo-row .mini-btn{padding:8px 11px;font-size:12.5px}
+  .promo-ord .mini-btn{padding:8px 10px;font-size:12.5px;line-height:1.1}
+  .promo-t .nm{font-size:13.5px}
+  textarea.fin.promo-msg{font-size:16px;min-height:118px}
+  .modal.promo-am{width:100%}
+  .promo-am-list{max-height:none;overflow:visible}
+  .promo-am.single .promo-am-copy{padding:13px}
+  .cl-row.fu-row{flex-wrap:wrap}
+  .cl-row.fu-row .fu-actions{width:100%;align-items:stretch;margin-top:2px}
+  .promo-fu-group{width:100%}
+  .promo-fu-group>*{flex:1 1 0;min-width:0;padding:9px 6px;font-size:12.5px;text-align:center}
+  .promo-fu-group>.badge{flex:1.4 1 0}
+  .promo-fu-hint{flex-wrap:wrap;gap:6px}
+  .promo-fu-hint a{margin-left:0}
+}
+@media(max-width:390px){
+  .promo-row .mini-btn,.promo-ord .mini-btn{padding:8px 9px;font-size:12px}
+  .promo-fu-group>*{padding:9px 4px;font-size:12px}
+  .promo-am-item{padding:10px 11px}
+}
 @media(max-width:880px){
   /* Layout */
   .shell{grid-template-columns:1fr}
@@ -472,7 +599,75 @@ textarea.fin{resize:vertical;min-height:54px}
 .cal-list-body .l-sv{font-size:12.5px;color:var(--ink-2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal-list-body .l-who{font-size:12px;color:var(--ink-3);margin-top:3px}
 .cal-lunch-item{display:flex;align-items:center;gap:8px;padding:10px 16px;background:repeating-linear-gradient(45deg,rgba(140,140,150,.06) 0 6px,transparent 6px 12px);border-bottom:1px solid var(--line-faint);font-size:12px;color:var(--ink-3);font-weight:500}
+/* ==================================================================
+   CAPA NAVIDEÑA — CRM · temporada 25 nov → 6 ene
+   Todo cuelga de .xmas (en <html>). Quitando esa clase desaparece.
+   Regla: nada animado en bucle, nada encima del área de trabajo.
+   ================================================================== */
+.xmas{--xgold:#C9A86A;--xgold-soft:#E7D3AE}
+.xmas .sidebar{background-image:radial-gradient(120% 70px at 50% 0%, rgba(201,168,106,.11) 0%, rgba(201,168,106,0) 72%),linear-gradient(180deg, rgba(232,180,188,.14) 0px, rgba(232,180,188,0) 160px);background-repeat:no-repeat}
+.xmas .side-brand{background-image:linear-gradient(90deg,rgba(201,168,106,0) 0%,rgba(201,168,106,.45) 22%,rgba(201,168,106,.45) 78%,rgba(201,168,106,0) 100%);background-repeat:no-repeat;background-size:100% 1px;background-position:0 100%}
+.xmas .brand-dot{position:relative;overflow:hidden}
+.xmas .brand-dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .6L7.1 4.9L11.4 6L7.1 7.1L6 11.4L4.9 7.1L.6 6L4.9 4.9Z' fill='%23F6E7C8'/%3E%3C/svg%3E") center/contain no-repeat}
+.xmas .login-card .brand-dot::after{top:3px;right:3px;width:12px;height:12px}
+.xmas .brand-dot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;pointer-events:none;opacity:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);animation:xmas-brillo 1.3s cubic-bezier(.4,0,.2,1) .35s 1 forwards}
+@keyframes xmas-brillo{0%{transform:translateX(-140%);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(260%);opacity:0}}
+.xmas .topbar{background-image:linear-gradient(90deg,rgba(201,168,106,0) 0%,rgba(201,168,106,.55) 16%,rgba(243,206,203,.80) 50%,rgba(201,168,106,.55) 84%,rgba(201,168,106,0) 100%);background-repeat:no-repeat;background-size:100% 2px;background-position:0 0}
+.xmas .nav-item.active{background-image:linear-gradient(90deg, rgba(201,168,106,.9), rgba(201,168,106,.9));background-repeat:no-repeat;background-size:2px 58%;background-position:0 50%}
+.xmas #login{background:radial-gradient(60% 50% at 50% 6%, rgba(201,168,106,.13) 0%, rgba(201,168,106,0) 70%),radial-gradient(120% 120% at 50% 0%, var(--rose-tint) 0%, var(--cloud) 55%)}
+.xmas .login-card{box-shadow:var(--shadow), 0 0 0 1px rgba(201,168,106,.16)}
+.xmas-toggle{display:none;width:30px;height:30px;border-radius:9px;flex:none;align-items:center;justify-content:center;cursor:pointer;color:var(--xgold,#C9A86A);background:transparent;border:1px solid transparent;transition:background .15s,border-color .15s}
+.xmas .xmas-toggle,.xmas-apagada .xmas-toggle{display:inline-flex}
+.xmas-apagada .xmas-toggle{opacity:.4}
+.xmas-toggle:hover{background:rgba(201,168,106,.10);border-color:rgba(201,168,106,.30)}
+@media(max-width:880px){.xmas .topbar .xmas-toggle,.xmas-apagada .topbar .xmas-toggle{display:none}}
+@media (prefers-reduced-motion: reduce){.xmas .brand-dot::before{animation:none;display:none}}
 </style>
+<script>
+/* ==================================================================
+   NAVIDAD — encendido y apagado automático por fecha
+   Enciende .xmas en <html> del 25 de noviembre al 6 de enero.
+   Respeta un apagado manual, válido solo para la temporada en curso.
+   ================================================================== */
+(function(){
+  var CLASE='xmas', CLASE_OFF='xmas-apagada', LLAVE='nt_navidad_off';
+  var DESDE={mes:11,dia:25}, HASTA={mes:1,dia:6};
+  var raiz=document.documentElement;
+  function enTemporada(f){
+    var m=f.getMonth()+1, d=f.getDate();
+    if(m===12)return true;
+    if(m===DESDE.mes&&d>=DESDE.dia)return true;
+    if(m===HASTA.mes&&d<=HASTA.dia)return true;
+    return false;
+  }
+  // Nov 2026 y ene 2027 son la misma temporada: "2026". Así un apagado
+  // a mano caduca al terminar la temporada y el año siguiente vuelve sola.
+  function temporada(f){var m=f.getMonth()+1;return String(m===1?f.getFullYear()-1:f.getFullYear());}
+  function leer(){try{return localStorage.getItem(LLAVE);}catch(e){return null;}}
+  function guardar(v){try{v===null?localStorage.removeItem(LLAVE):localStorage.setItem(LLAVE,v);}catch(e){}}
+  function aplicarNavidad(opciones){
+    var o=opciones||{};
+    var hoy=(o.fecha&&typeof o.fecha.getMonth==='function')?o.fecha:new Date();
+    var dentro=enTemporada(hoy);
+    var activa=o.forzar===true?true:dentro;
+    if(activa&&o.forzar!==true&&leer()===temporada(hoy))activa=false;
+    raiz.classList.toggle(CLASE,activa);
+    raiz.classList.toggle(CLASE_OFF,dentro&&!activa);
+    return activa;
+  }
+  function apagarNavidad(){guardar(temporada(new Date()));return aplicarNavidad();}
+  function encenderNavidad(){guardar(null);return aplicarNavidad();}
+  function alternarNavidad(){return raiz.classList.contains(CLASE)?apagarNavidad():encenderNavidad();}
+  window.aplicarNavidad=aplicarNavidad;window.apagarNavidad=apagarNavidad;
+  window.encenderNavidad=encenderNavidad;window.alternarNavidad=alternarNavidad;
+  aplicarNavidad();
+  // El CRM se deja abierto todo el día: se revisa cada hora y al volver
+  // a la pestaña, para que entre y salga sola sin recargar.
+  setInterval(aplicarNavidad,3600000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)aplicarNavidad();});
+})();
+</script>
+
 </head>
 <body>
 <div id="banner"></div>
@@ -496,6 +691,7 @@ textarea.fin{resize:vertical;min-height:54px}
         <a href="#agenda" class="nav-item active" data-page="agenda" onclick="goPage('agenda');return false" data-label="Agenda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg><span>Agenda</span></a>
         <a href="#clients" class="nav-item" data-page="clients" onclick="goPage('clients');return false" data-label="Clientas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 3-5 5.5-5s4.9 1.7 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 19c-.3-2-1-3.4-2-4.4"/></svg><span>Clientas</span></a>
         <a href="#alerts" class="nav-item" data-page="alerts" onclick="goPage('alerts');return false" data-label="Alertas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Alertas</span></a>
+        <a href="#promos" class="nav-item" id="nav-promos" data-page="promos" onclick="goPage('promos');return false" data-label="Promociones"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13.3 13.3 20.5a1.6 1.6 0 0 1-2.3 0L3.5 13V3.5H13l7.5 7.5a1.6 1.6 0 0 1 0 2.3Z"/><circle cx="8" cy="8" r="1.4"/></svg><span>Promociones</span><span class="nav-dot" id="nav-promos-dot" style="display:none"></span></a>
         <a href="#insumos" class="nav-item" id="nav-insumos" data-page="insumos" onclick="goPage('insumos');return false" data-label="Insumos" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h12l-1 7H7L6 2Z"/><path d="M5 9h14l-1 11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 9Z"/></svg><span>Insumos</span></a>
         <a href="#team" class="nav-item" id="nav-team" data-page="team" onclick="goPage('team');return false" data-label="Equipo" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7.5" r="3.3"/><path d="M5 19c.7-3.6 3.4-5.5 7-5.5s6.3 1.9 7 5.5"/></svg><span>Equipo</span></a>
         <a href="#treasury" class="nav-item" id="nav-treasury" data-page="treasury" onclick="goPage('treasury');return false" data-label="Tesorería" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="17" cy="13.5" r="1.1" fill="currentColor"/></svg><span>Tesorería</span></a>
@@ -521,6 +717,7 @@ textarea.fin{resize:vertical;min-height:54px}
         <button class="hamb" id="hambBtn" onclick="toggleDrawer()" aria-label="Menú"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div><h1 id="pgTitle">Agenda</h1><div class="sub" id="pgSub">—</div></div>
         <div class="top-actions" id="topActions"><button class="pill-btn dark" onclick="goToday()">Hoy</button></div>
+        <button class="xmas-toggle" type="button" onclick="alternarNavidad()" title="Decoración navideña" aria-label="Activar o desactivar la decoración navideña"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></button>
       </div>
       <div class="content">
         <div id="page-agenda">
@@ -544,6 +741,7 @@ textarea.fin{resize:vertical;min-height:54px}
         </div>
         <div id="page-clients" style="display:none"></div>
         <div id="page-alerts" style="display:none"></div>
+        <div id="page-promos" style="display:none"></div>
         <div id="page-insumos" style="display:none"></div>
         <div id="page-team" style="display:none"></div>
         <div id="page-treasury" style="display:none"></div>
@@ -884,6 +1082,77 @@ textarea.fin{resize:vertical;min-height:54px}
     </div>
   </div>
 </div>
+<div class="modal-bg" id="promoModal" onclick="if(event.target===this)closeAll()">
+  <div class="modal">
+    <div class="modal-h">
+      <div class="ttl" id="pm-title">Nueva promoción</div>
+      <button class="modal-x" onclick="closeAll()">✕</button>
+    </div>
+    <div class="modal-b">
+      <div class="flbl first">Nombre (solo lo ve el equipo)</div>
+      <input class="fin" id="pm-name" placeholder="Ej. Noviembre 2x1 en esmaltado" maxlength="80">
+      <div class="flbl">Mensaje para WhatsApp</div>
+      <textarea class="fin promo-msg" id="pm-msg" placeholder="Hola {nombre} 💕 Este mes tenemos…" oninput="promoCountMsg()"></textarea>
+      <div class="promo-msg-foot">
+        <span>Puedes usar <span class="promo-var">{nombre}</span> y se reemplaza por el nombre de la clienta.</span>
+        <span class="cnt" id="pm-count">0 caracteres</span>
+      </div>
+      <div class="frow" style="margin-top:4px">
+        <div style="flex:1">
+          <div class="flbl">Empieza (opcional)</div>
+          <input class="fin" id="pm-from" type="date">
+        </div>
+        <div style="flex:1">
+          <div class="flbl">Termina (opcional)</div>
+          <input class="fin" id="pm-to" type="date">
+        </div>
+      </div>
+      <div class="promo-sw-row">
+        <div class="tx">
+          <div class="t">Promoción activa</div>
+          <div class="s">Aparece en el recordatorio de la mañana y en Alertas.</div>
+        </div>
+        <label class="promo-sw">
+          <input type="checkbox" role="switch" id="pm-active" checked aria-label="Promoción activa">
+          <span class="tr"></span><span class="kn"></span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="ma del" id="pm-del" onclick="promoDelete(window._pmId)" style="display:none">🗑</button>
+      <button class="ma" onclick="closeAll()">Cancelar</button>
+      <button class="ma go" onclick="promoSave()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="promoAmModal" onclick="if(event.target===this)promoAmClose(false)">
+  <div class="modal promo-am" id="promoAmBox">
+    <div class="modal-h">
+      <div>
+        <div class="ttl" id="pam-title">Tu promo de hoy</div>
+        <div class="promo-am-sub" id="pam-date"></div>
+      </div>
+      <button class="modal-x" onclick="promoAmClose(false)" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-b" id="pam-body"></div>
+    <div class="modal-actions">
+      <button class="ma" onclick="promoAmClose(false)">Después</button>
+      <button class="ma go" onclick="promoAmClose(true)">Listo por hoy</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="promoPickModal" onclick="if(event.target===this)closeAll()">
+  <div class="modal promo-pick">
+    <div class="modal-h">
+      <div class="ttl">¿Cuál le envías?</div>
+      <button class="modal-x" onclick="closeAll()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-b" id="ppick-body"></div>
+    <div class="modal-actions">
+      <button class="ma" onclick="closeAll()">Cancelar</button>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';document.head.appendChild(s);"></script>
 <script>
@@ -940,6 +1209,352 @@ function initSidebar(){
     document.querySelector('.shell').classList.add('collapsed');
   }
 }
+/* ===================== PROMOCIONES ===================== */
+let promos=[];
+function puedeEditarPromos(){return !!me&&(me.role==='admin'||me.role==='recepcion');}
+function promoHoyKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Una promo está vigente si está activa y la fecha de hoy cae dentro de su rango.
+function promoVigente(p){
+  if(!p||p.active===false)return false;
+  const hoy=promoHoyKey();
+  if(p.starts_on&&hoy<String(p.starts_on).slice(0,10))return false;
+  if(p.ends_on&&hoy>String(p.ends_on).slice(0,10))return false;
+  return true;
+}
+function promoVencida(p){
+  return !!(p&&p.ends_on&&promoHoyKey()>String(p.ends_on).slice(0,10));
+}
+function promosVigentes(){return promos.filter(promoVigente);}
+async function loadPromos(){
+  try{
+    const {data,error}=await sb.from('promotions')
+      .select('id,title,message,starts_on,ends_on,active,sort_order')
+      .eq('company_id',me.company_id).order('sort_order').order('created_at');
+    if(error)throw error;
+    promos=data||[];
+  }catch(e){promos=[];_promosError=e.message||String(e);}
+  return promos;
+}
+let _promosError='';
+// Punto rosa en el menú cuando hay promociones corriendo.
+function promoNavDot(){
+  const d=document.getElementById('nav-promos-dot');
+  if(d)d.style.display=promosVigentes().length?'block':'none';
+}
+const MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function promoFechaTxt(s){if(!s)return '';const d=new Date(String(s).slice(0,10)+'T12:00:00');return d.getDate()+' de '+MESES_L[d.getMonth()];}
+function promoDiasHasta(s){
+  if(!s)return null;
+  const a=new Date(promoHoyKey()+'T12:00:00'), b=new Date(String(s).slice(0,10)+'T12:00:00');
+  return Math.round((b-a)/864e5);
+}
+// 'on' corriendo · 'soon' aún no empieza · 'exp' se le pasó la fecha · 'off' apagada a mano
+function promoEstado(p){
+  if(!p||p.active===false)return 'off';
+  const hoy=promoHoyKey();
+  if(p.starts_on&&hoy<String(p.starts_on).slice(0,10))return 'soon';
+  if(p.ends_on&&hoy>String(p.ends_on).slice(0,10))return 'exp';
+  return 'on';
+}
+const PROMO_CHIP={on:'Activa',soon:'Programada',exp:'Vencida',off:'Apagada'};
+function promoMetaTxt(p){
+  const est=promoEstado(p);
+  if(est==='exp')return 'Venció el '+promoFechaTxt(p.ends_on)+' — edítala para extender la vigencia';
+  if(est==='soon'){
+    let t='Empieza el '+promoFechaTxt(p.starts_on);
+    if(p.ends_on)t+=' · hasta el '+promoFechaTxt(p.ends_on);
+    return t;
+  }
+  if(p.starts_on&&p.ends_on){
+    const d=promoDiasHasta(p.ends_on);
+    const a=new Date(String(p.starts_on).slice(0,10)+'T12:00:00'), b=new Date(String(p.ends_on).slice(0,10)+'T12:00:00');
+    // Si empieza y termina el mismo mes, el mes se nombra una sola vez.
+    const rango=(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear())
+      ? 'Del '+a.getDate()+' al '+b.getDate()+' de '+MESES_L[b.getMonth()]
+      : 'Del '+promoFechaTxt(p.starts_on)+' al '+promoFechaTxt(p.ends_on);
+    return rango+(d===0?' · último día':(d>0?' · quedan '+d+(d===1?' día':' días'):''));
+  }
+  if(p.ends_on){
+    const d=promoDiasHasta(p.ends_on);
+    return 'Hasta el '+promoFechaTxt(p.ends_on)+(d===0?' · último día':(d>0?' · quedan '+d+(d===1?' día':' días'):''));
+  }
+  if(p.starts_on)return 'Desde el '+promoFechaTxt(p.starts_on)+' · sin fecha de vencimiento';
+  return 'Sin fecha de vencimiento';
+}
+
+/* ---- pantalla de promociones ---- */
+let promoFilter='todas';
+function promoSetFilter(f){promoFilter=f;renderPromos();}
+function renderPromos(){
+  const box=document.getElementById('page-promos');
+  if(!box)return;
+  const ro=!puedeEditarPromos();
+  if(_promosError){
+    box.innerHTML='<div class="cl-panel promo-list"><div class="cl-empty">No se pudieron cargar las promociones: '+esc2(_promosError)
+      +'<div style="margin-top:12px"><button class="mini-btn" onclick="recargarPromos()">Reintentar</button></div></div></div>';
+    return;
+  }
+  // Una manicurista solo ve lo que puede ofrecer hoy.
+  const todas=ro?promosVigentes():promos.slice();
+  let lista=todas;
+  if(!ro){
+    if(promoFilter==='activas')lista=todas.filter(p=>promoEstado(p)==='on'||promoEstado(p)==='soon');
+    else if(promoFilter==='apagadas')lista=todas.filter(p=>{const e=promoEstado(p);return e==='off'||e==='exp';});
+  }
+  const nAct=todas.filter(p=>{const e=promoEstado(p);return e==='on'||e==='soon';}).length;
+  const nOff=todas.filter(p=>{const e=promoEstado(p);return e==='off'||e==='exp';}).length;
+
+  let h='<div class="promo-wrap'+(ro?' ro':'')+'">';
+  if(ro){
+    h+='<div class="promo-ro-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8.2v.1"/></svg>'
+      +'<div>Puedes ver y copiar los mensajes. Las promociones las crea y activa la administración.</div></div>';
+  }else if(todas.length){
+    const tab=(k,t,n)=>'<button class="cfg-tab'+(promoFilter===k?' on':'')+'" onclick="promoSetFilter(\''+k+'\')">'+t+'<span class="fu-count">'+(n||'')+'</span></button>';
+    h+='<div class="cfg-tabs">'+tab('todas','Todas',todas.length)+tab('activas','Activas',nAct)+tab('apagadas','Apagadas y vencidas',nOff)+'</div>';
+  }
+  h+='<div class="cl-panel promo-list">';
+  if(!lista.length){
+    h+='<div class="promo-empty">'
+      +'<div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13.3 13.3 20.5a2 2 0 0 1-2.8 0l-7-7V4.5A1.5 1.5 0 0 1 5 3h8.5l7 7a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.4"/></svg></div>';
+    if(ro)h+='<div class="t">Hoy no hay promociones</div><div class="s">Cuando la administración active una, la verás acá para copiarla y enviarla.</div>';
+    else if(todas.length)h+='<div class="t">Nada en este filtro</div><div class="s">Prueba con «Todas» para ver el resto.</div>';
+    else h+='<div class="t">Todavía no hay promociones</div><div class="s">Guarda aquí el mensaje de tu promo del mes. El equipo lo copia con un clic y lo manda tal cual por WhatsApp, sin reescribirlo cada vez.</div>'
+      +'<button class="pill-btn dark promo-admin" onclick="promoNew()">＋ Crear promoción</button>';
+    h+='</div>';
+  }else{
+    // el orden de las flechas se calcula sobre la lista completa, no sobre el filtro
+    const ordenadas=todas;
+    lista.forEach(p=>{
+      const est=promoEstado(p), i=ordenadas.indexOf(p), id=esc2(p.id);
+      h+='<div class="promo-row is-'+est+'" id="promo-r-'+id+'">'
+        +'<div class="promo-ord promo-admin">'
+        +'<button class="mini-btn" onclick="promoMove(\''+id+'\',-1)" title="Subir" aria-label="Subir"'+(i<=0?' disabled':'')+'>↑</button>'
+        +'<button class="mini-btn" onclick="promoMove(\''+id+'\',1)" title="Bajar" aria-label="Bajar"'+(i>=ordenadas.length-1?' disabled':'')+'>↓</button>'
+        +'</div>'
+        +'<div class="promo-main">'
+        +'<div class="promo-t"><span class="nm">'+esc2(p.title||'Sin nombre')+'</span><span class="promo-chip '+est+'">'+PROMO_CHIP[est]+'</span></div>'
+        +'<div class="promo-prev">'+esc2(p.message||'')+'</div>'
+        +'<div class="promo-meta">'+esc2(promoMetaTxt(p))+'</div>'
+        +'</div>'
+        +'<div class="promo-acts">'
+        +'<button class="mini-btn promo-copy" onclick="promoCopy(\''+id+'\',this)">Copiar</button>'
+        +'<button class="mini-btn promo-admin" onclick="promoEdit(\''+id+'\')">Editar</button>'
+        +'<button class="mini-btn promo-del promo-admin" onclick="promoDelete(\''+id+'\')" title="Borrar" aria-label="Borrar">🗑</button>'
+        +'</div>'
+        +'<label class="promo-sw promo-admin" title="'+(p.active===false?'Activar':'Desactivar')+'">'
+        +'<input type="checkbox" role="switch"'+(p.active===false?'':' checked')+' aria-label="Promoción activa" onchange="promoToggle(\''+id+'\',this.checked)">'
+        +'<span class="tr"></span><span class="kn"></span></label>'
+        +'</div>';
+    });
+  }
+  box.innerHTML=h+'</div></div>';
+}
+async function recargarPromos(){_promosError='';await loadPromos();promoNavDot();renderPromos();}
+function promoCopy(id,btn){
+  const p=promos.find(x=>x.id===id);if(!p)return;
+  copiarTexto(p.message||'',btn);
+}
+async function promoToggle(id,activo){
+  const p=promos.find(x=>x.id===id);if(!p)return;
+  const sw=document.querySelector('#promo-r-'+id+' .promo-sw');if(sw)sw.classList.add('busy');
+  const {error}=await sb.from('promotions').update({active:!!activo}).eq('id',id);
+  if(sw)sw.classList.remove('busy');
+  if(error){banner('No se pudo cambiar: '+error.message,'err');renderPromos();return;}
+  p.active=!!activo;
+  banner(activo?'Promoción activada.':'Promoción desactivada.','ok');
+  promoNavDot();renderPromos();
+}
+function promoCountMsg(){
+  const t=document.getElementById('pm-msg'), c=document.getElementById('pm-count');
+  if(t&&c)c.textContent=t.value.length+' caracteres';
+}
+function promoNew(){
+  if(!puedeEditarPromos()){banner('Solo administración y recepción pueden crear promociones.','err');return;}
+  window._pmId=null;
+  document.getElementById('pm-title').textContent='Nueva promoción';
+  document.getElementById('pm-name').value='';
+  document.getElementById('pm-msg').value='';
+  document.getElementById('pm-from').value='';
+  document.getElementById('pm-to').value='';
+  document.getElementById('pm-active').checked=true;
+  document.getElementById('pm-del').style.display='none';
+  promoCountMsg();
+  document.getElementById('promoModal').classList.add('show');
+  setTimeout(()=>{const n=document.getElementById('pm-name');if(n)n.focus();},60);
+}
+function promoEdit(id){
+  if(!puedeEditarPromos()){banner('Solo administración y recepción pueden editar promociones.','err');return;}
+  const p=promos.find(x=>x.id===id);if(!p)return;
+  window._pmId=id;
+  document.getElementById('pm-title').textContent='Editar promoción';
+  document.getElementById('pm-name').value=p.title||'';
+  document.getElementById('pm-msg').value=p.message||'';
+  document.getElementById('pm-from').value=p.starts_on?String(p.starts_on).slice(0,10):'';
+  document.getElementById('pm-to').value=p.ends_on?String(p.ends_on).slice(0,10):'';
+  document.getElementById('pm-active').checked=p.active!==false;
+  document.getElementById('pm-del').style.display='block';
+  promoCountMsg();
+  document.getElementById('promoModal').classList.add('show');
+}
+async function promoSave(){
+  const title=document.getElementById('pm-name').value.trim();
+  const message=document.getElementById('pm-msg').value.trim();
+  const from=document.getElementById('pm-from').value||null;
+  const to=document.getElementById('pm-to').value||null;
+  const active=document.getElementById('pm-active').checked;
+  if(!title){banner('Ponle un nombre para reconocerla.','err');return;}
+  if(!message){banner('Escribe el mensaje que se va a enviar.','err');return;}
+  if(from&&to&&to<from){banner('La fecha de término no puede ser anterior a la de inicio.','err');return;}
+  const payload={title,message,starts_on:from,ends_on:to,active};
+  if(window._pmId){
+    const {error}=await sb.from('promotions').update(payload).eq('id',window._pmId);
+    if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  }else{
+    const max=promos.reduce((m,p)=>Math.max(m,Number(p.sort_order)||0),-1);
+    payload.company_id=me.company_id;payload.created_by=me.id;payload.sort_order=max+1;
+    const {error}=await sb.from('promotions').insert(payload);
+    if(error){banner('No se pudo guardar: '+error.message,'err');return;}
+  }
+  closeAll();
+  banner('Promoción guardada.','ok');
+  await loadPromos();promoNavDot();renderPromos();
+}
+async function promoDelete(id){
+  if(!id||!puedeEditarPromos())return;
+  const p=promos.find(x=>x.id===id);
+  if(!confirm('¿Borrar la promoción "'+((p&&p.title)||'')+'"?\n\nEsto no se puede deshacer.'))return;
+  const {error}=await sb.from('promotions').delete().eq('id',id);
+  if(error){banner('No se pudo borrar: '+error.message,'err');return;}
+  closeAll();
+  banner('Promoción borrada.','ok');
+  await loadPromos();promoNavDot();renderPromos();
+}
+// Renumera de 0 a n-1 e intercambia con el vecino, así funciona aunque
+// todas tengan el mismo sort_order de origen.
+async function promoMove(id,dir){
+  if(!puedeEditarPromos())return;
+  const i=promos.findIndex(p=>p.id===id);
+  const j=i+dir;
+  if(i<0||j<0||j>=promos.length)return;
+  const orden=promos.slice();
+  const tmp=orden[i];orden[i]=orden[j];orden[j]=tmp;
+  const cambios=orden.map((p,k)=>({id:p.id,sort_order:k})).filter((x,k)=>Number(promos.find(p=>p.id===x.id).sort_order)!==k);
+  for(const c of cambios){
+    const {error}=await sb.from('promotions').update({sort_order:c.sort_order}).eq('id',c.id);
+    if(error){banner('No se pudo reordenar: '+error.message,'err');break;}
+  }
+  await loadPromos();renderPromos();
+}
+
+/* ---- popup de la mañana ---- */
+function promoAmKey(){return 'promoAmSeen_'+((me&&me.id)||'x');}
+function promoAmCheck(){
+  try{if(localStorage.getItem(promoAmKey())===promoHoyKey())return;}catch(e){}
+  const act=promosVigentes();
+  if(!act.length)return; // un popup vacío solo enseña a cerrar sin leer
+  promoAmOpen(act);
+}
+function promoAmOpen(list){
+  const box=document.getElementById('promoAmBox');
+  box.className='modal promo-am'+(list.length===1?' single':(list.length>=4?' compact':''));
+  const hoy=new Date();
+  document.getElementById('pam-title').textContent=list.length===1?'Tu promo de hoy':(list.length+' promos activas hoy');
+  document.getElementById('pam-date').textContent=DOWS[hoy.getDay()]+' '+hoy.getDate()+' de '+MESES_L[hoy.getMonth()];
+  let h=list.length>1?'<div class="promo-am-head">Copia la que vayas a usar y pégala en WhatsApp.</div>':'';
+  h+='<div class="promo-am-list">';
+  list.forEach(p=>{
+    const d=promoDiasHasta(p.ends_on);
+    // El conteo es el mismo que muestra la lista: días que faltan sin contar hoy.
+    const chip=(d!=null&&d>=0&&d<=3)
+      ? '<span class="promo-chip urge">'+(d===0?'Último día':(d===1?'Queda 1 día':'Quedan '+d+' días'))+'</span>'
+      : '<span class="promo-chip on">Activa</span>';
+    h+='<div class="promo-am-item" id="promo-am-'+esc2(p.id)+'">'
+      +'<div class="promo-am-h"><span class="nm">'+esc2(p.title||'Promoción')+'</span>'+chip+'</div>'
+      +'<div class="promo-am-msg">'+esc2(p.message||'')+'</div>'
+      +'<button class="mini-btn promo-am-copy" onclick="promoAmCopy(\''+esc2(p.id)+'\',this)">'+(list.length===1?'Copiar mensaje':'Copiar')+'</button>'
+      +'</div>';
+  });
+  h+='</div>';
+  if(list.length>3)h+='<div class="promo-am-scrollhint">Desliza para ver las '+list.length+'</div>';
+  document.getElementById('pam-body').innerHTML=h;
+  document.getElementById('promoAmModal').classList.add('show');
+}
+function promoAmCopy(id,btn){
+  const p=promos.find(x=>x.id===id);if(!p)return;
+  const it=document.getElementById('promo-am-'+id);
+  const marcar=()=>{if(it)it.classList.add('done');if(btn)btn.textContent='Copiado ✓';};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(p.message||'').then(marcar).catch(()=>{copiarTexto(p.message||'',null);marcar();});
+  else {copiarTexto(p.message||'',null);marcar();}
+}
+function promoAmClose(marcarHoy){
+  if(marcarHoy){try{localStorage.setItem(promoAmKey(),promoHoyKey());}catch(e){}}
+  document.getElementById('promoAmModal').classList.remove('show');
+}
+
+/* ---- enviar promoción desde Alertas ---- */
+function promoFuBtn(i){
+  const act=promosVigentes();
+  if(!act.length)return '';
+  const t=act.length===1
+    ? 'Enviar la promoción “'+esc2(act[0].title||'')+'” por WhatsApp'
+    : 'Elegir cuál de las '+act.length+' promociones enviar';
+  return '<button class="mini-btn promo-fu-btn" title="'+t+'" onclick="event.stopPropagation();promoFuSend('+i+')">Promo'+(act.length>1?' ▾':'')+'</button>';
+}
+function promoFuHint(){
+  if(!puedeEditarPromos()||promosVigentes().length)return '';
+  return '<div class="promo-fu-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8.2v.1"/></svg>'
+    +'<span>No tienes promociones activas, así que no puedes enviar promos desde acá.</span>'
+    +'<a href="#promos" onclick="goPage(\'promos\');return false">Activar una</a></div>';
+}
+function promoFuSend(i){
+  const act=promosVigentes();
+  if(!act.length){banner('No hay promociones activas.','err');return;}
+  if(act.length===1)return promoFuPick(i,act[0].id);
+  const r=window._fuRows[i]||{};
+  const nombre=(r.vars&&r.vars.nombre)||'la clienta';
+  let h='<div class="promo-pick-who">Para <strong>'+esc2(nombre)+'</strong>'+(r.phone?' · '+esc2(r.phone):'')+'</div><div class="cl-panel">';
+  act.forEach(p=>{
+    h+='<div class="cl-row" onclick="promoFuPick('+i+',\''+esc2(p.id)+'\')">'
+      +'<div class="tx"><div class="nm">'+esc2(p.title||'Promoción')+'</div>'
+      +'<div class="pv">'+esc2(fillTpl(p.message||'',r.vars||{}).trim())+'</div></div>'
+      +'<div class="go">›</div></div>';
+  });
+  document.getElementById('ppick-body').innerHTML=h+'</div>';
+  document.getElementById('promoPickModal').classList.add('show');
+}
+async function promoFuPick(i,promoId){
+  const r=window._fuRows[i], p=promos.find(x=>x.id===promoId);
+  if(!r||!p)return;
+  if(!r.phone){banner('Esta clienta no tiene teléfono registrado.','err');return;}
+  closeAll();
+  const txt=fillTpl(p.message||'',r.vars||{}).trim();
+  window.open('https://wa.me/'+waPhone(r.phone)+'?text='+encodeURIComponent(txt),'_blank');
+  await fuMark(i,'enviado');
+}
+
+// Copia un texto al portapapeles y da acuse visual en el botón que se apretó.
+function copiarTexto(txt,btn){
+  const ok=()=>{
+    if(btn){const prev=btn.textContent;btn.textContent='¡Copiado!';btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent=prev;btn.classList.remove('copied');},1800);}
+    else banner('Texto copiado.','ok');
+  };
+  const fallback=()=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=txt;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.top='-1000px';
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');document.body.removeChild(ta);
+      ok();
+    }catch(e){banner('No se pudo copiar. Selecciona el texto y cópialo a mano.','err');}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+  else fallback();
+}
+
 async function boot(){
   const {data:{user}}=await sb.auth.getUser();
   const {data:prof,error:pe}=await sb.from('app_users').select('id,role,full_name,company_id,location_id,staff_id,active').eq('auth_uid',user.id).single();
@@ -965,6 +1580,8 @@ async function boot(){
   services=(await sb.from('services').select('*').eq('active',true).order('sort_order')).data||[];
   staff=((await sb.from('staff').select('*').eq('active',true).order('full_name')).data||[]).filter(s=>(s.position||'manicurista')==='manicurista');
   complements=(await sb.from('complements').select('*').eq('active',true).order('sort_order')).data||[];
+  await loadPromos();
+  promoNavDot();
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
   await loadSchedOverrides();
@@ -974,11 +1591,12 @@ async function boot(){
   initAppUpdate();
   applyHashRoute();
   window.addEventListener('hashchange',applyHashRoute);
+  promoAmCheck();
 }
 // Páginas válidas según el rol (las ocultas no son accesibles por enlace directo)
 function allowedPages(){
-  if(isReadOnlyRole())return ['agenda'];
-  const base=['agenda','clients','alerts'];
+  if(isReadOnlyRole())return ['agenda','promos'];
+  const base=['agenda','clients','alerts','promos'];
   if(me&&(me.role==='admin'||me.role==='recepcion'))base.push('insumos');
   if(me&&me.role==='admin')base.push('team','treasury','config','reports');
   return base;
@@ -1882,6 +2500,7 @@ function goPage(p){
   document.getElementById('page-agenda').style.display=(p==='agenda')?'block':'none';
   document.getElementById('page-clients').style.display=(p==='clients')?'block':'none';
   document.getElementById('page-alerts').style.display=(p==='alerts')?'block':'none';
+  document.getElementById('page-promos').style.display=(p==='promos')?'block':'none';
   document.getElementById('page-insumos').style.display=(p==='insumos')?'block':'none';
   document.getElementById('page-team').style.display=(p==='team')?'block':'none';
   document.getElementById('page-treasury').style.display=(p==='treasury')?'block':'none';
@@ -1892,6 +2511,7 @@ function goPage(p){
   if(p==='agenda'){document.getElementById('pgTitle').textContent='Agenda';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="goToday()">Hoy</button>';renderDayLabel();}
   else if(p==='clients'){document.getElementById('pgTitle').textContent='Clientas';document.getElementById('pgSub').textContent='Base de datos de clientas';document.getElementById('topActions').innerHTML=(me.role==='admin'?'<button class="pill-btn" onclick="exportClientas()">⬇ Excel</button>':'')+'<button class="pill-btn dark" onclick="newClient()">＋ Nueva clienta</button>';renderClientsList('');}
   else if(p==='alerts'){document.getElementById('pgTitle').textContent='Alertas y seguimiento';document.getElementById('pgSub').textContent='Mensajes pendientes para que tus clientas vuelvan';document.getElementById('topActions').innerHTML='';renderAlerts();}
+  else if(p==='promos'){document.getElementById('pgTitle').textContent='Promociones';document.getElementById('pgSub').textContent=puedeEditarPromos()?'Mensajes listos para que el equipo los envíe':'Mensajes listos para copiar y enviar';document.getElementById('topActions').innerHTML=puedeEditarPromos()?'<button class="pill-btn dark" onclick="promoNew()">＋ Nueva promoción</button>':'';renderPromos();}
   else if(p==='insumos'){document.getElementById('pgTitle').textContent='Insumos';document.getElementById('pgSub').textContent='Control de compras de insumos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="openInsumo()">＋ Registrar compra</button>';renderInsumos();}
   else if(p==='team'){document.getElementById('pgTitle').textContent='Equipo';document.getElementById('pgSub').textContent='Colaboradores, asistencia y sueldos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="newStaff()">＋ Nuevo colaborador</button>';renderTeam();}
   else if(p==='treasury'){document.getElementById('pgTitle').textContent='Tesorería';document.getElementById('pgSub').textContent='Caja, gastos y cierre de mes';document.getElementById('topActions').innerHTML='';renderTreasury();}
@@ -3760,8 +4380,9 @@ const FU_DEFAULT={
 };
 function fuReg(row){window._fuRows.push(row);return window._fuRows.length-1;}
 function fuBtns(i){
-  return '<div style="display:flex;gap:6px">'
-    +'<button class="badge" style="border:none;cursor:pointer;margin:0" onclick="event.stopPropagation();fuSend('+i+')">✉️ WhatsApp</button>'
+  return '<div class="promo-fu-group">'
+    +'<button class="badge" onclick="event.stopPropagation();fuSend('+i+')">✉️ WhatsApp</button>'
+    +promoFuBtn(i)
     +'<button class="mini-btn" title="No enviar y quitar de la lista" onclick="event.stopPropagation();fuSkip('+i+')">Omitir</button></div>';
 }
 async function fuSend(i){
@@ -3787,6 +4408,7 @@ async function renderAlerts(){
   const box=document.getElementById('page-alerts');
   window._fuRows=[];
   box.innerHTML='<div class="cfg-tabs">'+FU_TABS.map(t=>'<button class="cfg-tab'+(fuTab===t[0]?' on':'')+'" onclick="setFuTab(\''+t[0]+'\')">'+t[1]+'<span class="fu-count" id="fu-c-'+t[0]+'"></span></button>').join('')+'</div>'
+    +promoFuHint()
     +'<div id="fu-body"><div class="cl-empty">Cargando…</div></div>';
   try{
     if(fuTab==='retoque')return await renderRetoqueTab();
@@ -4332,7 +4954,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='28-11-2026 · hora actual en la agenda';
+const APP_BUILD='28-11-2026 · promociones y navidad';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
