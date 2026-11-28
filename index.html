@@ -622,6 +622,136 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 .xmas-toggle:hover{background:rgba(201,168,106,.10);border-color:rgba(201,168,106,.30)}
 @media(max-width:880px){.xmas .topbar .xmas-toggle,.xmas-apagada .topbar .xmas-toggle{display:none}}
 @media (prefers-reduced-motion: reduce){.xmas .brand-dot::before{animation:none;display:none}}
+
+/* ---- NAVIDAD: capa visible (guirnaldas, gorro, nieve) -------------- */
+/* Todo es decorativo: pointer-events:none y fuera del flujo. */
+.xmas-lights,.xmas-hat,.xmas-greet{display:none}
+.xmas .xmas-lights{display:block;position:absolute;left:0;right:0;pointer-events:none;z-index:2}
+.xmas-lights svg{display:block;width:100%;height:auto}
+/* guirnalda colgada bajo el logo de la barra lateral */
+.xmas .sb-lights{position:relative;margin:-14px 0 2px;top:auto}
+.shell.collapsed .xmas .sb-lights,.xmas .shell.collapsed .sb-lights{display:none}
+/* guirnalda cruzando el encabezado */
+.xmas .tb-lights{top:0;left:0;right:0}
+/* bombillas: titileo lento y desfasado, nunca todas a la vez */
+.xmas .bulb{animation:xmas-bulb 3.4s ease-in-out infinite}
+.xmas .bulb:nth-child(2n){animation-duration:4.3s;animation-delay:.7s}
+.xmas .bulb:nth-child(3n){animation-duration:5.1s;animation-delay:1.4s}
+.xmas .bulb:nth-child(5n){animation-duration:3.9s;animation-delay:2.1s}
+@keyframes xmas-bulb{0%,100%{opacity:.45}50%{opacity:1}}
+/* gorro navideño sobre el cuadrito del logo */
+.xmas .brand-dot{overflow:visible}
+.xmas .xmas-hat{display:block;position:absolute;top:-13px;left:-9px;width:30px;height:24px;pointer-events:none;z-index:3;transform:rotate(-16deg)}
+.xmas .login-card .xmas-hat{top:-16px;left:-11px;width:36px;height:29px}
+/* nieve en el fondo del área de trabajo, detrás de las tarjetas */
+.xmas .content{position:relative}
+.xmas .content>*{position:relative;z-index:1}
+.xmas .content::before{
+  content:"";position:absolute;inset:-20px 0 0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(190,200,215,.50) 0, rgba(190,200,215,.50) 1.6px, rgba(190,200,215,0) 2.6px),
+    radial-gradient(circle at 63% 47%, rgba(201,168,106,.42) 0, rgba(201,168,106,.42) 1.4px, rgba(201,168,106,0) 2.3px),
+    radial-gradient(circle at 86% 78%, rgba(210,189,194,.45) 0, rgba(210,189,194,.45) 1.8px, rgba(210,189,194,0) 2.9px);
+  background-size:210px 210px;
+  animation:xmas-nieve 46s linear infinite;
+}
+@keyframes xmas-nieve{from{background-position:0 -210px,0 -210px,0 -210px}to{background-position:0 0,0 0,0 0}}
+/* saludo al pie de la barra lateral */
+.xmas .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
+  background:linear-gradient(100deg,rgba(201,168,106,.12),rgba(232,180,188,.14));
+  border:1px solid rgba(201,168,106,.22);font-size:11.5px;font-weight:600;color:#9a7f4e;letter-spacing:.01em}
+.xmas .xmas-greet svg{flex:none;color:#C9A86A}
+.shell.collapsed .xmas-greet{display:none!important}
+/* detalle en el botón de nueva cita */
+.xmas .fab{box-shadow:0 8px 24px rgba(0,0,0,.22),0 0 0 2px rgba(201,168,106,.35)}
+/* el título de la página lleva un pinito */
+.xmas #pgTitle::after{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;margin-left:9px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 7 9h3l-4 5.5h4L7 20h10l-3-5.5h4L14 9h3Z'/%3E%3Cpath d='M11 20v2h2v-2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:880px){
+  .xmas .tb-lights,.xmas .sb-lights{display:none}
+  .xmas #pgTitle::after{width:13px;height:13px;margin-left:6px}
+}
+@media (prefers-reduced-motion: reduce){
+  .xmas .bulb{animation:none;opacity:.9}
+  .xmas .content::before{animation:none}
+}
+
+/* ---- NAVIDAD: adornos repartidos por toda la app ------------------ */
+/* Todos son pseudo-elementos decorativos: no capturan clics ni ocupan
+   sitio en el flujo, así ninguna pantalla cambia de tamaño. */
+
+/* gorrito en cada avatar: usuario, clientas, equipo, alertas */
+.xmas .avatar{position:relative;overflow:visible}
+.xmas .avatar::after{content:"";position:absolute;top:-9px;left:-7px;width:21px;height:17px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 27'><path d='M4.5 20.5C5.5 10 11 3.5 19 3.5c6 0 9.5 4.5 10.5 9.5.6 3 .2 5.3-.4 7.5Z' fill='%23D4737F'/><path d='M19 3.5c4.2 0 7.2 2.2 8.9 5.3-3.4-1.1-7.4.4-10.2 3.4-2.6 2.8-3.9 6-4.4 8.3H4.5C5.5 10 11 3.5 19 3.5Z' fill='%23E8899A' opacity='.75'/><rect x='2.5' y='19.5' width='29' height='6' rx='3' fill='%23fff'/><circle cx='30' cy='6.5' r='4' fill='%23fff'/></svg>") center/contain no-repeat;transform:rotate(-18deg);pointer-events:none;z-index:2}
+.xmas .cl-row .avatar::after{top:-8px;left:-6px;width:19px;height:15px}
+
+/* cinta de luces en el borde de arriba de cada tarjeta */
+.xmas .card{position:relative}
+.xmas .card::before{content:"";position:absolute;top:0;left:10px;right:10px;height:16px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'><path d='M0 4 Q15 11 30 4 T60 4 T90 4 T120 4' fill='none' stroke='%23C9A86A' stroke-width='1' opacity='.7'/><circle cx='15' cy='10.3' r='2.6' fill='%23E8828C'/><circle cx='30' cy='5.2' r='2.6' fill='%23C9A86A'/><circle cx='45' cy='10.3' r='2.6' fill='%238FB89A'/><circle cx='60' cy='5.2' r='2.6' fill='%23E8B4BC'/><circle cx='75' cy='10.3' r='2.6' fill='%23D2BDC2'/><circle cx='90' cy='5.2' r='2.6' fill='%23D9A441'/><circle cx='105' cy='10.3' r='2.6' fill='%23E8828C'/></svg>") repeat-x left top/120px 16px;pointer-events:none;z-index:2;
+  animation:xmas-titila-luces 4.2s ease-in-out infinite}
+@keyframes xmas-titila-luces{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* esfera colgando en la esquina del encabezado de la tarjeta */
+.xmas .card-h{position:relative}
+.xmas .card-h::after{content:"";position:absolute;top:0;right:12px;width:14px;height:24px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 34'><path d='M10 0v7' stroke='%23C9A86A' stroke-width='1.2'/><rect x='7.4' y='6.5' width='5.2' height='3.6' rx='1' fill='%23C9A86A'/><circle cx='10' cy='20' r='9' fill='%23D4737F'/><path d='M10 11a9 9 0 0 1 8.4 5.8A11 11 0 0 0 10 13a11 11 0 0 0-8.4 3.8A9 9 0 0 1 10 11Z' fill='%23E8899A' opacity='.8'/><ellipse cx='6.6' cy='16.6' rx='2.1' ry='2.8' fill='%23fff' opacity='.35' transform='rotate(-28 6.6 16.6)'/></svg>") center/contain no-repeat;pointer-events:none;z-index:3;
+  transform-origin:50% 0;animation:xmas-colgando 5.4s ease-in-out infinite}
+@keyframes xmas-colgando{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+/* acebo en la cabecera de los modales y luces en su filo */
+.xmas .modal{position:relative}
+.xmas .modal-h{position:relative}
+.xmas .modal-h::after{content:"";position:absolute;top:1px;left:4px;width:22px;height:16px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'><path d='M13 11c-2.6 2.9-6 3.6-8.6 2.4 1-1 1.3-2 1.2-3-1.6-.4-2.8-1.6-3.3-3.3 1.6-.6 3-.4 4.1.2.3-1.3 1.2-2.4 2.7-3.1.9 1.5 1.1 2.9.7 4.1 1.3-.2 2.5.4 3.2 2.7Z' fill='%238FB89A'/><path d='M15 11c2.6 2.9 6 3.6 8.6 2.4-1-1-1.3-2-1.2-3 1.6-.4 2.8-1.6 3.3-3.3-1.6-.6-3-.4-4.1.2-.3-1.3-1.2-2.4-2.7-3.1-.9 1.5-1.1 2.9-.7 4.1-1.3-.2-2.5.4-3.2 2.7Z' fill='%23A3C7AC'/><circle cx='13' cy='13.4' r='2.5' fill='%23D4737F'/><circle cx='17' cy='14.6' r='2.1' fill='%23C25E6B'/><circle cx='12.2' cy='12.6' r='.8' fill='%23fff' opacity='.45'/></svg>") center/contain no-repeat;pointer-events:none;z-index:3}
+.xmas .modal-h::before{content:"";position:absolute;top:0;left:12px;right:12px;height:16px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'><path d='M0 4 Q15 11 30 4 T60 4 T90 4 T120 4' fill='none' stroke='%23C9A86A' stroke-width='1' opacity='.7'/><circle cx='15' cy='10.3' r='2.6' fill='%23E8828C'/><circle cx='30' cy='5.2' r='2.6' fill='%23C9A86A'/><circle cx='45' cy='10.3' r='2.6' fill='%238FB89A'/><circle cx='60' cy='5.2' r='2.6' fill='%23E8B4BC'/><circle cx='75' cy='10.3' r='2.6' fill='%23D2BDC2'/><circle cx='90' cy='5.2' r='2.6' fill='%23D9A441'/><circle cx='105' cy='10.3' r='2.6' fill='%23E8828C'/></svg>") repeat-x left top/120px 16px;pointer-events:none;z-index:2;
+  animation:xmas-titila-luces 4.8s ease-in-out infinite}
+.xmas .modal.wide .modal-h::before{left:20px;right:20px}
+
+/* panel de listas (clientas, alertas, promociones) */
+.xmas .cl-panel{position:relative}
+.xmas .cl-panel::before{content:"";position:absolute;top:0;left:10px;right:10px;height:16px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'><path d='M0 4 Q15 11 30 4 T60 4 T90 4 T120 4' fill='none' stroke='%23C9A86A' stroke-width='1' opacity='.7'/><circle cx='15' cy='10.3' r='2.6' fill='%23E8828C'/><circle cx='30' cy='5.2' r='2.6' fill='%23C9A86A'/><circle cx='45' cy='10.3' r='2.6' fill='%238FB89A'/><circle cx='60' cy='5.2' r='2.6' fill='%23E8B4BC'/><circle cx='75' cy='10.3' r='2.6' fill='%23D2BDC2'/><circle cx='90' cy='5.2' r='2.6' fill='%23D9A441'/><circle cx='105' cy='10.3' r='2.6' fill='%23E8828C'/></svg>") repeat-x left top/120px 16px;pointer-events:none;z-index:2;
+  animation:xmas-titila-luces 5.6s ease-in-out infinite}
+
+/* copo en el botón de nueva cita y en los botones oscuros */
+.xmas .fab::before{content:"";width:16px;height:16px;flex:none;margin-right:-2px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17'/><path d='M12 5.6 9.6 3.6M12 5.6l2.4-2M12 18.4l-2.4 2M12 18.4l2.4 2'/><path d='m5.9 9.1-3.2.2M5.9 9.1 4.6 6.2M18.1 14.9l3.2-.2M18.1 14.9l1.3 2.9'/><path d='m5.9 14.9-3.2-.2M5.9 14.9l-1.3 2.9M18.1 9.1l3.2.2M18.1 9.1l1.3-2.9'/></svg>") center/contain no-repeat;opacity:.9}
+.xmas .pill-btn.dark::before{content:"";display:inline-block;vertical-align:-2px;width:13px;height:13px;margin-right:7px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17'/><path d='M12 5.6 9.6 3.6M12 5.6l2.4-2M12 18.4l-2.4 2M12 18.4l2.4 2'/><path d='m5.9 9.1-3.2.2M5.9 9.1 4.6 6.2M18.1 14.9l3.2-.2M18.1 14.9l1.3 2.9'/><path d='m5.9 14.9-3.2-.2M5.9 14.9l-1.3 2.9M18.1 9.1l3.2.2M18.1 9.1l1.3-2.9'/></svg>") center/contain no-repeat;opacity:.85}
+
+/* pestaña activa con filo de oro */
+.xmas .cfg-tab.on{box-shadow:0 0 0 2px rgba(201,168,106,.35)}
+
+/* la tarjeta de ingreso también se viste */
+.xmas .login-card{position:relative;overflow:visible}
+.xmas .login-card::before{content:"";position:absolute;top:0;left:14px;right:14px;height:18px;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16'><path d='M0 4 Q15 11 30 4 T60 4 T90 4 T120 4' fill='none' stroke='%23C9A86A' stroke-width='1' opacity='.7'/><circle cx='15' cy='10.3' r='2.6' fill='%23E8828C'/><circle cx='30' cy='5.2' r='2.6' fill='%23C9A86A'/><circle cx='45' cy='10.3' r='2.6' fill='%238FB89A'/><circle cx='60' cy='5.2' r='2.6' fill='%23E8B4BC'/><circle cx='75' cy='10.3' r='2.6' fill='%23D2BDC2'/><circle cx='90' cy='5.2' r='2.6' fill='%23D9A441'/><circle cx='105' cy='10.3' r='2.6' fill='%23E8828C'/></svg>") repeat-x left top/120px 18px;pointer-events:none;
+  animation:xmas-titila-luces 4.2s ease-in-out infinite}
+
+/* copos grandes y quietos al fondo del área de trabajo */
+.xmas .content::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.08;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17'/><path d='M12 5.6 9.6 3.6M12 5.6l2.4-2M12 18.4l-2.4 2M12 18.4l2.4 2'/><path d='m5.9 9.1-3.2.2M5.9 9.1 4.6 6.2M18.1 14.9l3.2-.2M18.1 14.9l1.3 2.9'/><path d='m5.9 14.9-3.2-.2M5.9 14.9l-1.3 2.9M18.1 9.1l3.2.2M18.1 9.1l1.3-2.9'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17'/><path d='M12 5.6 9.6 3.6M12 5.6l2.4-2M12 18.4l-2.4 2M12 18.4l2.4 2'/><path d='m5.9 9.1-3.2.2M5.9 9.1 4.6 6.2M18.1 14.9l3.2-.2M18.1 14.9l1.3 2.9'/><path d='m5.9 14.9-3.2-.2M5.9 14.9l-1.3 2.9M18.1 9.1l3.2.2M18.1 9.1l1.3-2.9'/></svg>"),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A86A' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17'/><path d='M12 5.6 9.6 3.6M12 5.6l2.4-2M12 18.4l-2.4 2M12 18.4l2.4 2'/><path d='m5.9 9.1-3.2.2M5.9 9.1 4.6 6.2M18.1 14.9l3.2-.2M18.1 14.9l1.3 2.9'/><path d='m5.9 14.9-3.2-.2M5.9 14.9l-1.3 2.9M18.1 9.1l3.2.2M18.1 9.1l1.3-2.9'/></svg>");
+  background-repeat:no-repeat;
+  background-size:88px 88px,54px 54px,66px 66px;
+  background-position:right 4% top 6%,left 3% bottom 12%,right 12% bottom 5%}
+
+/* en celular se quitan las luces de los paneles: a 360px aprietan */
+@media(max-width:880px){
+  .xmas .card-h::after{right:9px;width:12px;height:21px}
+  .xmas .modal-h::after{top:0;left:2px;width:19px;height:14px}
+  .xmas .content::after{opacity:.06;background-size:60px 60px,40px 40px,48px 48px}
+}
+@media (prefers-reduced-motion: reduce){
+  .xmas .card::before,.xmas .cl-panel::before,.xmas .modal-h::before,
+  .xmas .login-card::before,.xmas .card-h::after{animation:none}
+}
+.xmas .modal-h{padding-top:24px}
+.xmas .card-h{padding-top:19px}
+.xmas .cl-panel>*:first-child{padding-top:19px}
+.xmas .login-card{padding-top:44px}
 </style>
 <script>
 /* ==================================================================
@@ -673,7 +803,7 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 <div id="banner"></div>
 <div id="login">
   <div class="login-card">
-    <div class="brand-dot">N</div>
+    <div class="brand-dot">N<svg class="xmas-hat" viewBox="0 0 34 27" fill="none" aria-hidden="true"><path d="M4.5 20.5C5.5 10 11 3.5 19 3.5c6 0 9.5 4.5 10.5 9.5.6 3 .2 5.3-.4 7.5Z" fill="#D4737F"/><path d="M19 3.5c4.2 0 7.2 2.2 8.9 5.3-3.4-1.1-7.4.4-10.2 3.4-2.6 2.8-3.9 6-4.4 8.3H4.5C5.5 10 11 3.5 19 3.5Z" fill="#E8899A" opacity=".75"/><rect x="2.5" y="19.5" width="29" height="6" rx="3" fill="#fff"/><circle cx="30" cy="6.5" r="4" fill="#fff"/></svg></div>
     <div class="brand-name">NailTopia OS</div>
     <div class="brand-sub">Agenda interna</div>
     <div class="field"><label>Correo</label><input id="u-email" type="email" placeholder="tu@correo.com" autocomplete="username"></div>
@@ -685,7 +815,8 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 <div id="app">
   <div class="shell">
     <aside class="sidebar">
-      <div class="side-brand" id="sidebarBrand"><div class="brand-dot">N</div><div><div class="t">NailTopia OS</div><div class="s" id="locName">—</div></div></div>
+      <div class="side-brand" id="sidebarBrand"><div class="brand-dot">N<svg class="xmas-hat" viewBox="0 0 34 27" fill="none" aria-hidden="true"><path d="M4.5 20.5C5.5 10 11 3.5 19 3.5c6 0 9.5 4.5 10.5 9.5.6 3 .2 5.3-.4 7.5Z" fill="#D4737F"/><path d="M19 3.5c4.2 0 7.2 2.2 8.9 5.3-3.4-1.1-7.4.4-10.2 3.4-2.6 2.8-3.9 6-4.4 8.3H4.5C5.5 10 11 3.5 19 3.5Z" fill="#E8899A" opacity=".75"/><rect x="2.5" y="19.5" width="29" height="6" rx="3" fill="#fff"/><circle cx="30" cy="6.5" r="4" fill="#fff"/></svg></div><div><div class="t">NailTopia OS</div><div class="s" id="locName">—</div></div></div>
+      <div class="xmas-lights sb-lights" aria-hidden="true"><svg viewBox="0 0 240 26" width="240" height="26" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M0 3 Q 60 13 120 6 T 240 3" fill="none" stroke="#C9A86A" stroke-width="1.1" opacity=".75"/><g class="bulb"><path d="M17 3.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="17" cy="10.4" r="3.1" fill="#E8828C"/><circle cx="17" cy="10.4" r="7.4" fill="#E8828C" opacity=".16"/></g><g class="bulb"><path d="M51 5.8v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="51" cy="12.3" r="3.1" fill="#C9A86A"/><circle cx="51" cy="12.3" r="7.4" fill="#C9A86A" opacity=".16"/></g><g class="bulb"><path d="M86 7.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="86" cy="14.1" r="3.1" fill="#8FB89A"/><circle cx="86" cy="14.1" r="7.4" fill="#8FB89A" opacity=".16"/></g><g class="bulb"><path d="M120 9.5v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="120" cy="16.0" r="3.1" fill="#E8B4BC"/><circle cx="120" cy="16.0" r="7.4" fill="#E8B4BC" opacity=".16"/></g><g class="bulb"><path d="M154 7.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="154" cy="14.1" r="3.1" fill="#D2BDC2"/><circle cx="154" cy="14.1" r="7.4" fill="#D2BDC2" opacity=".16"/></g><g class="bulb"><path d="M189 5.8v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="189" cy="12.3" r="3.1" fill="#D9A441"/><circle cx="189" cy="12.3" r="7.4" fill="#D9A441" opacity=".16"/></g><g class="bulb"><path d="M223 3.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="223" cy="10.4" r="3.1" fill="#E8828C"/><circle cx="223" cy="10.4" r="7.4" fill="#E8828C" opacity=".16"/></g></svg></div>
       <div class="nav-group-label">Menú</div>
       <nav id="nav">
         <a href="#agenda" class="nav-item active" data-page="agenda" onclick="goPage('agenda');return false" data-label="Agenda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg><span>Agenda</span></a>
@@ -705,6 +836,7 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
         <svg class="cb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         <span class="cb-label">Plegar menú</span>
       </button>
+      <div class="xmas-greet"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 7 9h3l-4 5.5h4L7 20h10l-3-5.5h4L14 9h3Z"/></svg><span>Felices fiestas</span></div>
       <div class="side-foot">
         <div class="avatar" id="meAv">·</div>
         <div><div class="who" id="meName">—</div><div class="role" id="meRole">—</div><div class="app-build" id="appBuild"></div></div>
@@ -714,6 +846,7 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
     <div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
     <main class="main">
       <div class="topbar">
+        <div class="xmas-lights tb-lights" aria-hidden="true"><svg viewBox="0 0 1200 24" width="1200" height="24" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="M0 2 Q 300 10 600 5 T 1200 2" fill="none" stroke="#C9A86A" stroke-width="1.1" opacity=".75"/><g class="bulb"><path d="M38 2.3v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="38" cy="8.6" r="2.9" fill="#E8828C"/><circle cx="38" cy="8.6" r="7.0" fill="#E8828C" opacity=".16"/></g><g class="bulb"><path d="M112 3.0v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="112" cy="9.3" r="2.9" fill="#C9A86A"/><circle cx="112" cy="9.3" r="7.0" fill="#C9A86A" opacity=".16"/></g><g class="bulb"><path d="M188 3.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="188" cy="9.9" r="2.9" fill="#8FB89A"/><circle cx="188" cy="9.9" r="7.0" fill="#8FB89A" opacity=".16"/></g><g class="bulb"><path d="M262 4.3v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="262" cy="10.6" r="2.9" fill="#E8B4BC"/><circle cx="262" cy="10.6" r="7.0" fill="#E8B4BC" opacity=".16"/></g><g class="bulb"><path d="M338 4.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="338" cy="11.2" r="2.9" fill="#D2BDC2"/><circle cx="338" cy="11.2" r="7.0" fill="#D2BDC2" opacity=".16"/></g><g class="bulb"><path d="M412 5.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="412" cy="11.9" r="2.9" fill="#D9A441"/><circle cx="412" cy="11.9" r="7.0" fill="#D9A441" opacity=".16"/></g><g class="bulb"><path d="M488 6.2v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="488" cy="12.5" r="2.9" fill="#E8828C"/><circle cx="488" cy="12.5" r="7.0" fill="#E8828C" opacity=".16"/></g><g class="bulb"><path d="M562 6.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="562" cy="13.2" r="2.9" fill="#C9A86A"/><circle cx="562" cy="13.2" r="7.0" fill="#C9A86A" opacity=".16"/></g><g class="bulb"><path d="M638 6.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="638" cy="13.2" r="2.9" fill="#8FB89A"/><circle cx="638" cy="13.2" r="7.0" fill="#8FB89A" opacity=".16"/></g><g class="bulb"><path d="M712 6.2v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="712" cy="12.5" r="2.9" fill="#E8B4BC"/><circle cx="712" cy="12.5" r="7.0" fill="#E8B4BC" opacity=".16"/></g><g class="bulb"><path d="M788 5.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="788" cy="11.9" r="2.9" fill="#D2BDC2"/><circle cx="788" cy="11.9" r="7.0" fill="#D2BDC2" opacity=".16"/></g><g class="bulb"><path d="M862 4.9v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="862" cy="11.2" r="2.9" fill="#D9A441"/><circle cx="862" cy="11.2" r="7.0" fill="#D9A441" opacity=".16"/></g><g class="bulb"><path d="M938 4.3v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="938" cy="10.6" r="2.9" fill="#E8828C"/><circle cx="938" cy="10.6" r="7.0" fill="#E8828C" opacity=".16"/></g><g class="bulb"><path d="M1012 3.6v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="1012" cy="9.9" r="2.9" fill="#C9A86A"/><circle cx="1012" cy="9.9" r="7.0" fill="#C9A86A" opacity=".16"/></g><g class="bulb"><path d="M1088 3.0v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="1088" cy="9.3" r="2.9" fill="#8FB89A"/><circle cx="1088" cy="9.3" r="7.0" fill="#8FB89A" opacity=".16"/></g><g class="bulb"><path d="M1162 2.3v3.4" stroke="#C9A86A" stroke-width=".8" opacity=".7"/><circle cx="1162" cy="8.6" r="2.9" fill="#E8B4BC"/><circle cx="1162" cy="8.6" r="7.0" fill="#E8B4BC" opacity=".16"/></g></svg></div>
         <button class="hamb" id="hambBtn" onclick="toggleDrawer()" aria-label="Menú"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div><h1 id="pgTitle">Agenda</h1><div class="sub" id="pgSub">—</div></div>
         <div class="top-actions" id="topActions"><button class="pill-btn dark" onclick="goToday()">Hoy</button></div>
@@ -4954,7 +5087,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='28-11-2026 · promociones y navidad';
+const APP_BUILD='28-11-2026 · navidad en todo el CRM';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
