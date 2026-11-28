@@ -1074,7 +1074,7 @@ function renderWeek(){
     let col='<div class="week-col" style="'+gridStyle+'">';
     // almuerzo
     const lun=lunchMinutes(dt);
-    if(lun){let lTop=lun.start-startH*60,lH=lun.end-lun.start;if(lTop<0){lH+=lTop;lTop=0;}if(lH>0&&lTop<trackH){if(lTop+lH>trackH)lH=trackH-lTop;col+='<div class="lunch-block" style="top:'+lTop+'px;height:'+lH+'px"></div>';}}
+    if(lun){let lTop=lun.start-startH*60,lH=lun.end-lun.start;if(lTop<0){lH+=lTop;lTop=0;}if(lH>0&&lTop<trackH){if(lTop+lH>trackH)lH=trackH-lTop;col+='<div class="lunch-block" style="top:'+lTop+'px;height:'+lH+'px">🍽</div>';}}
     appts.filter(a=>sameDay(new Date(a.starts_at),dt)&&normStatus(a.status)!=='cancelado').forEach(a=>{
       const s=new Date(a.starts_at),e=new Date(a.ends_at||a.starts_at);
       const sMin=s.getHours()*60+s.getMinutes();let top=sMin-startH*60;if(top<0)top=0;
@@ -1367,6 +1367,12 @@ function trackClick(e,track){
   if(e.target!==track)return; // solo área vacía
   if(isReadOnlyRole())return; // manicurista y supervisora no crean citas
   const startMin=yToMin(track,e.clientY,0);
+  const lun=lunchMinutes(curDate);
+  if(lun && startMin>=lun.start && startMin<lun.end){
+    const h=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+    banner('Ese horario es el almuerzo ('+h(lun.start)+'–'+h(lun.end)+'). Elige otra hora.','err');
+    return;
+  }
   openForm(null);
   document.getElementById('f-staff').value=track.dataset.staff||'';
   document.getElementById('f-time').value=minToVal(startMin);
@@ -1727,10 +1733,15 @@ async function saveForm(){
     const cer=companyClosedOn(d);
     const stObj=staff.find(x=>x.id===stId);
     if(cer){
-      if(!confirm('Ese día el estudio figura como CERRADO'+(cer.note?' ('+cer.note+')':'')+'.\n\n¿Agendar de todas formas?'))return;
-    }else if(stObj&&!staffWorksOn(stObj,dObj)){
-      if(!confirm(stObj.full_name+' no trabaja ese día según su horario.\n\n¿Agendar de todas formas?'))return;
+      banner('El estudio está cerrado ese día'+(cer.note?' ('+cer.note+')':'')+'. Elige otra fecha, o quita el bloqueo en Configuración → Días especiales.','err');
+      return;
     }
+    const blq=schedOvr.staff[d+'|'+stId];
+    if(blq&&blq.available===false){
+      banner((stObj?stObj.full_name:'Esa manicurista')+' tiene ese día bloqueado. Elige otro día u otra manicurista.','err');
+      return;
+    }
+    if(stObj&&!staffWorksOn(stObj,dObj)&&!confirm(stObj.full_name+' no trabaja ese día según su horario.\n\n¿Agendar de todas formas?'))return;
   }
   const btn=document.getElementById('f-save');btn.disabled=true;btn.textContent='Guardando…';
   try{
@@ -2994,17 +3005,27 @@ async function renderCfgHours(b){
     +'<button class="pill-btn dark" style="margin-top:14px" onclick="saveHours()">Guardar horarios</button>'
     +'<div style="font-size:12px;color:var(--ink-3);margin-top:10px">La hora de almuerzo queda bloqueada en la agenda y no permite agendar citas ahí.</div></div></div>';
 }
+const DAYNAME={mon:'Lunes',tue:'Martes',wed:'Miércoles',thu:'Jueves',fri:'Viernes',sat:'Sábado',sun:'Domingo'};
 async function saveHours(){
-  const sch={};
+  const sch={};const errs=[];
   HDAYS.forEach(([k])=>{
     const o=document.getElementById('h-'+k+'-o').value,c=document.getElementById('h-'+k+'-c').value;
     if(o&&c){
       const lo=document.getElementById('h-'+k+'-lo').value,lc=document.getElementById('h-'+k+'-lc').value;
       const day={open:o,close:c};
       if(lo&&lc)day.lunch=[lo,lc];
+      else if(lo||lc)errs.push(DAYNAME[k]+': el almuerzo necesita hora de inicio y de fin.');
       sch[k]=day;
     }
   });
+  const tm=s=>{const p=String(s).split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0);};
+  Object.keys(sch).forEach(k=>{
+    const d=sch[k];if(!d.lunch)return;
+    const o=tm(d.open),cl=tm(d.close),ls=tm(d.lunch[0]),le=tm(d.lunch[1]);
+    if(ls>=le)errs.push(DAYNAME[k]+': el almuerzo debe empezar antes de terminar.');
+    else if(ls<o||le>cl)errs.push(DAYNAME[k]+': el almuerzo tiene que estar dentro del horario de atención ('+d.open+' a '+d.close+').');
+  });
+  if(errs.length){banner(errs[0],'err');return;}
   const {error}=await sb.from('locations').update({schedule_json:sch}).eq('id',me.location_id);
   if(error){banner('No se pudo guardar: '+error.message,'err');return;}
   locationSchedule=sch;banner('Horarios guardados.','ok');
@@ -4267,7 +4288,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='04-11-2026 · días especiales';
+const APP_BUILD='28-11-2026 · refrigerio y bloqueos';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
