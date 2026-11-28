@@ -137,7 +137,13 @@ a.nav-item.active,a.nav-item.active:visited{color:var(--rose-deep)}
 .week-head .wd.today{background:var(--rose-tint)}
 .week-head .wd .dn{font-size:11px;color:var(--ink-3);text-transform:uppercase}
 .week-head .wd .dd{font-size:16px;font-weight:600}
-.week-body{display:grid;grid-template-columns:54px repeat(7,1fr)}
+.nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--rose-deep);pointer-events:none;z-index:6}
+.nowline::after{content:'';position:absolute;left:0;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--rose-deep)}
+.nowline .nowchip{position:absolute;left:10px;top:-9px;background:var(--rose-deep);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:9px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.cal-now-item{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11px;font-weight:700;color:var(--rose-deep)}
+.cal-now-item::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--rose-deep);flex:none}
+.cal-now-item::after{content:'';flex:1;height:2px;background:var(--rose-deep);opacity:.45}
+.week-body{display:grid;grid-template-columns:54px repeat(7,1fr);position:relative}
 .week-col{border-left:1px solid var(--line);position:relative}
 .week-appt{position:absolute;left:2px;right:2px;border-radius:6px;padding:2px 5px;font-size:10px;overflow:hidden;cursor:pointer;border:1px solid rgba(0,0,0,.05);line-height:1.25}
 .week-appt .wt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1066,7 +1072,7 @@ function renderWeek(){
   for(let i=0;i<7;i++){const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);const isT=sameDay(dt,today);head+='<div class="wd'+(isT?' today':'')+'" onclick="pickDate('+dt.getFullYear()+','+dt.getMonth()+','+dt.getDate()+');setAgendaView(\'day\')"><div class="dn">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i]+'</div><div class="dd">'+dt.getDate()+'</div></div>';}
   head+='</div>';
   const gridStyle='height:'+trackH+'px;background-image:repeating-linear-gradient(to bottom,var(--line-faint) 0 1px,transparent 1px '+HOUR_PX+'px)';
-  let body='<div class="week-body"><div class="time-col">';
+  let body='<div class="week-body" data-start-h="'+startH+'" data-track-h="'+trackH+'"><div class="time-col">';
   hours.forEach(h=>{body+='<div class="time-cell">'+fmtHr(new Date(2000,0,1,h))+'</div>';});
   body+='</div>';
   for(let i=0;i<7;i++){
@@ -1089,6 +1095,7 @@ function renderWeek(){
   document.getElementById('cal').innerHTML='<div class="week-cal">'+head+body+'</div>';
   const visW=appts.filter(a=>normStatus(a.status)!=='cancelado').length;
   document.getElementById('dayCount').textContent=visW+' cita'+(visW===1?'':'s')+' esta semana';
+  placeNowLine();
 }
 function dayCfgFor(date){
   const key=['sun','mon','tue','wed','thu','fri','sat'][date.getDay()];
@@ -1178,7 +1185,7 @@ function renderGrid(){
     head+='<div class="mani'+(off?' noshift':'')+'"><div class="nm">'+m.full_name+(_mine&&m.id===_mine?' <span style="font-size:10px;color:var(--rose-deep)">· tú</span>':'')+'</div>'
       +(off?'<span class="mani-tag">no programada hoy</span>':'')+'</div>';});
   head+='</div>';
-  let body='<div class="cal-body" style="grid-template-columns:'+col+'">';
+  let body='<div class="cal-body" data-start-h="'+startH+'" data-track-h="'+trackH+'" style="grid-template-columns:'+col+'">';
   body+='<div class="time-col">';
   hours.forEach(h=>{body+='<div class="time-cell">'+fmtHr(new Date(2000,0,1,h))+'</div>';});
   body+='</div>';
@@ -1225,6 +1232,35 @@ function renderGrid(){
   document.getElementById('cal').innerHTML=_nota+head+body;
   const visD=appts.filter(a=>normStatus(a.status)!=='cancelado').length;
   document.getElementById('dayCount').textContent=visD+' cita'+(visD===1?'':'s');
+  placeNowLine();
+}
+
+// Línea roja que cruza la agenda marcando la hora actual.
+let _nowTimer=null;
+function placeNowLine(){
+  const cal=document.getElementById('cal'); if(!cal)return;
+  cal.querySelectorAll('.nowline').forEach(n=>n.remove());
+  if(!_nowTimer)_nowTimer=setInterval(placeNowLine,30000);
+  const cont=cal.querySelector('.cal-body[data-start-h]')||cal.querySelector('.week-body[data-start-h]');
+  if(!cont)return;
+  const startH=parseInt(cont.dataset.startH,10), trackH=parseInt(cont.dataset.trackH,10);
+  if(isNaN(startH)||isNaN(trackH))return;
+  const now=new Date();
+  if(cont.classList.contains('week-body')){
+    // solo si la semana que estás viendo es la semana actual
+    const {mon}=weekBounds(curDate);
+    const a=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate());
+    const b=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const idx=Math.round((b-a)/864e5);
+    if(idx<0||idx>6)return;
+  }else if(!sameDay(curDate,now))return; // en vista día, solo cuando ves hoy
+  const top=(now.getHours()*60+now.getMinutes())-startH*60;
+  if(top<0||top>trackH)return; // fuera del horario visible
+  const ln=document.createElement('div');
+  ln.className='nowline';
+  ln.style.top=top+'px';
+  ln.innerHTML='<span class="nowchip">'+fmtHr(now)+'</span>';
+  cont.appendChild(ln);
 }
 
 function renderGridMobile(){
@@ -1237,6 +1273,9 @@ function renderGridMobile(){
   }
   let html='<div class="cal-list">';
   let lunchInserted=false;
+  const _ahora=new Date();
+  let nowInserted=!sameDay(curDate,_ahora); // solo marcamos "ahora" si estás viendo hoy
+  const _ahoraMin=_ahora.getHours()*60+_ahora.getMinutes();
   visible.forEach(a=>{
     const s=new Date(a.starts_at),e=new Date(a.ends_at||a.starts_at);
     const st=STMAP[normStatus(a.status)]||STMAP.pendiente;
@@ -1254,7 +1293,12 @@ function renderGridMobile(){
         lunchInserted=true;
       }
     }
-    html+=lunchHtml+'<div class="cal-list-item" onclick="openForm(\''+a.id+'\')">';
+    let nowHtml='';
+    if(!nowInserted&&(s.getHours()*60+s.getMinutes())>=_ahoraMin){
+      nowHtml='<div class="cal-now-item">'+fmtHr(_ahora)+'</div>';
+      nowInserted=true;
+    }
+    html+=lunchHtml+nowHtml+'<div class="cal-list-item" onclick="openForm(\''+a.id+'\')">';
     html+='<div class="cal-list-time"><div class="t-start">'+fmtHr(s)+'</div><div class="t-end">'+fmtHr(e)+'</div></div>';
     html+='<div class="cal-list-bar" style="background:'+st[3]+'"></div>';
     html+='<div class="cal-list-body"><div class="l-nm">'+a._client+'</div><div class="l-sv">'+svName+'</div>'+whoHtml+'</div>';
@@ -4288,7 +4332,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='28-11-2026 · refrigerio y bloqueos';
+const APP_BUILD='28-11-2026 · hora actual en la agenda';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
