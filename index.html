@@ -228,6 +228,25 @@ textarea.fin{resize:vertical;min-height:54px}
 .shell.collapsed .nav-item{position:relative}
 .shell.collapsed .nav-item:hover::after{content:attr(data-label);position:absolute;left:56px;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;font-size:12px;padding:5px 10px;border-radius:7px;white-space:nowrap;z-index:100;pointer-events:none}
 .drawer-bg{display:none}
+
+/* ---- pantalla Temporada ---- */
+.tema-wrap{max-width:760px}
+.tema-intro{font-size:13px;color:var(--ink-2);line-height:1.5;margin-bottom:16px}
+.tema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
+.tema-card{text-align:left;font-family:inherit;cursor:pointer;padding:14px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s,transform .12s}
+.tema-card:hover:not(:disabled){border-color:var(--rose);transform:translateY(-1px);box-shadow:var(--shadow)}
+.tema-card:disabled{cursor:default;opacity:.72}
+.tema-card.on{border-color:var(--rose-deep);box-shadow:0 0 0 2px var(--rose-tint),var(--shadow-sm)}
+.tema-sw{display:flex;gap:0;border-radius:8px;overflow:hidden;height:34px;margin-bottom:11px;border:1px solid var(--line-faint)}
+.tema-sw i{flex:1}
+.tema-nm{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.tema-nm .em{font-size:15px;line-height:1}
+.tema-on{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:20px;background:var(--rose-tint);color:var(--rose-deep)}
+.tema-sub{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.4}
+@media(max-width:880px){.tema-wrap{max-width:100%}.tema-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .tema-card{padding:12px}.tema-sw{height:30px}}
+@media(max-width:390px){.tema-grid{grid-template-columns:1fr}}
 /* ============================================================
    PROMOCIONES
    ============================================================ */
@@ -401,14 +420,8 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
   .cl-row{padding:12px 14px;gap:10px}
   .cl-row .nm{font-size:13.5px}
   .cl-row .go{display:none}
-  /* Reportes */
-  .rep-grid{grid-template-columns:1fr}
   .edit-grid{grid-template-columns:1fr}
   .stat2{grid-template-columns:1fr 1fr}
-  .kpi-row{grid-template-columns:1fr 1fr}
-  .heat{max-width:100%;font-size:8px}
-  .hbar .lab{width:90px;font-size:11.5px}
-  .hbar .num{width:52px;font-size:11px}
   /* Equipo */
   .att-grid{grid-template-columns:repeat(7,1fr);gap:4px}
   .attday{font-size:11px;border-radius:7px}
@@ -428,7 +441,6 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 @media(max-width:390px){
   .content{padding:12px 10px 100px}
   .topbar{padding:10px 12px}
-  .kpi-row{grid-template-columns:1fr}
   .stat2{grid-template-columns:1fr 1fr}
   .cfg-tab{padding:6px 9px;font-size:11.5px}
   .modal-b{padding:10px 14px 4px}
@@ -489,10 +501,6 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .edit-grid .full{grid-column:1/-1}
 .att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow-sm)}
-.kpi .lab{font-size:11px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.kpi .val{font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
 .cfg-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
 .cfg-tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
 .cfg-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -509,30 +517,10 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 .day-row .dn{width:90px;font-size:13px;font-weight:600}
 .day-row input{width:90px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .day-row .closed-lbl{font-size:12px;color:var(--ink-3)}
-/* ===== Reportes ===== */
-.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.bar-chart{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:10px}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
-.bar-fill{width:100%;max-width:34px;background:linear-gradient(180deg,var(--rose-deep),var(--rose));border-radius:6px 6px 0 0;min-height:2px;transition:height .3s}
-.bar-x{font-size:10px;color:var(--ink-3);white-space:nowrap}
-.bar-v{font-size:10px;color:var(--ink-2);font-weight:600}
-.hbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.hbar .lab{font-size:12.5px;width:130px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hbar .track{flex:1;height:22px;background:var(--cloud);border-radius:6px;overflow:hidden}
-.hbar .fillb{height:100%;background:linear-gradient(90deg,var(--rose),var(--rose-deep));border-radius:6px;min-width:2px}
-.hbar .num{font-size:12px;font-weight:600;width:64px;flex:none;text-align:right}
-.heat{display:grid;grid-template-columns:auto repeat(7,1fr);gap:3px;font-size:9px;max-width:420px}
-.heat .hc{aspect-ratio:2.4;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#7a5;font-weight:600;font-size:9px}
-.heat .hh{color:var(--ink-3);display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:9px}
-.heat .hd{color:var(--ink-3);text-align:center;font-size:9px}
 .stat2{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .stat2 .s{background:var(--cloud);border-radius:10px;padding:11px 13px}
 .stat2 .s .v{font-size:20px;font-weight:600}
 .stat2 .s .l{font-size:11px;color:var(--ink-2);margin-top:2px}
-.donut-wrap{display:flex;align-items:center;gap:18px}
-.legend2{font-size:12.5px}
-.legend2 .li{display:flex;align-items:center;gap:7px;margin-bottom:6px}
-.legend2 .dot{width:11px;height:11px;border-radius:3px;flex:none}
 .attday{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);font-size:12.5px;font-weight:500;background:#fafafb;color:var(--ink-2);transition:.12s}
 .attday:hover{border-color:var(--ink-3)}
 .attday.on{background:var(--st-disp);border-color:transparent;color:#3f6b51;font-weight:700}
@@ -615,11 +603,10 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 .xmas .nav-item.active{background-image:linear-gradient(90deg, rgba(201,168,106,.9), rgba(201,168,106,.9));background-repeat:no-repeat;background-size:2px 58%;background-position:0 50%}
 .xmas #login{background:radial-gradient(60% 50% at 50% 6%, rgba(201,168,106,.13) 0%, rgba(201,168,106,0) 70%),radial-gradient(120% 120% at 50% 0%, var(--rose-tint) 0%, var(--cloud) 55%)}
 .xmas .login-card{box-shadow:var(--shadow), 0 0 0 1px rgba(201,168,106,.16)}
-.xmas-toggle{display:none;width:30px;height:30px;border-radius:9px;flex:none;align-items:center;justify-content:center;cursor:pointer;color:var(--xgold,#C9A86A);background:transparent;border:1px solid transparent;transition:background .15s,border-color .15s}
-.xmas .xmas-toggle,.xmas-apagada .xmas-toggle{display:inline-flex}
-.xmas-apagada .xmas-toggle{opacity:.4}
-.xmas-toggle:hover{background:rgba(201,168,106,.10);border-color:rgba(201,168,106,.30)}
-@media(max-width:880px){.xmas .topbar .xmas-toggle,.xmas-apagada .topbar .xmas-toggle{display:none}}
+.tema-btn{display:inline-flex;width:30px;height:30px;border-radius:9px;flex:none;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-3);background:transparent;border:1px solid transparent;transition:background .15s,border-color .15s}
+.tema-btn:hover{background:var(--cloud);border-color:var(--line);color:var(--ink-2)}
+.xmas .tema-btn,.patrias .tema-btn,.mujer .tema-btn,.hallow .tema-btn{color:var(--rose-deep)}
+@media(max-width:880px){.topbar .tema-btn{display:none}}
 @media (prefers-reduced-motion: reduce){.xmas .brand-dot::before{animation:none;display:none}}
 
 /* ---- NAVIDAD: capa visible (guirnaldas, gorro, nieve) -------------- */
@@ -656,10 +643,10 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
 }
 @keyframes xmas-nieve{from{background-position:0 -210px,0 -210px,0 -210px}to{background-position:0 0,0 0,0 0}}
 /* saludo al pie de la barra lateral */
-.xmas .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
+.xmas .xmas-greet,.patrias .xmas-greet,.mujer .xmas-greet,.hallow .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
   background:linear-gradient(100deg,rgba(201,168,106,.12),rgba(232,180,188,.14));
   border:1px solid rgba(201,168,106,.22);font-size:11.5px;font-weight:600;color:#9a7f4e;letter-spacing:.01em}
-.xmas .xmas-greet svg{flex:none;color:#C9A86A}
+.xmas-greet svg{flex:none;color:currentColor}
 .shell.collapsed .xmas-greet{display:none!important}
 /* detalle en el botón de nueva cita */
 .xmas .fab{box-shadow:0 8px 24px rgba(0,0,0,.22),0 0 0 2px rgba(201,168,106,.35)}
@@ -778,49 +765,632 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
   .xmas .xmas-topgarland,.xmas .card::before,.xmas .cl-panel::before,.xmas .modal-h::before,
   .xmas .login-card::before,.xmas .content::before,.xmas .content::after{animation:none}
 }
+
+/* ============================================================
+   1. FIESTAS PATRIAS · CSS del CRM (.patrias)
+   ============================================================ */
+/* ==================================================================
+   FIESTAS PATRIAS — CRM
+   Todo cuelga de .patrias (en <html>). Quitando esa clase desaparece.
+   Mismos sitios, mismos nodos y mismas medidas que .xmas.
+   ================================================================== */
+.patrias{
+  --t-a:#B08D4F;--t-b:#C9A86A;--t-tapa:#A81B2D;
+  /* Los dibujos van una sola vez aquí y se reúsan abajo con var(). Si
+     copias el bloque, cópialo entero: sin estas variables no se pinta nada. */
+  --t-gar:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44' preserveAspectRatio='none'><rect y='1.6' width='200' height='17' fill='%23A81B2D'/><path d='M 12.5 3.6 L 14.9 6 L 14.9 8 L 18.9 10 L 14.9 12 L 14.9 14 L 12.5 16.4 L 10.1 14 L 10.1 12 L 6.1 10 L 10.1 8 L 10.1 6 Z M 37.5 3.6 L 39.9 6 L 39.9 8 L 43.9 10 L 39.9 12 L 39.9 14 L 37.5 16.4 L 35.1 14 L 35.1 12 L 31.1 10 L 35.1 8 L 35.1 6 Z M 62.5 3.6 L 64.9 6 L 64.9 8 L 68.9 10 L 64.9 12 L 64.9 14 L 62.5 16.4 L 60.1 14 L 60.1 12 L 56.1 10 L 60.1 8 L 60.1 6 Z M 87.5 3.6 L 89.9 6 L 89.9 8 L 93.9 10 L 89.9 12 L 89.9 14 L 87.5 16.4 L 85.1 14 L 85.1 12 L 81.1 10 L 85.1 8 L 85.1 6 Z M 112.5 3.6 L 114.9 6 L 114.9 8 L 118.9 10 L 114.9 12 L 114.9 14 L 112.5 16.4 L 110.1 14 L 110.1 12 L 106.1 10 L 110.1 8 L 110.1 6 Z M 137.5 3.6 L 139.9 6 L 139.9 8 L 143.9 10 L 139.9 12 L 139.9 14 L 137.5 16.4 L 135.1 14 L 135.1 12 L 131.1 10 L 135.1 8 L 135.1 6 Z M 162.5 3.6 L 164.9 6 L 164.9 8 L 168.9 10 L 164.9 12 L 164.9 14 L 162.5 16.4 L 160.1 14 L 160.1 12 L 156.1 10 L 160.1 8 L 160.1 6 Z M 187.5 3.6 L 189.9 6 L 189.9 8 L 193.9 10 L 189.9 12 L 189.9 14 L 187.5 16.4 L 185.1 14 L 185.1 12 L 181.1 10 L 185.1 8 L 185.1 6 Z' fill='%23FBF7F4'/><path d='M 12.5 7.4 L 15.1 10 L 12.5 12.6 L 9.9 10 Z M 37.5 7.4 L 40.1 10 L 37.5 12.6 L 34.9 10 Z M 62.5 7.4 L 65.1 10 L 62.5 12.6 L 59.9 10 Z M 87.5 7.4 L 90.1 10 L 87.5 12.6 L 84.9 10 Z M 112.5 7.4 L 115.1 10 L 112.5 12.6 L 109.9 10 Z M 137.5 7.4 L 140.1 10 L 137.5 12.6 L 134.9 10 Z M 162.5 7.4 L 165.1 10 L 162.5 12.6 L 159.9 10 Z M 187.5 7.4 L 190.1 10 L 187.5 12.6 L 184.9 10 Z' fill='%23A81B2D'/><circle cx='12.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='37.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='62.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='87.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='112.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='137.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='162.5' cy='10' r='.9' fill='%23C9A86A'/><circle cx='187.5' cy='10' r='.9' fill='%23C9A86A'/><rect y='0' width='200' height='1.6' fill='%23B08D4F'/><rect y='18.6' width='200' height='1.8' fill='%23B08D4F'/><rect y='20.4' width='200' height='11' fill='%23FBF7F4'/><path d='M 0.0 29 H 6.25 V 23 H 12.5 V 29 M 12.5 29 H 18.75 V 23 H 25.0 V 29 M 25.0 29 H 31.25 V 23 H 37.5 V 29 M 37.5 29 H 43.75 V 23 H 50.0 V 29 M 50.0 29 H 56.25 V 23 H 62.5 V 29 M 62.5 29 H 68.75 V 23 H 75.0 V 29 M 75.0 29 H 81.25 V 23 H 87.5 V 29 M 87.5 29 H 93.75 V 23 H 100.0 V 29 M 100.0 29 H 106.25 V 23 H 112.5 V 29 M 112.5 29 H 118.75 V 23 H 125.0 V 29 M 125.0 29 H 131.25 V 23 H 137.5 V 29 M 137.5 29 H 143.75 V 23 H 150.0 V 29 M 150.0 29 H 156.25 V 23 H 162.5 V 29 M 162.5 29 H 168.75 V 23 H 175.0 V 29 M 175.0 29 H 181.25 V 23 H 187.5 V 29 M 187.5 29 H 193.75 V 23 H 200.0 V 29' fill='none' stroke='%23C8102E' stroke-width='2.6'/><rect y='31.4' width='200' height='1.8' fill='%23B08D4F'/><path d='M 25 33 L 25 36.4' stroke='%23B08D4F' stroke-width='1.4'/><rect x='22.4' y='36.2' width='5.2' height='3.2' rx='1.2' fill='%23A81B2D'/><path d='M 23.1 39.4 L 22.5 43.4 M 25 39.4 L 25 44 M 26.9 39.4 L 27.5 43.4' stroke='%23C9A86A' stroke-width='1.2' stroke-linecap='round'/><path d='M 75 33 L 75 36.4' stroke='%23B08D4F' stroke-width='1.4'/><rect x='72.4' y='36.2' width='5.2' height='3.2' rx='1.2' fill='%23B5651D'/><path d='M 73.1 39.4 L 72.5 43.4 M 75 39.4 L 75 44 M 76.9 39.4 L 77.5 43.4' stroke='%23C9A86A' stroke-width='1.2' stroke-linecap='round'/><path d='M 125 33 L 125 36.4' stroke='%23B08D4F' stroke-width='1.4'/><rect x='122.4' y='36.2' width='5.2' height='3.2' rx='1.2' fill='%23A81B2D'/><path d='M 123.1 39.4 L 122.5 43.4 M 125 39.4 L 125 44 M 126.9 39.4 L 127.5 43.4' stroke='%23C9A86A' stroke-width='1.2' stroke-linecap='round'/><path d='M 175 33 L 175 36.4' stroke='%23B08D4F' stroke-width='1.4'/><rect x='172.4' y='36.2' width='5.2' height='3.2' rx='1.2' fill='%23B5651D'/><path d='M 173.1 39.4 L 172.5 43.4 M 175 39.4 L 175 44 M 176.9 39.4 L 177.5 43.4' stroke='%23C9A86A' stroke-width='1.2' stroke-linecap='round'/></svg>");
+  --t-orn:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><path d='M 2 4.5 C 14 5.5 26 9 36 15' stroke='%23B08D4F' stroke-width='2.2' stroke-linecap='round' fill='none'/><ellipse cx='13' cy='6.4' rx='6.6' ry='3' transform='rotate(-14 13 6.4)' fill='%23C9A86A'/><ellipse cx='26' cy='10.6' rx='6' ry='2.7' transform='rotate(16 26 10.6)' fill='%23B08D4F' fill-opacity='.9'/><path d='M 18 10.2 L 18.6 14' stroke='%23B08D4F' stroke-width='1.4' stroke-linecap='round'/><path d='M 37 15.4 L 38 19' stroke='%23B08D4F' stroke-width='1.5' stroke-linecap='round'/><path d='M 15.08 12.6 C 13.48 19 13.86 23.48 14.63 25.72 C 16.55 24.25 17.7 26.94 18.6 28.34 C 19.5 26.94 20.65 24.25 22.57 25.72 C 23.34 23.48 23.72 19 22.12 12.6 Z' fill='%23C8102E'/><path d='M 19.75 13.24 C 22.44 19 21.8 24.12 22.57 25.72' fill='%237A1220' fill-opacity='.55'/><ellipse cx='18.6' cy='19.96' rx='1.09' ry='2.56' fill='%23E8C56A' fill-opacity='.8'/><ellipse cx='18.6' cy='12.92' rx='2.82' ry='1.79' fill='%23B08D4F'/><path d='M 18.6 28.09 L 18.6 31.48' stroke='%23E8C56A' stroke-width='0.83' stroke-linecap='round'/><path d='M 33.27 15.4 C 31.12 24 31.64 30.02 32.67 33.03 C 35.25 31.05 36.8 34.66 38 36.56 C 39.2 34.66 40.75 31.05 43.33 33.03 C 44.36 30.02 44.88 24 42.73 15.4 Z' fill='%23A81B2D'/><path d='M 39.55 16.26 C 43.16 24 42.3 30.88 43.33 33.03' fill='%237A1220' fill-opacity='.55'/><ellipse cx='38' cy='25.29' rx='1.46' ry='3.44' fill='%23E8C56A' fill-opacity='.8'/><ellipse cx='38' cy='15.83' rx='3.78' ry='2.41' fill='%23B08D4F'/><path d='M 38 36.21 L 38 40.77' stroke='%23E8C56A' stroke-width='1.12' stroke-linecap='round'/><ellipse cx='34.6' cy='22.6' rx='1.2' ry='2.4' fill='%23ffffff' fill-opacity='.28'/></svg>");
+  --t-orn-min:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><path d='M 7 7 C 18 7 27 10 33 15' stroke='%23B08D4F' stroke-width='2.6' stroke-linecap='round' fill='none'/><ellipse cx='17' cy='8.6' rx='8' ry='3.6' transform='rotate(-10 17 8.6)' fill='%23C9A86A'/><path d='M 34 15 L 35 20' stroke='%23B08D4F' stroke-width='2' stroke-linecap='round'/><path d='M 28.62 10.4 C 25.72 22 26.42 30.12 27.81 34.18 C 31.29 31.51 33.38 36.38 35 38.94 C 36.62 36.38 38.71 31.51 42.19 34.18 C 43.58 30.12 44.28 22 41.38 10.4 Z' fill='%23A81B2D'/><path d='M 37.09 11.56 C 41.96 22 40.8 31.28 42.19 34.18' fill='%237A1220' fill-opacity='.55'/><ellipse cx='35' cy='23.74' rx='1.97' ry='4.64' fill='%23E8C56A' fill-opacity='.8'/><ellipse cx='35' cy='10.98' rx='5.1' ry='3.25' fill='%23B08D4F'/><path d='M 35 38.47 L 35 44.62' stroke='%23E8C56A' stroke-width='1.51' stroke-linecap='round'/></svg>");
+  --t-adorno:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'><path d='M 22.6 31 L 27.4 33 L 20.4 47.4 L 18.6 43.4 L 14.6 44.6 Z' fill='%23A81B2D'/><path d='M 35.4 31 L 30.6 33 L 37.6 47.4 L 39.4 43.4 L 43.4 44.6 Z' fill='%23C8102E'/><circle cx='45.00' cy='19.50' r='2.9' fill='%23FBF7F4'/><circle cx='44.22' cy='24.44' r='2.9' fill='%23FBF7F4'/><circle cx='41.94' cy='28.90' r='2.9' fill='%23FBF7F4'/><circle cx='38.40' cy='32.44' r='2.9' fill='%23FBF7F4'/><circle cx='33.94' cy='34.72' r='2.9' fill='%23FBF7F4'/><circle cx='29.00' cy='35.50' r='2.9' fill='%23FBF7F4'/><circle cx='24.06' cy='34.72' r='2.9' fill='%23FBF7F4'/><circle cx='19.60' cy='32.44' r='2.9' fill='%23FBF7F4'/><circle cx='16.06' cy='28.90' r='2.9' fill='%23FBF7F4'/><circle cx='13.78' cy='24.44' r='2.9' fill='%23FBF7F4'/><circle cx='13.00' cy='19.50' r='2.9' fill='%23FBF7F4'/><circle cx='13.78' cy='14.56' r='2.9' fill='%23FBF7F4'/><circle cx='16.06' cy='10.10' r='2.9' fill='%23FBF7F4'/><circle cx='19.60' cy='6.56' r='2.9' fill='%23FBF7F4'/><circle cx='24.06' cy='4.28' r='2.9' fill='%23FBF7F4'/><circle cx='29.00' cy='3.50' r='2.9' fill='%23FBF7F4'/><circle cx='33.94' cy='4.28' r='2.9' fill='%23FBF7F4'/><circle cx='38.40' cy='6.56' r='2.9' fill='%23FBF7F4'/><circle cx='41.94' cy='10.10' r='2.9' fill='%23FBF7F4'/><circle cx='44.22' cy='14.56' r='2.9' fill='%23FBF7F4'/><circle cx='29' cy='19.5' r='16.099999999999998' fill='%23FBF7F4'/><circle cx='29' cy='19.5' r='16.099999999999998' fill='none' stroke='%23B08D4F' stroke-width='1' stroke-opacity='.6'/><circle cx='29' cy='19.5' r='13.831999999999999' fill='%23A81B2D'/><circle cx='29' cy='19.5' r='8.735999999999999' fill='%23FBF7F4'/><circle cx='29' cy='19.5' r='8.735999999999999' fill='none' stroke='%23B08D4F' stroke-width='.9' stroke-opacity='.75'/><circle cx='29' cy='19.5' r='5.096' fill='%23A81B2D'/><circle cx='29' cy='19.5' r='2.366' fill='%23C9A86A'/><ellipse cx='22.2' cy='11.9' rx='3.2' ry='2' transform='rotate(-38 22.2 11.9)' fill='%23ffffff' fill-opacity='.4'/></svg>");
+  --t-lazo:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'><path d='M 24.6 15 L 19 32.6 L 22.6 30.4 L 25 33 Z' fill='%237A1220'/><path d='M 29.4 15 L 35 32.6 L 31.4 30.4 L 29 33 Z' fill='%237A1220' fill-opacity='.9'/><path d='M 27 14 L 6 4 C 3 9 3 21 6 25.4 Z' fill='%23A81B2D' stroke='%23B08D4F' stroke-width='.9' stroke-opacity='.8'/><path d='M 27 14 L 48 4 C 51 9 51 21 48 25.4 Z' fill='%23C8102E' stroke='%23B08D4F' stroke-width='.9' stroke-opacity='.8'/><circle cx='27' cy='14' r='6' fill='%23FBF7F4'/><circle cx='27' cy='14' r='6' fill='none' stroke='%23B08D4F' stroke-width='.8' stroke-opacity='.7'/><circle cx='27' cy='14' r='3.4' fill='%23A81B2D'/><circle cx='27' cy='14' r='1.6' fill='%23C9A86A'/></svg>");
+  --t-alto:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 64'><path d='M 5 2 L 25 2' stroke='%23B08D4F' stroke-width='2.6' stroke-linecap='round'/><path d='M 7 3 L 23 3 L 23 50 L 15 59 L 7 50 Z' fill='%23A81B2D'/><rect x='7' y='14' width='16' height='9' fill='%23FBF7F4'/><path d='M 11 15 L 13.6 18.5 L 11 22 L 8.4 18.5 Z M 15 15 L 17.6 18.5 L 15 22 L 12.4 18.5 Z M 19 15 L 21.6 18.5 L 19 22 L 16.4 18.5 Z' fill='%23C8102E'/><rect x='7' y='12.8' width='16' height='1.4' fill='%23B08D4F'/><rect x='7' y='23' width='16' height='1.4' fill='%23B08D4F'/><rect x='7' y='32' width='16' height='8' fill='%23FBF7F4' fill-opacity='.92'/><path d='M 7 38 H 11 V 34 H 15 V 38 H 19 V 34 H 23' fill='none' stroke='%23C8102E' stroke-width='2'/><rect x='7' y='30.8' width='16' height='1.2' fill='%23B08D4F'/><rect x='7' y='40' width='16' height='1.2' fill='%23B08D4F'/><circle cx='15' cy='61' r='2' fill='%23C9A86A'/></svg>");
+  --t-ico:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='translate(12 12)' stroke='%23ffffff' stroke-opacity='1' stroke-width='1.6' stroke-linecap='round' fill='none'><circle r='4.3'/><path d='M 0 -6.2 L 0 -10.4 M 0 6.2 L 0 10.4 M -6.2 0 L -10.4 0 M 6.2 0 L 10.4 0 M -4.4 -4.4 L -7.5 -7.5 M 4.4 -4.4 L 7.5 -7.5 M -4.4 4.4 L -7.5 7.5 M 4.4 4.4 L 7.5 7.5'/></g><circle cx='12' cy='12' r='1.4' fill='%23ffffff' fill-opacity='1'/></svg>");
+  --t-esquina:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M -6 3 C 20 8 42 22 60 46' fill='none' stroke='%23B08D4F' stroke-width='3.2' stroke-linecap='round'/><path d='M 6 -6 C 12 16 26 38 46 56' fill='none' stroke='%23C9A86A' stroke-width='2.4' stroke-linecap='round' stroke-opacity='.8'/><path d='M 25 14 L 28 21 M 46 29 L 50 36 M 20 32 L 19 40 M 52 48 L 56 54' fill='none' stroke='%23B08D4F' stroke-width='1.8' stroke-linecap='round'/><ellipse cx='16' cy='7' rx='9' ry='3.6' transform='rotate(-10 16 7)' fill='%23C9A86A' fill-opacity='.85'/><ellipse cx='36' cy='17' rx='8.4' ry='3.4' transform='rotate(24 36 17)' fill='%23B08D4F' fill-opacity='.8'/><ellipse cx='13' cy='20' rx='7.6' ry='3.2' transform='rotate(52 13 20)' fill='%23C9A86A' fill-opacity='.7'/><ellipse cx='54' cy='38' rx='8' ry='3.2' transform='rotate(38 54 38)' fill='%23B08D4F' fill-opacity='.7'/><ellipse cx='33' cy='40' rx='7.2' ry='3' transform='rotate(66 33 40)' fill='%23C9A86A' fill-opacity='.6'/><ellipse cx='28' cy='22.17' rx='3.38' ry='6.02' fill='%23A81B2D'/><g transform='rotate(72 28 28)'><ellipse cx='28' cy='22.17' rx='3.38' ry='6.02' fill='%23A81B2D'/></g><g transform='rotate(144 28 28)'><ellipse cx='28' cy='22.17' rx='3.38' ry='6.02' fill='%23A81B2D'/></g><g transform='rotate(216 28 28)'><ellipse cx='28' cy='22.17' rx='3.38' ry='6.02' fill='%23A81B2D'/></g><g transform='rotate(288 28 28)'><ellipse cx='28' cy='22.17' rx='3.38' ry='6.02' fill='%23A81B2D'/></g><circle cx='28' cy='28' r='3.38' fill='%237A1220'/><circle cx='28' cy='28' r='1.88' fill='%23E8C56A'/><circle cx='23.3' cy='21.23' r='0.94' fill='%23ffffff' fill-opacity='.35'/><ellipse cx='51' cy='12.04' rx='2.88' ry='5.12' fill='%23C8102E'/><g transform='rotate(72 51 17)'><ellipse cx='51' cy='12.04' rx='2.88' ry='5.12' fill='%23C8102E'/></g><g transform='rotate(144 51 17)'><ellipse cx='51' cy='12.04' rx='2.88' ry='5.12' fill='%23C8102E'/></g><g transform='rotate(216 51 17)'><ellipse cx='51' cy='12.04' rx='2.88' ry='5.12' fill='%23C8102E'/></g><g transform='rotate(288 51 17)'><ellipse cx='51' cy='12.04' rx='2.88' ry='5.12' fill='%23C8102E'/></g><circle cx='51' cy='17' r='2.88' fill='%237A1220'/><circle cx='51' cy='17' r='1.6' fill='%23E8C56A'/><circle cx='47.0' cy='11.24' r='0.8' fill='%23ffffff' fill-opacity='.35'/><ellipse cx='18' cy='45.04' rx='2.88' ry='5.12' fill='%23A81B2D'/><g transform='rotate(72 18 50)'><ellipse cx='18' cy='45.04' rx='2.88' ry='5.12' fill='%23A81B2D'/></g><g transform='rotate(144 18 50)'><ellipse cx='18' cy='45.04' rx='2.88' ry='5.12' fill='%23A81B2D'/></g><g transform='rotate(216 18 50)'><ellipse cx='18' cy='45.04' rx='2.88' ry='5.12' fill='%23A81B2D'/></g><g transform='rotate(288 18 50)'><ellipse cx='18' cy='45.04' rx='2.88' ry='5.12' fill='%23A81B2D'/></g><circle cx='18' cy='50' r='2.88' fill='%237A1220'/><circle cx='18' cy='50' r='1.6' fill='%23E8C56A'/><circle cx='14.0' cy='44.24' r='0.8' fill='%23ffffff' fill-opacity='.35'/><ellipse cx='57' cy='40.78' rx='2.45' ry='4.35' fill='%23B5651D'/><g transform='rotate(72 57 45)'><ellipse cx='57' cy='40.78' rx='2.45' ry='4.35' fill='%23B5651D'/></g><g transform='rotate(144 57 45)'><ellipse cx='57' cy='40.78' rx='2.45' ry='4.35' fill='%23B5651D'/></g><g transform='rotate(216 57 45)'><ellipse cx='57' cy='40.78' rx='2.45' ry='4.35' fill='%23B5651D'/></g><g transform='rotate(288 57 45)'><ellipse cx='57' cy='40.78' rx='2.45' ry='4.35' fill='%23B5651D'/></g><circle cx='57' cy='45' r='2.45' fill='%237A1220'/><circle cx='57' cy='45' r='1.36' fill='%23E8C56A'/><circle cx='53.6' cy='40.1' r='0.68' fill='%23ffffff' fill-opacity='.35'/></svg>");
+  --t-cae1:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 170' width='170' height='170'><g transform='translate(28 34) scale(0.52)' stroke='%23B08D4F' stroke-opacity='0.8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -11 L 11 0 L 0 11 L -11 0 Z'/><path d='M 0 -5.5 L 5.5 0 L 0 5.5 L -5.5 0 Z'/></g><g transform='translate(112 86) scale(0.44)' stroke='%23A81B2D' stroke-opacity='0.5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><circle r='4.3'/><path d='M 0 -6.2 L 0 -10.4 M 0 6.2 L 0 10.4 M -6.2 0 L -10.4 0 M 6.2 0 L 10.4 0 M -4.4 -4.4 L -7.5 -7.5 M 4.4 -4.4 L 7.5 -7.5 M -4.4 4.4 L -7.5 7.5 M 4.4 4.4 L 7.5 7.5'/></g><g transform='translate(66 140) scale(0.46)' stroke='%23C9A86A' stroke-opacity='0.8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -11 L 11 0 L 0 11 L -11 0 Z'/><path d='M 0 -5.5 L 5.5 0 L 0 5.5 L -5.5 0 Z'/></g><g transform='translate(148 22) scale(0.36)' stroke='%23B08D4F' stroke-opacity='0.6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><circle r='4.3'/><path d='M 0 -6.2 L 0 -10.4 M 0 6.2 L 0 10.4 M -6.2 0 L -10.4 0 M 6.2 0 L 10.4 0 M -4.4 -4.4 L -7.5 -7.5 M 4.4 -4.4 L 7.5 -7.5 M -4.4 4.4 L -7.5 7.5 M 4.4 4.4 L 7.5 7.5'/></g></svg>");
+  --t-cae2:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'><g transform='translate(50 40) scale(0.8)' stroke='%23B08D4F' stroke-opacity='0.55' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -11 L 11 0 L 0 11 L -11 0 Z'/><path d='M 0 -5.5 L 5.5 0 L 0 5.5 L -5.5 0 Z'/></g><g transform='translate(186 120) scale(0.62)' stroke='%23B5651D' stroke-opacity='0.4' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><circle r='4.3'/><path d='M 0 -6.2 L 0 -10.4 M 0 6.2 L 0 10.4 M -6.2 0 L -10.4 0 M 6.2 0 L 10.4 0 M -4.4 -4.4 L -7.5 -7.5 M 4.4 -4.4 L 7.5 -7.5 M -4.4 4.4 L -7.5 7.5 M 4.4 4.4 L 7.5 7.5'/></g><g transform='translate(104 196) scale(0.7)' stroke='%23C9A86A' stroke-opacity='0.55' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -11 L 11 0 L 0 11 L -11 0 Z'/><path d='M 0 -5.5 L 5.5 0 L 0 5.5 L -5.5 0 Z'/></g></svg>");
+  --t-cae3:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' width='320' height='320'><g transform='translate(74 62) scale(1.05)' stroke='%23B08D4F' stroke-opacity='0.34' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M -10 2 C -8 -3 -2 -5 4 -4 C 10 -3 13 1 12 6'/><path d='M -6 10 L 8 10'/><path d='M -10 2 C -12 -5 -11 -11 -8 -14'/><path d='M -8 -14 C -5 -16 -2 -14 -3 -11 C -4 -9 -6 -9 -7.5 -9.5'/><path d='M -6.5 -15 L -7.6 -19'/><path d='M -5 10 L -6 19 M -1 10 L -1 19 M 5 10 L 6 19 M 9 10 L 10 19'/><path d='M 12 6 L 15 11'/></g><g transform='translate(248 210) scale(1.0)' stroke='%23C9A86A' stroke-opacity='0.34' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><circle r='4.3'/><path d='M 0 -6.2 L 0 -10.4 M 0 6.2 L 0 10.4 M -6.2 0 L -10.4 0 M 6.2 0 L 10.4 0 M -4.4 -4.4 L -7.5 -7.5 M 4.4 -4.4 L 7.5 -7.5 M -4.4 4.4 L -7.5 7.5 M 4.4 4.4 L 7.5 7.5'/></g><g transform='translate(230 54) scale(0.78)' stroke='%23C9A86A' stroke-opacity='0.26' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M -10 2 C -8 -3 -2 -5 4 -4 C 10 -3 13 1 12 6'/><path d='M -6 10 L 8 10'/><path d='M -10 2 C -12 -5 -11 -11 -8 -14'/><path d='M -8 -14 C -5 -16 -2 -14 -3 -11 C -4 -9 -6 -9 -7.5 -9.5'/><path d='M -6.5 -15 L -7.6 -19'/><path d='M -5 10 L -6 19 M -1 10 L -1 19 M 5 10 L 6 19 M 9 10 L 10 19'/><path d='M 12 6 L 15 11'/></g></svg>");
+  --t-chispa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M 6 .6 L 7.1 4.9 L 11.4 6 L 7.1 7.1 L 6 11.4 L 4.9 7.1 L .6 6 L 4.9 4.9 Z' fill='%23C9A86A'/></svg>")
+}
+
+/* ---- 0. BASE: barra lateral, ingreso e interruptor ---------------- */
+.patrias .sidebar{background-image:radial-gradient(120% 70px at 50% 0%, rgba(176,141,79,.11) 0%, rgba(176,141,79,0) 72%),linear-gradient(180deg, rgba(168,27,45,.12) 0px, rgba(168,27,45,0) 160px);background-repeat:no-repeat}
+.patrias .side-brand{background-image:linear-gradient(90deg,rgba(176,141,79,0) 0%,rgba(176,141,79,.45) 22%,rgba(176,141,79,.45) 78%,rgba(176,141,79,0) 100%);background-repeat:no-repeat;background-size:100% 1px;background-position:0 100%}
+.patrias .brand-dot{position:relative;overflow:visible}
+.patrias .brand-dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;pointer-events:none;background:var(--t-chispa) center/contain no-repeat}
+.patrias .login-card .brand-dot::after{top:3px;right:3px;width:12px;height:12px}
+.patrias .brand-dot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;pointer-events:none;opacity:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);animation:pat-brillo 1.3s cubic-bezier(.4,0,.2,1) .35s 1 forwards}
+@keyframes pat-brillo{0%{transform:translateX(-140%);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(260%);opacity:0}}
+.patrias .nav-item.active{background-image:linear-gradient(90deg, rgba(176,141,79,.9), rgba(176,141,79,.9));background-repeat:no-repeat;background-size:2px 58%;background-position:0 50%}
+.patrias #login{background:radial-gradient(60% 50% at 50% 6%, rgba(176,141,79,.13) 0%, rgba(176,141,79,0) 70%),radial-gradient(120% 120% at 50% 0%, var(--rose-tint) 0%, var(--cloud) 55%)}
+.patrias .login-card{box-shadow:var(--shadow), 0 0 0 1px rgba(176,141,79,.16)}
+
+/* ---- 1. GUIRNALDA GRANDE colgada del borde de la ventana --------- */
+.patrias .xmas-topgarland{display:block;position:fixed;top:0;left:0;right:0;height:40px;z-index:12;pointer-events:none;
+  background:var(--t-gar) repeat-x center top/200px 40px;
+  animation:pat-luces 4.6s ease-in-out infinite}
+@keyframes pat-luces{0%,100%{opacity:.86;filter:saturate(.95)}50%{opacity:1;filter:saturate(1.2) drop-shadow(0 0 4px rgba(232,197,106,.40))}}
+.patrias .topbar{padding-top:28px}
+
+/* ---- 2. GUIRNALDAS FINAS: barra lateral y encabezado ------------
+   Se reúsan los nodos .xmas-lights (sb-lights y tb-lights). El SVG
+   va en el HTML: aquí solo se le cambia el color con fill/stroke. */
+.patrias .xmas-lights{display:block;position:absolute;left:0;right:0;pointer-events:none;z-index:2}
+.patrias .xmas-lights svg{display:block;width:100%;height:auto}
+.patrias .sb-lights{position:relative;margin:-14px 0 2px;top:auto}
+.shell.collapsed .patrias .sb-lights,.patrias .shell.collapsed .sb-lights{display:none}
+.patrias .tb-lights{top:0;left:0;right:0}
+.patrias .xmas-lights>svg>path{stroke:#B08D4F;opacity:.7}
+.patrias .bulb path{stroke:#B08D4F;opacity:.7}
+.patrias .bulb circle{fill:#A81B2D}
+.patrias .bulb:nth-child(2n) circle{fill:#FBF7F4}
+.patrias .bulb:nth-child(3n) circle{fill:#B08D4F}
+.patrias .bulb:nth-child(5n) circle{fill:#B5651D}
+.patrias .bulb{animation:pat-bulb 3.6s ease-in-out infinite}
+.patrias .bulb:nth-child(2n){animation-duration:4.4s;animation-delay:.7s}
+.patrias .bulb:nth-child(3n){animation-duration:5.2s;animation-delay:1.4s}
+.patrias .bulb:nth-child(5n){animation-duration:4s;animation-delay:2.1s}
+@keyframes pat-bulb{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ---- 3. RAMAS DE ESQUINA dentro del área de trabajo --------------
+   Mismos nodos .xmas-pine.tr y .xmas-pine.bl, solo cambia el dibujo. */
+.patrias .xmas-pine{display:block;position:absolute;z-index:0;pointer-events:none;opacity:.85;
+  background:var(--t-esquina) center/contain no-repeat}
+.patrias .xmas-pine.tr{top:-14px;right:-18px;width:150px;height:150px;transform:scaleX(-1)}
+.patrias .xmas-pine.bl{left:-18px;bottom:-10px;width:125px;height:125px;transform:scaleY(-1)}
+
+/* ---- 4. ADORNO DEL LOGO Y DE CADA AVATAR -------------------------
+   El nodo .xmas-hat trae un SVG de gorro navideño dentro: se le
+   esconden los hijos y se pinta el dibujo del tema de fondo. */
+.patrias .xmas-hat{display:block;position:absolute;top:-17px;left:-11px;width:36px;height:29px;
+  background:var(--t-adorno) center/contain no-repeat;pointer-events:none;z-index:3;transform:rotate(-20deg)}
+.patrias .xmas-hat>*{display:none}
+.patrias .login-card .xmas-hat{top:-21px;left:-13px;width:44px;height:36px}
+.patrias .avatar{position:relative;overflow:visible}
+.patrias .avatar::after{content:"";position:absolute;top:-11px;left:-9px;width:26px;height:21px;
+  background:var(--t-adorno) center/contain no-repeat;transform:rotate(-20deg);pointer-events:none;z-index:2}
+.patrias .cl-row .avatar::after{top:-10px;left:-8px;width:23px;height:19px}
+
+/* ---- 5. CAPAS DEL ÁREA DE TRABAJO (donde navidad pone la nieve) --
+   No hay nieve en julio: en su lugar va un campo muy tenue de grecas andinas, soles y siluetas de vicuña en dorado viejo. Se mueve lentísimo (casi quieto) para que lea como textil, no como confeti. */
+.patrias .content{position:relative}
+.patrias .content>*:not(.xmas-pine){position:relative;z-index:1}
+.patrias .content::before{content:"";position:absolute;inset:-40px 0 0;z-index:0;pointer-events:none;
+  background-image:var(--t-cae1),var(--t-cae2);
+  background-size:170px 170px,240px 240px;background-repeat:repeat;
+  animation:pat-cae-a 118s linear infinite}
+@keyframes pat-cae-a{from{background-position:0 -170px,0 -240px}to{background-position:0 0,0 0}}
+.patrias .content::after{content:"";position:absolute;inset:-60px 0 0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:var(--t-cae3);background-size:320px 320px;background-repeat:repeat;}
+/* la capa de fondo de Fiestas Patrias se queda quieta: lee como textil, no como nieve */
+
+/* ---- 6. TARJETAS Y LISTAS: tapa de color y guirnalda ------------- */
+.patrias .card,.patrias .cl-panel{position:relative;border-top:3px solid #A81B2D}
+.patrias .card::before,.patrias .cl-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;
+  pointer-events:none;background:var(--t-gar) repeat-x left top/150px 31px;
+  animation:pat-luces 5.4s ease-in-out infinite}
+.patrias .card-h,.patrias .cl-panel>*:first-child{padding-top:30px}
+.patrias .card-h::after{content:"";position:absolute;top:4px;right:10px;width:34px;height:24px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-10deg)}
+
+/* ---- 7. MODALES: tapa, guirnalda, adorno y lazo ------------------ */
+.patrias .modal{position:relative;border-top:3px solid #A81B2D}
+.patrias .modal-h{position:relative;padding-top:34px}
+.patrias .modal-h::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 31px;animation:pat-luces 6s ease-in-out infinite}
+.patrias .modal-h::after{content:"";position:absolute;top:3px;left:8px;width:36px;height:26px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-12deg)}
+.patrias .modal-actions{position:relative}
+.patrias .modal-actions::after{content:"";position:absolute;top:-16px;right:14px;width:40px;height:26px;z-index:4;
+  background:var(--t-lazo) center/contain no-repeat;pointer-events:none;transform:rotate(12deg)}
+
+/* ---- 8. BOTONES -------------------------------------------------- */
+.patrias .fab{position:fixed;box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 2px rgba(168,27,45,.45)}
+.patrias .fab::before{content:"";width:17px;height:17px;flex:none;margin-right:-2px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.95}
+.patrias .fab::after{content:"";position:absolute;left:-20px;bottom:-8px;width:30px;height:62px;pointer-events:none;
+  background:var(--t-alto) center/contain no-repeat;transform:rotate(-18deg)}
+.patrias .pill-btn.dark::before{content:"";display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:7px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.9}
+.patrias .cfg-tab.on{box-shadow:0 0 0 2px rgba(168,27,45,.4)}
+
+/* ---- 9. INGRESO: guirnalda grande y tapa ------------------------- */
+.patrias .login-card{position:relative;overflow:visible;border-top:3px solid #A81B2D;padding-top:48px}
+.patrias .login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:30px;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 33px;
+  animation:pat-luces 5.8s ease-in-out infinite}
+
+/* ---- 10. EL TÍTULO DE CADA PANTALLA LLEVA SU ADORNO -------------- */
+.patrias #pgTitle::after{content:"";display:inline-block;vertical-align:-3px;width:24px;height:17px;margin-left:10px;
+  pointer-events:none;background:var(--t-orn-min) center/contain no-repeat}
+
+/* ---- 11. SALUDO AL PIE DE LA BARRA LATERAL ----------------------- */
+.patrias .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
+  background:linear-gradient(100deg,rgba(168,27,45,.10),rgba(176,141,79,.16));
+  border:1px solid rgba(176,141,79,.30);font-size:11.5px;font-weight:600;color:#8c2b36;letter-spacing:.01em}
+.patrias .xmas-greet svg{flex:none;color:#B08D4F}
+/* El texto ("Felices Fiestas Patrias") y el icono los pone solo el motor de temas de
+   crm.html, en la tabla SALUDOS. Aquí no hace falta tocarlos.
+   Si alguna vez pegas esto en una versión del HTML que todavia trae el
+   "Felices fiestas" escrito a mano, descomenta estas dos líneas:
+.patrias .xmas-greet span{font-size:0;line-height:0}
+.patrias .xmas-greet span::after{content:"Felices Fiestas Patrias";font-size:11.5px;line-height:1.45;letter-spacing:.01em}
+*/
+
+/* ---- 12. CELULAR: se achica, no se quita ------------------------- */
+@media(max-width:880px){
+  .patrias .tb-lights,.patrias .sb-lights{display:none}
+  .patrias .xmas-topgarland{height:30px;background-size:150px 30px}
+  .patrias .topbar{padding-top:24px}
+  .patrias .xmas-pine.tr{width:100px;height:100px}
+  .patrias .xmas-pine.bl{width:86px;height:86px}
+  .patrias .card-h::after{top:3px;right:8px;width:28px;height:20px}
+  .patrias .modal-h::after{top:2px;left:6px;width:30px;height:21px}
+  .patrias .modal-actions::after{top:-13px;right:10px;width:33px;height:22px}
+  .patrias .fab::after{display:none}
+  .patrias #pgTitle::after{width:19px;height:14px;margin-left:7px}
+}
+@media(max-width:390px){
+  .patrias .xmas-topgarland{height:24px;background-size:120px 24px}
+  .patrias .topbar{padding-top:20px}
+  .patrias .xmas-pine.tr{width:78px;height:78px;top:-10px;right:-14px}
+  .patrias .xmas-pine.bl{width:66px;height:66px;left:-14px;bottom:-8px}
+  .patrias .card::before,.patrias .cl-panel::before,.patrias .modal-h::before{height:22px;background-size:118px 24px}
+  .patrias .card-h,.patrias .cl-panel>*:first-child{padding-top:24px}
+  .patrias .modal-h{padding-top:28px}
+  .patrias .card-h::after{width:24px;height:17px;right:6px;top:2px}
+  .patrias #pgTitle::after{width:16px;height:12px;margin-left:5px}
+  .patrias .xmas-greet{padding:8px 9px;font-size:11px}
+  .patrias .login-card{padding-top:40px}
+  .patrias .login-card::before{height:24px;background-size:118px 26px}
+}
+@media (prefers-reduced-motion: reduce){
+  .patrias .brand-dot::before{animation:none;display:none}
+  .patrias .bulb{animation:none;opacity:.9}
+  .patrias .xmas-topgarland,.patrias .card::before,.patrias .cl-panel::before,
+  .patrias .modal-h::before,.patrias .login-card::before,
+  .patrias .content::before,.patrias .content::after{animation:none}
+}
+
+/* ============================================================
+   2. DÍA DE LA MUJER · CSS del CRM (.mujer)
+   ============================================================ */
+/* ==================================================================
+   DÍA DE LA MUJER — CRM
+   Todo cuelga de .mujer (en <html>). Quitando esa clase desaparece.
+   Mismos sitios, mismos nodos y mismas medidas que .xmas.
+   ================================================================== */
+.mujer{
+  --t-a:#7B3F9D;--t-b:#D9C7EC;--t-tapa:#5B2A86;
+  /* Los dibujos van una sola vez aquí y se reúsan abajo con var(). Si
+     copias el bloque, cópialo entero: sin estas variables no se pinta nada. */
+  --t-gar:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44' preserveAspectRatio='none'><path d='M 0 6 Q 25 26 50 8 T 100 6 T 150 8 T 200 6' fill='none' stroke='%237B3F9D' stroke-width='1.9' stroke-opacity='.75'/><path d='M 25 20 L 25 25' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='19.34' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='25.00' cy='30.49' r='2.85' fill='%23F7DD8A'/><circle cx='30.66' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='21.61' cy='35.39' r='2.85' fill='%23F2C94C'/><circle cx='28.39' cy='36.15' r='2.85' fill='%23F7DD8A'/><circle cx='25.00' cy='40.68' r='2.85' fill='%23F2C94C'/><circle cx='32.17' cy='33.51' r='2.85' fill='%23F2C94C'/><circle cx='20.86' cy='26.48' r='1.01' fill='%23FCFAFE' fill-opacity='.75'/></g><path d='M 75 20 L 75 25' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='69.34' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='75.00' cy='30.49' r='2.85' fill='%23F7DD8A'/><circle cx='80.66' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='71.61' cy='35.39' r='2.85' fill='%23F2C94C'/><circle cx='78.39' cy='36.15' r='2.85' fill='%23F7DD8A'/><circle cx='75.00' cy='40.68' r='2.85' fill='%23F2C94C'/><circle cx='82.17' cy='33.51' r='2.85' fill='%23F2C94C'/><circle cx='70.86' cy='26.48' r='1.01' fill='%23FCFAFE' fill-opacity='.75'/></g><path d='M 125 20 L 125 25' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='119.34' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='125.00' cy='30.49' r='2.85' fill='%23F7DD8A'/><circle cx='130.66' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='121.61' cy='35.39' r='2.85' fill='%23F2C94C'/><circle cx='128.39' cy='36.15' r='2.85' fill='%23F7DD8A'/><circle cx='125.00' cy='40.68' r='2.85' fill='%23F2C94C'/><circle cx='132.17' cy='33.51' r='2.85' fill='%23F2C94C'/><circle cx='120.86' cy='26.48' r='1.01' fill='%23FCFAFE' fill-opacity='.75'/></g><path d='M 175 20 L 175 25' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='169.34' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='175.00' cy='30.49' r='2.85' fill='%23F7DD8A'/><circle cx='180.66' cy='24.83' r='2.85' fill='%23F2C94C'/><circle cx='171.61' cy='35.39' r='2.85' fill='%23F2C94C'/><circle cx='178.39' cy='36.15' r='2.85' fill='%23F7DD8A'/><circle cx='175.00' cy='40.68' r='2.85' fill='%23F2C94C'/><circle cx='182.17' cy='33.51' r='2.85' fill='%23F2C94C'/><circle cx='170.86' cy='26.48' r='1.01' fill='%23FCFAFE' fill-opacity='.75'/></g><path d='M 50 8 L 50 13' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='50' cy='18' r='4.60' fill='%23C9A0DC'/><circle cx='46.40' cy='15.77' r='3.50' fill='%23D9C7EC'/><circle cx='53.60' cy='15.77' r='3.50' fill='%23D9C7EC'/><circle cx='47.26' cy='20.81' r='3.50' fill='%23D9C7EC'/><circle cx='52.74' cy='20.81' r='3.50' fill='%23D9C7EC'/><circle cx='50' cy='18' r='2.10' fill='%23F2C94C'/></g><path d='M 100 8 L 100 13' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='100' cy='18' r='4.60' fill='%23E8B4BC'/><circle cx='96.40' cy='15.77' r='3.50' fill='%23F3DCE0'/><circle cx='103.60' cy='15.77' r='3.50' fill='%23F3DCE0'/><circle cx='97.26' cy='20.81' r='3.50' fill='%23F3DCE0'/><circle cx='102.74' cy='20.81' r='3.50' fill='%23F3DCE0'/><circle cx='100' cy='18' r='2.10' fill='%23F2C94C'/></g><path d='M 150 8 L 150 13' stroke='%239A63BC' stroke-width='1.3' stroke-linecap='round'/><g><circle cx='150' cy='18' r='4.60' fill='%239A63BC'/><circle cx='146.40' cy='15.77' r='3.50' fill='%23D9C7EC'/><circle cx='153.60' cy='15.77' r='3.50' fill='%23D9C7EC'/><circle cx='147.26' cy='20.81' r='3.50' fill='%23D9C7EC'/><circle cx='152.74' cy='20.81' r='3.50' fill='%23D9C7EC'/><circle cx='150' cy='18' r='2.10' fill='%23F2C94C'/></g><ellipse cx='8.3' cy='14.6' rx='4' ry='1.7' transform='rotate(28 8.3 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='16.7' cy='14.6' rx='4' ry='1.7' transform='rotate(-28 16.7 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='33.3' cy='11.6' rx='4' ry='1.7' transform='rotate(28 33.3 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='41.7' cy='11.6' rx='4' ry='1.7' transform='rotate(-28 41.7 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='58.3' cy='14.6' rx='4' ry='1.7' transform='rotate(28 58.3 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='66.7' cy='14.6' rx='4' ry='1.7' transform='rotate(-28 66.7 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='83.3' cy='11.6' rx='4' ry='1.7' transform='rotate(28 83.3 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='91.7' cy='11.6' rx='4' ry='1.7' transform='rotate(-28 91.7 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='108.3' cy='14.6' rx='4' ry='1.7' transform='rotate(28 108.3 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='116.7' cy='14.6' rx='4' ry='1.7' transform='rotate(-28 116.7 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='133.3' cy='11.6' rx='4' ry='1.7' transform='rotate(28 133.3 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='141.7' cy='11.6' rx='4' ry='1.7' transform='rotate(-28 141.7 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='158.3' cy='14.6' rx='4' ry='1.7' transform='rotate(28 158.3 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='166.7' cy='14.6' rx='4' ry='1.7' transform='rotate(-28 166.7 14.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='183.3' cy='11.6' rx='4' ry='1.7' transform='rotate(28 183.3 11.6)' fill='%239A63BC' fill-opacity='.42'/><ellipse cx='191.7' cy='11.6' rx='4' ry='1.7' transform='rotate(-28 191.7 11.6)' fill='%239A63BC' fill-opacity='.42'/></svg>");
+  --t-orn:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><path d='M 4 6 C 16 10 28 16 38 22' stroke='%237B3F9D' stroke-width='2' stroke-linecap='round' fill='none'/><path d='M 12 9 L 9 4 M 12 9 L 16 5 M 21 13.6 L 18 8.6 M 21 13.6 L 25 9.6 M 30 18.4 L 27 13.4 M 30 18.4 L 34 14.4' stroke='%239A63BC' stroke-width='1.6' stroke-linecap='round' fill='none'/><circle cx='43' cy='26' r='4.4' fill='%23F2C94C'/><circle cx='48.6' cy='22.4' r='3.8' fill='%23F7DD8A'/><circle cx='47' cy='31.4' r='3.8' fill='%23F2C94C'/><circle cx='39.6' cy='33.6' r='3.4' fill='%23D4A72F'/><circle cx='52.4' cy='28' r='3.2' fill='%23F7DD8A'/><circle cx='44' cy='19.4' r='3.4' fill='%23F2C94C'/><circle cx='41.4' cy='23.6' r='1.2' fill='%23ffffff' fill-opacity='.45'/><g><circle cx='31' cy='30' r='3.31' fill='%23C9A0DC'/><circle cx='28.41' cy='28.39' r='2.52' fill='%23D9C7EC'/><circle cx='33.59' cy='28.39' r='2.52' fill='%23D9C7EC'/><circle cx='29.03' cy='32.02' r='2.52' fill='%23D9C7EC'/><circle cx='32.97' cy='32.02' r='2.52' fill='%23D9C7EC'/><circle cx='31' cy='30' r='1.51' fill='%23F2C94C'/></g></svg>");
+  --t-orn-min:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><path d='M 5 8 C 15 12 24 18 31 24' stroke='%237B3F9D' stroke-width='2.6' stroke-linecap='round' fill='none'/><path d='M 14 12 L 10 6 M 14 12 L 20 7 M 24 19 L 20 13 M 24 19 L 30 14' stroke='%239A63BC' stroke-width='2' stroke-linecap='round' fill='none'/><circle cx='39' cy='22' r='7.4' fill='%23F2C94C'/><circle cx='48' cy='17' r='6.2' fill='%23F7DD8A'/><circle cx='47' cy='30' r='6.4' fill='%23F2C94C'/><circle cx='36' cy='33' r='5.6' fill='%23D4A72F'/><circle cx='52.6' cy='25' r='5.2' fill='%23F7DD8A'/><circle cx='36.4' cy='18.6' rx='2' r='2' fill='%23ffffff' fill-opacity='.4'/></svg>");
+  --t-adorno:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'><path d='M 10 43 C 14 31 22 21 34 15' stroke='%237B3F9D' stroke-width='2.6' stroke-linecap='round' fill='none'/><path d='M 5 36 C 14 28 24 22 36 18' stroke='%239A63BC' stroke-width='2.2' stroke-linecap='round' fill='none'/><path d='M 16 32 L 11 27 M 16 32 L 20 26 M 25 25 L 20 20 M 25 25 L 29 19 M 33 20 L 28 15' stroke='%239A63BC' stroke-width='1.6' stroke-linecap='round' stroke-opacity='.75' fill='none'/><circle cx='40' cy='15' r='6.0' fill='%23F2C94C'/><circle cx='49' cy='11' r='5.2' fill='%23F7DD8A'/><circle cx='47' cy='21.6' r='5.2' fill='%23F2C94C'/><circle cx='38' cy='24.6' r='4.6' fill='%23D4A72F'/><circle cx='54.4' cy='17.4' r='4.4' fill='%23F7DD8A'/><circle cx='44.6' cy='5.6' r='4.6' fill='%23F2C94C'/><circle cx='37.6' cy='11.6' r='1.7' fill='%23ffffff' fill-opacity='.4'/><g><circle cx='29' cy='9' r='4.23' fill='%23C9A0DC'/><circle cx='25.69' cy='6.95' r='3.22' fill='%23D9C7EC'/><circle cx='32.31' cy='6.95' r='3.22' fill='%23D9C7EC'/><circle cx='26.48' cy='11.58' r='3.22' fill='%23D9C7EC'/><circle cx='31.52' cy='11.58' r='3.22' fill='%23D9C7EC'/><circle cx='29' cy='9' r='1.93' fill='%23F2C94C'/></g></svg>");
+  --t-lazo:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'><circle cx='18.5' cy='13' r='8' fill='none' stroke='%235B2A86' stroke-width='3'/><path d='M 18.5 21 L 18.5 31 M 13.5 26.4 L 23.5 26.4' stroke='%235B2A86' stroke-width='3' stroke-linecap='round'/><circle cx='18.5' cy='13' r='5.1' fill='none' stroke='%23F2C94C' stroke-width='1.2' stroke-opacity='.9'/><path d='M 29 25 C 35 21 41 14 47.6 9' stroke='%239A63BC' stroke-width='1.8' stroke-linecap='round' fill='none'/><circle cx='45.6' cy='7.4' r='3.6' fill='%23F2C94C'/><circle cx='50.4' cy='11' r='3.0' fill='%23F7DD8A'/><circle cx='42' cy='13.4' r='3.0' fill='%23F2C94C'/><circle cx='47.6' cy='16.6' r='2.8' fill='%23D4A72F'/><g><circle cx='32.4' cy='20.4' r='2.76' fill='%23E8B4BC'/><circle cx='30.24' cy='19.06' r='2.10' fill='%23F3DCE0'/><circle cx='34.56' cy='19.06' r='2.10' fill='%23F3DCE0'/><circle cx='30.76' cy='22.08' r='2.10' fill='%23F3DCE0'/><circle cx='34.04' cy='22.08' r='2.10' fill='%23F3DCE0'/><circle cx='32.4' cy='20.4' r='1.26' fill='%23F2C94C'/></g></svg>");
+  --t-alto:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 64'><path d='M 15 62 C 13 48 14 30 17.4 10' stroke='%237B3F9D' stroke-width='2.6' stroke-linecap='round' fill='none'/><path d='M 14.4 46 L 9 41 M 14.4 46 L 20 40 M 14 36 L 8.6 31 M 14 36 L 20 30 M 15.4 26 L 10 21' stroke='%239A63BC' stroke-width='1.6' stroke-linecap='round' stroke-opacity='.75' fill='none'/><circle cx='11.6' cy='11' r='4.2' fill='%23F2C94C'/><circle cx='20' cy='8.4' r='3.8' fill='%23F7DD8A'/><circle cx='16' cy='18' r='4.0' fill='%23F2C94C'/><circle cx='22.6' cy='16' r='3.4' fill='%23D4A72F'/><circle cx='10' cy='20.4' r='3.4' fill='%23F7DD8A'/><circle cx='20' cy='26.4' r='3.6' fill='%23F2C94C'/><circle cx='12.6' cy='30' r='3.2' fill='%23D4A72F'/><g><circle cx='17' cy='3.6' r='3.13' fill='%23C9A0DC'/><circle cx='14.55' cy='2.08' r='2.38' fill='%23D9C7EC'/><circle cx='19.45' cy='2.08' r='2.38' fill='%23D9C7EC'/><circle cx='15.14' cy='5.51' r='2.38' fill='%23D9C7EC'/><circle cx='18.86' cy='5.51' r='2.38' fill='%23D9C7EC'/><circle cx='17' cy='3.6' r='1.43' fill='%23F2C94C'/></g></svg>");
+  --t-ico:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='%23ffffff' fill-opacity='.95'><ellipse cx='12' cy='5.8' rx='2.9' ry='4.5'/><g transform='rotate(72 12 12)'><ellipse cx='12' cy='5.8' rx='2.9' ry='4.5'/></g><g transform='rotate(144 12 12)'><ellipse cx='12' cy='5.8' rx='2.9' ry='4.5'/></g><g transform='rotate(216 12 12)'><ellipse cx='12' cy='5.8' rx='2.9' ry='4.5'/></g><g transform='rotate(288 12 12)'><ellipse cx='12' cy='5.8' rx='2.9' ry='4.5'/></g></g><circle cx='12' cy='12' r='2.9' fill='%23F2C94C'/></svg>");
+  --t-esquina:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g stroke='%237B3F9D' stroke-width='2.6' stroke-linecap='round' fill='none' stroke-opacity='.9'><path d='M 0 6 C 22 10 44 22 62 42'/><path d='M 10 0 C 14 20 26 42 46 58'/></g><g stroke='%239A63BC' stroke-width='2.2' stroke-linecap='round' fill='none' stroke-opacity='.75'><path d='M 8 14 L 2 30 M 8 14 L 24 10 M 26 24 L 20 42 M 26 24 L 44 20 M 44 36 L 38 54 M 44 36 L 62 32'/><path d='M 20 8 L 6 2 M 20 8 L 24 -6 M 34 22 L 20 16 M 34 22 L 38 8 M 50 38 L 36 32 M 50 38 L 54 24'/></g><g><circle cx='20.16' cy='17.54' r='4.96' fill='%23F2C94C'/><circle cx='30.00' cy='27.38' r='4.96' fill='%23F7DD8A'/><circle cx='39.84' cy='17.54' r='4.96' fill='%23F2C94C'/><circle cx='24.10' cy='35.90' r='4.96' fill='%23F2C94C'/><circle cx='35.90' cy='37.22' r='4.96' fill='%23F7DD8A'/><circle cx='30.00' cy='45.09' r='4.96' fill='%23F2C94C'/><circle cx='42.46' cy='32.62' r='4.96' fill='%23F2C94C'/><circle cx='22.80' cy='20.40' r='1.76' fill='%23FCFAFE' fill-opacity='.75'/></g><g><circle cx='43.88' cy='5.72' r='4.09' fill='%23F7DD8A'/><circle cx='52.00' cy='13.84' r='4.09' fill='%23F2C94C'/><circle cx='60.12' cy='5.72' r='4.09' fill='%23F7DD8A'/><circle cx='47.13' cy='20.87' r='4.09' fill='%23F7DD8A'/><circle cx='56.87' cy='21.95' r='4.09' fill='%23F2C94C'/><circle cx='52.00' cy='28.45' r='4.09' fill='%23F7DD8A'/><circle cx='62.28' cy='18.16' r='4.09' fill='%23F7DD8A'/><circle cx='46.06' cy='8.08' r='1.45' fill='%23FCFAFE' fill-opacity='.75'/></g><g><circle cx='18' cy='52' r='6.07' fill='%23C9A0DC'/><circle cx='13.25' cy='49.05' r='4.62' fill='%23D9C7EC'/><circle cx='22.75' cy='49.05' r='4.62' fill='%23D9C7EC'/><circle cx='14.39' cy='55.71' r='4.62' fill='%23D9C7EC'/><circle cx='21.61' cy='55.71' r='4.62' fill='%23D9C7EC'/><circle cx='18' cy='52' r='2.77' fill='%23F2C94C'/></g><g><circle cx='58' cy='46' r='4.97' fill='%23E8B4BC'/><circle cx='54.11' cy='43.59' r='3.78' fill='%23F3DCE0'/><circle cx='61.89' cy='43.59' r='3.78' fill='%23F3DCE0'/><circle cx='55.05' cy='49.03' r='3.78' fill='%23F3DCE0'/><circle cx='60.95' cy='49.03' r='3.78' fill='%23F3DCE0'/><circle cx='58' cy='46' r='2.27' fill='%23F2C94C'/></g></svg>");
+  --t-cae1:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 170' width='170' height='170'><g transform='translate(28 34) scale(0.58)' stroke='%239A63BC' stroke-opacity='0.7' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g><g transform='translate(112 86) scale(0.46)' stroke='%23D4A72F' stroke-opacity='0.75' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g><g transform='translate(66 140) scale(0.52)' fill='%23F2C94C' fill-opacity='0.5'><circle cx='0' cy='-5' r='3.2'/><circle cx='-5' cy='-1' r='2.8'/><circle cx='5' cy='-1' r='2.8'/><circle cx='-3' cy='4.6' r='2.6'/><circle cx='3.4' cy='4.6' r='2.6'/></g><g transform='translate(148 22) scale(0.38)' stroke='%23C9A0DC' stroke-opacity='0.8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g></svg>");
+  --t-cae2:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'><g transform='translate(50 40) scale(0.84)' stroke='%239A63BC' stroke-opacity='0.5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g><g transform='translate(186 120) scale(0.72)' fill='%23F2C94C' fill-opacity='0.38'><circle cx='0' cy='-5' r='3.2'/><circle cx='-5' cy='-1' r='2.8'/><circle cx='5' cy='-1' r='2.8'/><circle cx='-3' cy='4.6' r='2.6'/><circle cx='3.4' cy='4.6' r='2.6'/></g><g transform='translate(104 196) scale(0.72)' stroke='%23C9A0DC' stroke-opacity='0.55' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g></svg>");
+  --t-cae3:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' width='320' height='320'><g transform='translate(70 60) scale(1.18)' stroke='%23D9C7EC' stroke-opacity='0.5' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g><g transform='translate(248 210) scale(1.05)' fill='%23F7DD8A' fill-opacity='0.34'><circle cx='0' cy='-5' r='3.2'/><circle cx='-5' cy='-1' r='2.8'/><circle cx='5' cy='-1' r='2.8'/><circle cx='-3' cy='4.6' r='2.6'/><circle cx='3.4' cy='4.6' r='2.6'/></g><g transform='translate(236 48) scale(0.8)' stroke='%239A63BC' stroke-opacity='0.26' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><ellipse rx='3.4' ry='7.4'/><ellipse rx='7.4' ry='3.4'/><circle r='1.7'/></g></svg>");
+  --t-chispa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M 6 .6 L 7.1 4.9 L 11.4 6 L 7.1 7.1 L 6 11.4 L 4.9 7.1 L .6 6 L 4.9 4.9 Z' fill='%23F7DD8A'/></svg>")
+}
+
+/* ---- 0. BASE: barra lateral, ingreso e interruptor ---------------- */
+.mujer .sidebar{background-image:radial-gradient(120% 70px at 50% 0%, rgba(123,63,157,.11) 0%, rgba(123,63,157,0) 72%),linear-gradient(180deg, rgba(91,42,134,.12) 0px, rgba(91,42,134,0) 160px);background-repeat:no-repeat}
+.mujer .side-brand{background-image:linear-gradient(90deg,rgba(123,63,157,0) 0%,rgba(123,63,157,.45) 22%,rgba(123,63,157,.45) 78%,rgba(123,63,157,0) 100%);background-repeat:no-repeat;background-size:100% 1px;background-position:0 100%}
+.mujer .brand-dot{position:relative;overflow:visible}
+.mujer .brand-dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;pointer-events:none;background:var(--t-chispa) center/contain no-repeat}
+.mujer .login-card .brand-dot::after{top:3px;right:3px;width:12px;height:12px}
+.mujer .brand-dot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;pointer-events:none;opacity:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);animation:muj-brillo 1.3s cubic-bezier(.4,0,.2,1) .35s 1 forwards}
+@keyframes muj-brillo{0%{transform:translateX(-140%);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(260%);opacity:0}}
+.mujer .nav-item.active{background-image:linear-gradient(90deg, rgba(123,63,157,.9), rgba(123,63,157,.9));background-repeat:no-repeat;background-size:2px 58%;background-position:0 50%}
+.mujer #login{background:radial-gradient(60% 50% at 50% 6%, rgba(123,63,157,.13) 0%, rgba(123,63,157,0) 70%),radial-gradient(120% 120% at 50% 0%, var(--rose-tint) 0%, var(--cloud) 55%)}
+.mujer .login-card{box-shadow:var(--shadow), 0 0 0 1px rgba(123,63,157,.16)}
+
+/* ---- 1. GUIRNALDA GRANDE colgada del borde de la ventana --------- */
+.mujer .xmas-topgarland{display:block;position:fixed;top:0;left:0;right:0;height:40px;z-index:12;pointer-events:none;
+  background:var(--t-gar) repeat-x center top/200px 40px;
+  animation:muj-luces 4.6s ease-in-out infinite}
+@keyframes muj-luces{0%,100%{opacity:.86;filter:saturate(.95)}50%{opacity:1;filter:saturate(1.2) drop-shadow(0 0 4px rgba(242,201,76,.40))}}
+.mujer .topbar{padding-top:28px}
+
+/* ---- 2. GUIRNALDAS FINAS: barra lateral y encabezado ------------
+   Se reúsan los nodos .xmas-lights (sb-lights y tb-lights). El SVG
+   va en el HTML: aquí solo se le cambia el color con fill/stroke. */
+.mujer .xmas-lights{display:block;position:absolute;left:0;right:0;pointer-events:none;z-index:2}
+.mujer .xmas-lights svg{display:block;width:100%;height:auto}
+.mujer .sb-lights{position:relative;margin:-14px 0 2px;top:auto}
+.shell.collapsed .mujer .sb-lights,.mujer .shell.collapsed .sb-lights{display:none}
+.mujer .tb-lights{top:0;left:0;right:0}
+.mujer .xmas-lights>svg>path{stroke:#9A63BC;opacity:.7}
+.mujer .bulb path{stroke:#9A63BC;opacity:.7}
+.mujer .bulb circle{fill:#7B3F9D}
+.mujer .bulb:nth-child(2n) circle{fill:#F2C94C}
+.mujer .bulb:nth-child(3n) circle{fill:#C9A0DC}
+.mujer .bulb:nth-child(5n) circle{fill:#E8B4BC}
+.mujer .bulb{animation:muj-bulb 3.6s ease-in-out infinite}
+.mujer .bulb:nth-child(2n){animation-duration:4.4s;animation-delay:.7s}
+.mujer .bulb:nth-child(3n){animation-duration:5.2s;animation-delay:1.4s}
+.mujer .bulb:nth-child(5n){animation-duration:4s;animation-delay:2.1s}
+@keyframes muj-bulb{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ---- 3. RAMAS DE ESQUINA dentro del área de trabajo --------------
+   Mismos nodos .xmas-pine.tr y .xmas-pine.bl, solo cambia el dibujo. */
+.mujer .xmas-pine{display:block;position:absolute;z-index:0;pointer-events:none;opacity:.85;
+  background:var(--t-esquina) center/contain no-repeat}
+.mujer .xmas-pine.tr{top:-14px;right:-18px;width:150px;height:150px;transform:scaleX(-1)}
+.mujer .xmas-pine.bl{left:-18px;bottom:-10px;width:125px;height:125px;transform:scaleY(-1)}
+
+/* ---- 4. ADORNO DEL LOGO Y DE CADA AVATAR -------------------------
+   El nodo .xmas-hat trae un SVG de gorro navideño dentro: se le
+   esconden los hijos y se pinta el dibujo del tema de fondo. */
+.mujer .xmas-hat{display:block;position:absolute;top:-17px;left:-11px;width:36px;height:29px;
+  background:var(--t-adorno) center/contain no-repeat;pointer-events:none;z-index:3;transform:rotate(-20deg)}
+.mujer .xmas-hat>*{display:none}
+.mujer .login-card .xmas-hat{top:-21px;left:-13px;width:44px;height:36px}
+.mujer .avatar{position:relative;overflow:visible}
+.mujer .avatar::after{content:"";position:absolute;top:-11px;left:-9px;width:26px;height:21px;
+  background:var(--t-adorno) center/contain no-repeat;transform:rotate(-20deg);pointer-events:none;z-index:2}
+.mujer .cl-row .avatar::after{top:-10px;left:-8px;width:23px;height:19px}
+
+/* ---- 5. CAPAS DEL ÁREA DE TRABAJO (donde navidad pone la nieve) --
+   No hay nieve en marzo: en su lugar caen pétalos de mimosa y flores de cuatro pétalos en lila y amarillo, mas lento que la nieve. */
+.mujer .content{position:relative}
+.mujer .content>*:not(.xmas-pine){position:relative;z-index:1}
+.mujer .content::before{content:"";position:absolute;inset:-40px 0 0;z-index:0;pointer-events:none;
+  background-image:var(--t-cae1),var(--t-cae2);
+  background-size:170px 170px,240px 240px;background-repeat:repeat;
+  animation:muj-cae-a 38s linear infinite}
+@keyframes muj-cae-a{from{background-position:0 -170px,0 -240px}to{background-position:0 0,0 0}}
+.mujer .content::after{content:"";position:absolute;inset:-60px 0 0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:var(--t-cae3);background-size:320px 320px;background-repeat:repeat;animation:muj-cae-c 88s linear infinite}
+@keyframes muj-cae-c{from{background-position:0 -320px}to{background-position:0 0}}
+
+/* ---- 6. TARJETAS Y LISTAS: tapa de color y guirnalda ------------- */
+.mujer .card,.mujer .cl-panel{position:relative;border-top:3px solid #5B2A86}
+.mujer .card::before,.mujer .cl-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;
+  pointer-events:none;background:var(--t-gar) repeat-x left top/150px 31px;
+  animation:muj-luces 5.4s ease-in-out infinite}
+.mujer .card-h,.mujer .cl-panel>*:first-child{padding-top:30px}
+.mujer .card-h::after{content:"";position:absolute;top:4px;right:10px;width:34px;height:24px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-10deg)}
+
+/* ---- 7. MODALES: tapa, guirnalda, adorno y lazo ------------------ */
+.mujer .modal{position:relative;border-top:3px solid #5B2A86}
+.mujer .modal-h{position:relative;padding-top:34px}
+.mujer .modal-h::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 31px;animation:muj-luces 6s ease-in-out infinite}
+.mujer .modal-h::after{content:"";position:absolute;top:3px;left:8px;width:36px;height:26px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-12deg)}
+.mujer .modal-actions{position:relative}
+.mujer .modal-actions::after{content:"";position:absolute;top:-16px;right:14px;width:40px;height:26px;z-index:4;
+  background:var(--t-lazo) center/contain no-repeat;pointer-events:none;transform:rotate(12deg)}
+
+/* ---- 8. BOTONES -------------------------------------------------- */
+.mujer .fab{position:fixed;box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 2px rgba(91,42,134,.45)}
+.mujer .fab::before{content:"";width:17px;height:17px;flex:none;margin-right:-2px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.95}
+.mujer .fab::after{content:"";position:absolute;left:-20px;bottom:-8px;width:30px;height:62px;pointer-events:none;
+  background:var(--t-alto) center/contain no-repeat;transform:rotate(-18deg)}
+.mujer .pill-btn.dark::before{content:"";display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:7px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.9}
+.mujer .cfg-tab.on{box-shadow:0 0 0 2px rgba(91,42,134,.4)}
+
+/* ---- 9. INGRESO: guirnalda grande y tapa ------------------------- */
+.mujer .login-card{position:relative;overflow:visible;border-top:3px solid #5B2A86;padding-top:48px}
+.mujer .login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:30px;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 33px;
+  animation:muj-luces 5.8s ease-in-out infinite}
+
+/* ---- 10. EL TÍTULO DE CADA PANTALLA LLEVA SU ADORNO -------------- */
+.mujer #pgTitle::after{content:"";display:inline-block;vertical-align:-3px;width:24px;height:17px;margin-left:10px;
+  pointer-events:none;background:var(--t-orn-min) center/contain no-repeat}
+
+/* ---- 11. SALUDO AL PIE DE LA BARRA LATERAL ----------------------- */
+.mujer .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
+  background:linear-gradient(100deg,rgba(123,63,157,.11),rgba(242,201,76,.16));
+  border:1px solid rgba(123,63,157,.26);font-size:11.5px;font-weight:600;color:#5B2A86;letter-spacing:.01em}
+.mujer .xmas-greet svg{flex:none;color:#7B3F9D}
+/* El texto ("Feliz Día de la Mujer") y el icono los pone solo el motor de temas de
+   crm.html, en la tabla SALUDOS. Aquí no hace falta tocarlos.
+   Si alguna vez pegas esto en una versión del HTML que todavia trae el
+   "Felices fiestas" escrito a mano, descomenta estas dos líneas:
+.mujer .xmas-greet span{font-size:0;line-height:0}
+.mujer .xmas-greet span::after{content:"Feliz Día de la Mujer";font-size:11.5px;line-height:1.45;letter-spacing:.01em}
+*/
+
+/* ---- 12. CELULAR: se achica, no se quita ------------------------- */
+@media(max-width:880px){
+  .mujer .tb-lights,.mujer .sb-lights{display:none}
+  .mujer .xmas-topgarland{height:30px;background-size:150px 30px}
+  .mujer .topbar{padding-top:24px}
+  .mujer .xmas-pine.tr{width:100px;height:100px}
+  .mujer .xmas-pine.bl{width:86px;height:86px}
+  .mujer .card-h::after{top:3px;right:8px;width:28px;height:20px}
+  .mujer .modal-h::after{top:2px;left:6px;width:30px;height:21px}
+  .mujer .modal-actions::after{top:-13px;right:10px;width:33px;height:22px}
+  .mujer .fab::after{display:none}
+  .mujer #pgTitle::after{width:19px;height:14px;margin-left:7px}
+}
+@media(max-width:390px){
+  .mujer .xmas-topgarland{height:24px;background-size:120px 24px}
+  .mujer .topbar{padding-top:20px}
+  .mujer .xmas-pine.tr{width:78px;height:78px;top:-10px;right:-14px}
+  .mujer .xmas-pine.bl{width:66px;height:66px;left:-14px;bottom:-8px}
+  .mujer .card::before,.mujer .cl-panel::before,.mujer .modal-h::before{height:22px;background-size:118px 24px}
+  .mujer .card-h,.mujer .cl-panel>*:first-child{padding-top:24px}
+  .mujer .modal-h{padding-top:28px}
+  .mujer .card-h::after{width:24px;height:17px;right:6px;top:2px}
+  .mujer #pgTitle::after{width:16px;height:12px;margin-left:5px}
+  .mujer .xmas-greet{padding:8px 9px;font-size:11px}
+  .mujer .login-card{padding-top:40px}
+  .mujer .login-card::before{height:24px;background-size:118px 26px}
+}
+@media (prefers-reduced-motion: reduce){
+  .mujer .brand-dot::before{animation:none;display:none}
+  .mujer .bulb{animation:none;opacity:.9}
+  .mujer .xmas-topgarland,.mujer .card::before,.mujer .cl-panel::before,
+  .mujer .modal-h::before,.mujer .login-card::before,
+  .mujer .content::before,.mujer .content::after{animation:none}
+}
+
+/* ============================================================
+   3. HALLOWEEN · CSS del CRM (.hallow)
+   ============================================================ */
+/* ==================================================================
+   HALLOWEEN — CRM
+   Todo cuelga de .hallow (en <html>). Quitando esa clase desaparece.
+   Mismos sitios, mismos nodos y mismas medidas que .xmas.
+   ================================================================== */
+.hallow{
+  --t-a:#E8731A;--t-b:#C9A86A;--t-tapa:#4A2668;
+  /* Los dibujos van una sola vez aquí y se reúsan abajo con var(). Si
+     copias el bloque, cópialo entero: sin estas variables no se pinta nada. */
+  --t-gar:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44' preserveAspectRatio='none'><path d='M 0 6 Q 25 26 50 8 T 100 6 T 150 8 T 200 6' fill='none' stroke='%231D1A24' stroke-width='2.2' stroke-opacity='.9'/><path d='M 25 20 L 25 23.6' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(25 31) scale(1.5)' fill='%231d1d1f' fill-opacity='1'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><path d='M 75 20 L 75 23.6' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(75 31) scale(1.5)' fill='%234A2668' fill-opacity='1'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><path d='M 125 20 L 125 23.6' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(125 31) scale(1.5)' fill='%231d1d1f' fill-opacity='1'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><path d='M 175 20 L 175 23.6' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(175 31) scale(1.5)' fill='%234A2668' fill-opacity='1'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><path d='M 50 8 L 50 11' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(50 18.6) scale(1.45)'><ellipse cx='0' cy='0' rx='8.4' ry='6.4' fill='%23E8731A' fill-opacity='.13'/><ellipse cx='0' cy='0' rx='5.8' ry='5' fill='%23E8731A'/><ellipse cx='-2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='0' cy='0' rx='2' ry='5' fill='%23F2994A' fill-opacity='.55'/><path d='M 0 -4.9 L 0.5 -6.9' stroke='%231D1A24' stroke-width='1.7' stroke-linecap='round'/><ellipse cx='-2.7' cy='-2.3' rx='1.2' ry='.8' fill='%23ffffff' fill-opacity='.3'/></g><path d='M 100 8 L 100 11' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(100 18.6) scale(1.45)'><ellipse cx='0' cy='0' rx='8.4' ry='6.4' fill='%23E8731A' fill-opacity='.13'/><ellipse cx='0' cy='0' rx='5.8' ry='5' fill='%23E8731A'/><ellipse cx='-2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='0' cy='0' rx='2' ry='5' fill='%23F2994A' fill-opacity='.55'/><path d='M 0 -4.9 L 0.5 -6.9' stroke='%231D1A24' stroke-width='1.7' stroke-linecap='round'/><ellipse cx='-2.7' cy='-2.3' rx='1.2' ry='.8' fill='%23ffffff' fill-opacity='.3'/></g><path d='M 150 8 L 150 11' stroke='%231D1A24' stroke-width='1.2' stroke-linecap='round'/><g transform='translate(150 18.6) scale(1.45)'><ellipse cx='0' cy='0' rx='8.4' ry='6.4' fill='%23E8731A' fill-opacity='.13'/><ellipse cx='0' cy='0' rx='5.8' ry='5' fill='%23E8731A'/><ellipse cx='-2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='2.7' cy='0' rx='2.3' ry='4.7' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='0' cy='0' rx='2' ry='5' fill='%23F2994A' fill-opacity='.55'/><path d='M 0 -4.9 L 0.5 -6.9' stroke='%231D1A24' stroke-width='1.7' stroke-linecap='round'/><ellipse cx='-2.7' cy='-2.3' rx='1.2' ry='.8' fill='%23ffffff' fill-opacity='.3'/></g></svg>");
+  --t-orn:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><path d='M 34 11 C 27 5.4 18 4.6 11.6 8.4' stroke='%23E8B84B' stroke-width='2' stroke-linecap='round' fill='none'/><path d='M 11.6 8.4 C 7 10.4 7.6 15.6 11.6 15.2 C 14.6 14.8 14.8 11 12.2 11.4' stroke='%23E8B84B' stroke-width='1.7' stroke-linecap='round' fill='none'/><ellipse cx='23' cy='7' rx='7' ry='3.4' transform='rotate(-16 23 7)' fill='%2363357F' fill-opacity='.8'/><path d='M 17 9 L 29 5.4' stroke='%23E8B84B' stroke-width='.9' stroke-opacity='.55' fill='none'/><ellipse cx='32' cy='25' rx='13' ry='11' fill='%23E8731A'/><ellipse cx='24.6' cy='25' rx='6.4' ry='10.6' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='39.4' cy='25' rx='6.4' ry='10.6' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='32' cy='25' rx='4.8' ry='11' fill='%23F2994A' fill-opacity='.55'/><path d='M 32 14.2 C 31 10.6 33.4 7.6 36.6 6.6' stroke='%231D1A24' stroke-width='3' stroke-linecap='round' fill='none'/><ellipse cx='25.6' cy='19.4' rx='2.6' ry='1.7' fill='%23ffffff' fill-opacity='.3'/></svg>");
+  --t-orn-min:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'><ellipse cx='28' cy='23' rx='17' ry='14.6' fill='%23E8731A'/><ellipse cx='18.4' cy='23' rx='8.4' ry='14' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='37.6' cy='23' rx='8.4' ry='14' fill='%23C25A10' fill-opacity='.5'/><ellipse cx='28' cy='23' rx='6.2' ry='14.6' fill='%23F2994A' fill-opacity='.55'/><path d='M 28 8.6 C 27 4.6 29.6 1.6 33 1' stroke='%231D1A24' stroke-width='3.6' stroke-linecap='round' fill='none'/><path d='M 29 4.4 C 36 1.6 44 3 48 7' stroke='%23E8B84B' stroke-width='2.2' stroke-linecap='round' fill='none'/><ellipse cx='19.6' cy='15.4' rx='3.4' ry='2.2' fill='%23ffffff' fill-opacity='.28'/></svg>");
+  --t-adorno:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 48'><ellipse cx='30' cy='40.4' rx='26' ry='6.6' fill='%231d1d1f'/><ellipse cx='30' cy='38.8' rx='26' ry='5.2' fill='%231D1A24'/><path d='M 21 38.4 C 22 26 25 14 31 5 C 33 9.4 32.4 14 35 18.4 C 38 24.4 40 30.4 41.4 35.4 C 38 39 26 40 21 38.4 Z' fill='%231d1d1f'/><path d='M 24 30.6 C 25 22.4 27 15.4 30.6 9.4' stroke='%234A3B63' stroke-width='1.7' stroke-opacity='.7' stroke-linecap='round' fill='none'/><path d='M 22.4 31.6 C 27.4 34 36.4 34 40.4 31.4 L 41.4 35.4 C 36.4 38 27 38 22.9 35.4 Z' fill='%2363357F'/><rect x='28.6' y='32.6' width='5.6' height='4.2' rx='1' fill='none' stroke='%23E8B84B' stroke-width='1.4'/></svg>");
+  --t-lazo:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'><circle cx='17' cy='17' r='13.4' fill='%23E8B84B' fill-opacity='.14'/><g transform='translate(17 17) scale(1.12)' fill='%23E8B84B'><path d='M 3 -11 C -3 -9 -7 -4.6 -7 0 C -7 4.6 -3 9 3 11 C -1.6 8.4 -4 4.4 -4 0 C -4 -4.4 -1.6 -8.4 3 -11 Z'/></g><g transform='translate(38 15) scale(1.55)' fill='%231d1d1f' fill-opacity='1'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><circle cx='47' cy='5' r='1.4' fill='%23E8B84B'/><circle cx='30' cy='29' r='1' fill='%23E8B84B' fill-opacity='.7'/><circle cx='8' cy='30' r='.9' fill='%23E8B84B' fill-opacity='.6'/></svg>");
+  --t-alto:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 64'><path d='M 18.6 4 C 17.4 18 16.4 31 15.6 42' stroke='%233A2E22' stroke-width='3.4' stroke-linecap='round' fill='none'/><path d='M 13 45.4 L 6 60 M 15 45.4 L 11 61 M 16.4 45.4 L 16 62 M 18 45.4 L 21 61 M 19.4 45.4 L 25.6 59' stroke='%23B3802E' stroke-width='2.8' stroke-linecap='round' fill='none'/><path d='M 14 45.4 L 8.6 60.6 M 17.4 45.4 L 18.6 61.6 M 19 45.4 L 23.6 60' stroke='%23D4A24A' stroke-width='1.8' stroke-linecap='round' fill='none'/><path d='M 10.6 41.6 C 14 40.2 19.4 40.2 22.4 41.6 L 23 46 C 19.4 44.4 14 44.4 10 46 Z' fill='%2363357F'/><path d='M 10.4 44 C 14 42.4 19.4 42.4 22.6 44' stroke='%23E8B84B' stroke-width='1.3' fill='none'/></svg>");
+  --t-ico:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='translate(12 13) scale(1.0)' fill='%23ffffff' fill-opacity='0.95'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g></svg>");
+  --t-esquina:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g stroke='%234A3B63' stroke-opacity='.62' stroke-width='1.9' stroke-linecap='round' fill='none'><path d='M 0 0 L 118 10 M 0 0 L 104 48 M 0 0 L 78 80 M 0 0 L 46 104 M 0 0 L 10 118'/></g><g stroke='%234A3B63' stroke-opacity='.5' stroke-width='1.6' fill='none'><path d='M 26 2 C 22 12 12 22 2 26'/><path d='M 50 4 C 44 22 22 44 4 50'/><path d='M 74 6 C 66 32 32 66 6 74'/><path d='M 98 8 C 88 42 42 88 8 98'/></g><circle cx='30' cy='17' r='1.7' fill='%23E8731A' fill-opacity='.55'/><circle cx='16' cy='44' r='1.4' fill='%23E8731A' fill-opacity='.45'/><path d='M 58 64.4 L 58 88' stroke='%234A3B63' stroke-opacity='.45' stroke-width='1' fill='none'/><g stroke='%231D1A24' stroke-width='1.7' stroke-linecap='round' fill='none'><path d='M 53 54 L 45.6 48 M 53 57 L 44 56 M 53 61 L 45 65 M 54 64 L 48 72 M 63 54 L 70.4 48 M 63 57 L 72 56 M 63 61 L 71 65 M 62 64 L 68 72'/></g><ellipse cx='58' cy='58' rx='5' ry='6.4' fill='%231D1A24'/><circle cx='58' cy='50.8' r='3.3' fill='%231D1A24'/><circle cx='56.8' cy='50' r='.9' fill='%23E8731A'/><circle cx='59.2' cy='50' r='.9' fill='%23E8731A'/><g transform='translate(92 26) scale(1.7)' fill='%231D1A24' fill-opacity='.8'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><g transform='translate(30 92) scale(1.3)' fill='%234A2668' fill-opacity='.7'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g></svg>");
+  --t-cae1:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 170' width='170' height='170'><g transform='translate(28 34) scale(0.95)' fill='%231D1A24' fill-opacity='0.5'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><g transform='translate(112 86) scale(0.72)' fill='%234A2668' fill-opacity='0.45'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><g transform='translate(66 140) scale(0.55)' stroke='%23E8B84B' stroke-opacity='0.6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -9 L 2 -2 L 9 0 L 2 2 L 0 9 L -2 2 L -9 0 L -2 -2 Z'/></g><g transform='translate(148 22) scale(0.6)' fill='%2363357F' fill-opacity='0.4'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g></svg>");
+  --t-cae2:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240'><g transform='translate(50 40) scale(1.3)' fill='%231D1A24' fill-opacity='0.34'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><g transform='translate(186 120) scale(0.8)' stroke='%23E8B84B' stroke-opacity='0.45' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -9 L 2 -2 L 9 0 L 2 2 L 0 9 L -2 2 L -9 0 L -2 -2 Z'/></g><g transform='translate(104 196) scale(1.05)' fill='%234A2668' fill-opacity='0.32'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g></svg>");
+  --t-cae3:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' width='320' height='320'><g transform='translate(70 60) scale(1.25)' fill='%23E8B84B' fill-opacity='0.3'><path d='M 3 -11 C -3 -9 -7 -4.6 -7 0 C -7 4.6 -3 9 3 11 C -1.6 8.4 -4 4.4 -4 0 C -4 -4.4 -1.6 -8.4 3 -11 Z'/></g><g transform='translate(248 210) scale(1.7)' fill='%2363357F' fill-opacity='0.26'><path d='M 0 -5 C 1.6 -5 2.4 -3.6 2.2 -2.2 C 4 -2.8 6 -4.4 9 -6.2 C 8.4 -3 7 -0.6 4.4 1 C 2.6 2 1.2 3.2 0 5.4 C -1.2 3.2 -2.6 2 -4.4 1 C -7 -0.6 -8.4 -3 -9 -6.2 C -6 -4.4 -4 -2.8 -2.2 -2.2 C -2.4 -3.6 -1.6 -5 0 -5 Z'/><path d='M -1.7 -5.5 L -2.5 -8 L -0.5 -6.6 Z'/><path d='M 1.7 -5.5 L 2.5 -8 L 0.5 -6.6 Z'/></g><g transform='translate(236 48) scale(0.9)' stroke='%23E8B84B' stroke-opacity='0.3' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M 0 -9 L 2 -2 L 9 0 L 2 2 L 0 9 L -2 2 L -9 0 L -2 -2 Z'/></g></svg>");
+  --t-chispa:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M 6 .6 L 7.1 4.9 L 11.4 6 L 7.1 7.1 L 6 11.4 L 4.9 7.1 L .6 6 L 4.9 4.9 Z' fill='%23E8B84B'/></svg>")
+}
+
+/* ---- 0. BASE: barra lateral, ingreso e interruptor ---------------- */
+.hallow .sidebar{background-image:radial-gradient(120% 70px at 50% 0%, rgba(232,115,26,.11) 0%, rgba(232,115,26,0) 72%),linear-gradient(180deg, rgba(74,38,104,.12) 0px, rgba(74,38,104,0) 160px);background-repeat:no-repeat}
+.hallow .side-brand{background-image:linear-gradient(90deg,rgba(232,115,26,0) 0%,rgba(232,115,26,.45) 22%,rgba(232,115,26,.45) 78%,rgba(232,115,26,0) 100%);background-repeat:no-repeat;background-size:100% 1px;background-position:0 100%}
+.hallow .brand-dot{position:relative;overflow:visible}
+.hallow .brand-dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;pointer-events:none;background:var(--t-chispa) center/contain no-repeat}
+.hallow .login-card .brand-dot::after{top:3px;right:3px;width:12px;height:12px}
+.hallow .brand-dot::before{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;pointer-events:none;opacity:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);animation:hal-brillo 1.3s cubic-bezier(.4,0,.2,1) .35s 1 forwards}
+@keyframes hal-brillo{0%{transform:translateX(-140%);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(260%);opacity:0}}
+.hallow .nav-item.active{background-image:linear-gradient(90deg, rgba(232,115,26,.9), rgba(232,115,26,.9));background-repeat:no-repeat;background-size:2px 58%;background-position:0 50%}
+.hallow #login{background:radial-gradient(60% 50% at 50% 6%, rgba(232,115,26,.13) 0%, rgba(232,115,26,0) 70%),radial-gradient(120% 120% at 50% 0%, var(--rose-tint) 0%, var(--cloud) 55%)}
+.hallow .login-card{box-shadow:var(--shadow), 0 0 0 1px rgba(232,115,26,.16)}
+
+/* ---- 1. GUIRNALDA GRANDE colgada del borde de la ventana --------- */
+.hallow .xmas-topgarland{display:block;position:fixed;top:0;left:0;right:0;height:40px;z-index:12;pointer-events:none;
+  background:var(--t-gar) repeat-x center top/200px 40px;
+  animation:hal-luces 4.6s ease-in-out infinite}
+@keyframes hal-luces{0%,100%{opacity:.86;filter:saturate(.95)}50%{opacity:1;filter:saturate(1.2) drop-shadow(0 0 4px rgba(232,184,75,.40))}}
+.hallow .topbar{padding-top:28px}
+
+/* ---- 2. GUIRNALDAS FINAS: barra lateral y encabezado ------------
+   Se reúsan los nodos .xmas-lights (sb-lights y tb-lights). El SVG
+   va en el HTML: aquí solo se le cambia el color con fill/stroke. */
+.hallow .xmas-lights{display:block;position:absolute;left:0;right:0;pointer-events:none;z-index:2}
+.hallow .xmas-lights svg{display:block;width:100%;height:auto}
+.hallow .sb-lights{position:relative;margin:-14px 0 2px;top:auto}
+.shell.collapsed .hallow .sb-lights,.hallow .shell.collapsed .sb-lights{display:none}
+.hallow .tb-lights{top:0;left:0;right:0}
+.hallow .xmas-lights>svg>path{stroke:#1D1A24;opacity:.7}
+.hallow .bulb path{stroke:#1D1A24;opacity:.7}
+.hallow .bulb circle{fill:#E8731A}
+.hallow .bulb:nth-child(2n) circle{fill:#63357F}
+.hallow .bulb:nth-child(3n) circle{fill:#C9A86A}
+.hallow .bulb:nth-child(5n) circle{fill:#4A2668}
+.hallow .bulb{animation:hal-bulb 3.6s ease-in-out infinite}
+.hallow .bulb:nth-child(2n){animation-duration:4.4s;animation-delay:.7s}
+.hallow .bulb:nth-child(3n){animation-duration:5.2s;animation-delay:1.4s}
+.hallow .bulb:nth-child(5n){animation-duration:4s;animation-delay:2.1s}
+@keyframes hal-bulb{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ---- 3. RAMAS DE ESQUINA dentro del área de trabajo --------------
+   Mismos nodos .xmas-pine.tr y .xmas-pine.bl, solo cambia el dibujo. */
+.hallow .xmas-pine{display:block;position:absolute;z-index:0;pointer-events:none;opacity:.85;
+  background:var(--t-esquina) center/contain no-repeat}
+.hallow .xmas-pine.tr{top:-14px;right:-18px;width:150px;height:150px;transform:scaleX(-1)}
+.hallow .xmas-pine.bl{left:-18px;bottom:-10px;width:125px;height:125px;transform:scaleY(-1)}
+
+/* ---- 4. ADORNO DEL LOGO Y DE CADA AVATAR -------------------------
+   El nodo .xmas-hat trae un SVG de gorro navideño dentro: se le
+   esconden los hijos y se pinta el dibujo del tema de fondo. */
+.hallow .xmas-hat{display:block;position:absolute;top:-17px;left:-11px;width:36px;height:29px;
+  background:var(--t-adorno) center/contain no-repeat;pointer-events:none;z-index:3;transform:rotate(-20deg)}
+.hallow .xmas-hat>*{display:none}
+.hallow .login-card .xmas-hat{top:-21px;left:-13px;width:44px;height:36px}
+.hallow .avatar{position:relative;overflow:visible}
+.hallow .avatar::after{content:"";position:absolute;top:-11px;left:-9px;width:26px;height:21px;
+  background:var(--t-adorno) center/contain no-repeat;transform:rotate(-20deg);pointer-events:none;z-index:2}
+.hallow .cl-row .avatar::after{top:-10px;left:-8px;width:23px;height:19px}
+
+/* ---- 5. CAPAS DEL ÁREA DE TRABAJO (donde navidad pone la nieve) --
+   No hay nieve en octubre: en su lugar vuelan murciélagos pequeños, lunas y destellos, en tres capas y a distinta velocidad. */
+.hallow .content{position:relative}
+.hallow .content>*:not(.xmas-pine){position:relative;z-index:1}
+.hallow .content::before{content:"";position:absolute;inset:-40px 0 0;z-index:0;pointer-events:none;
+  background-image:var(--t-cae1),var(--t-cae2);
+  background-size:170px 170px,240px 240px;background-repeat:repeat;
+  animation:hal-cae-a 26s linear infinite}
+@keyframes hal-cae-a{from{background-position:0 -170px,0 -240px}to{background-position:0 0,0 0}}
+.hallow .content::after{content:"";position:absolute;inset:-60px 0 0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:var(--t-cae3);background-size:320px 320px;background-repeat:repeat;animation:hal-cae-c 64s linear infinite}
+@keyframes hal-cae-c{from{background-position:0 -320px}to{background-position:0 0}}
+
+/* ---- 6. TARJETAS Y LISTAS: tapa de color y guirnalda ------------- */
+.hallow .card,.hallow .cl-panel{position:relative;border-top:3px solid #4A2668}
+.hallow .card::before,.hallow .cl-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;
+  pointer-events:none;background:var(--t-gar) repeat-x left top/150px 31px;
+  animation:hal-luces 5.4s ease-in-out infinite}
+.hallow .card-h,.hallow .cl-panel>*:first-child{padding-top:30px}
+.hallow .card-h::after{content:"";position:absolute;top:4px;right:10px;width:34px;height:24px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-10deg)}
+
+/* ---- 7. MODALES: tapa, guirnalda, adorno y lazo ------------------ */
+.hallow .modal{position:relative;border-top:3px solid #4A2668}
+.hallow .modal-h{position:relative;padding-top:34px}
+.hallow .modal-h::before{content:"";position:absolute;top:0;left:0;right:0;height:28px;z-index:3;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 31px;animation:hal-luces 6s ease-in-out infinite}
+.hallow .modal-h::after{content:"";position:absolute;top:3px;left:8px;width:36px;height:26px;z-index:4;
+  background:var(--t-orn) center/contain no-repeat;pointer-events:none;transform:rotate(-12deg)}
+.hallow .modal-actions{position:relative}
+.hallow .modal-actions::after{content:"";position:absolute;top:-16px;right:14px;width:40px;height:26px;z-index:4;
+  background:var(--t-lazo) center/contain no-repeat;pointer-events:none;transform:rotate(12deg)}
+
+/* ---- 8. BOTONES -------------------------------------------------- */
+.hallow .fab{position:fixed;box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 2px rgba(74,38,104,.45)}
+.hallow .fab::before{content:"";width:17px;height:17px;flex:none;margin-right:-2px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.95}
+.hallow .fab::after{content:"";position:absolute;left:-20px;bottom:-8px;width:30px;height:62px;pointer-events:none;
+  background:var(--t-alto) center/contain no-repeat;transform:rotate(-18deg)}
+.hallow .pill-btn.dark::before{content:"";display:inline-block;vertical-align:-2px;width:14px;height:14px;margin-right:7px;
+  background:var(--t-ico) center/contain no-repeat;opacity:.9}
+.hallow .cfg-tab.on{box-shadow:0 0 0 2px rgba(74,38,104,.4)}
+
+/* ---- 9. INGRESO: guirnalda grande y tapa ------------------------- */
+.hallow .login-card{position:relative;overflow:visible;border-top:3px solid #4A2668;padding-top:48px}
+.hallow .login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:30px;pointer-events:none;
+  background:var(--t-gar) repeat-x left top/150px 33px;
+  animation:hal-luces 5.8s ease-in-out infinite}
+
+/* ---- 10. EL TÍTULO DE CADA PANTALLA LLEVA SU ADORNO -------------- */
+.hallow #pgTitle::after{content:"";display:inline-block;vertical-align:-3px;width:24px;height:17px;margin-left:10px;
+  pointer-events:none;background:var(--t-orn-min) center/contain no-repeat}
+
+/* ---- 11. SALUDO AL PIE DE LA BARRA LATERAL ----------------------- */
+.hallow .xmas-greet{display:flex;align-items:center;gap:7px;margin:14px 2px 0;padding:9px 11px;border-radius:10px;
+  background:linear-gradient(100deg,rgba(232,115,26,.13),rgba(74,38,104,.14));
+  border:1px solid rgba(232,115,26,.30);font-size:11.5px;font-weight:600;color:#7a4a10;letter-spacing:.01em}
+.hallow .xmas-greet svg{flex:none;color:#E8731A}
+/* El texto ("Feliz Halloween") y el icono los pone solo el motor de temas de
+   crm.html, en la tabla SALUDOS. Aquí no hace falta tocarlos.
+   Si alguna vez pegas esto en una versión del HTML que todavia trae el
+   "Felices fiestas" escrito a mano, descomenta estas dos líneas:
+.hallow .xmas-greet span{font-size:0;line-height:0}
+.hallow .xmas-greet span::after{content:"Feliz Halloween";font-size:11.5px;line-height:1.45;letter-spacing:.01em}
+*/
+
+/* ---- 12. CELULAR: se achica, no se quita ------------------------- */
+@media(max-width:880px){
+  .hallow .tb-lights,.hallow .sb-lights{display:none}
+  .hallow .xmas-topgarland{height:30px;background-size:150px 30px}
+  .hallow .topbar{padding-top:24px}
+  .hallow .xmas-pine.tr{width:100px;height:100px}
+  .hallow .xmas-pine.bl{width:86px;height:86px}
+  .hallow .card-h::after{top:3px;right:8px;width:28px;height:20px}
+  .hallow .modal-h::after{top:2px;left:6px;width:30px;height:21px}
+  .hallow .modal-actions::after{top:-13px;right:10px;width:33px;height:22px}
+  .hallow .fab::after{display:none}
+  .hallow #pgTitle::after{width:19px;height:14px;margin-left:7px}
+}
+@media(max-width:390px){
+  .hallow .xmas-topgarland{height:24px;background-size:120px 24px}
+  .hallow .topbar{padding-top:20px}
+  .hallow .xmas-pine.tr{width:78px;height:78px;top:-10px;right:-14px}
+  .hallow .xmas-pine.bl{width:66px;height:66px;left:-14px;bottom:-8px}
+  .hallow .card::before,.hallow .cl-panel::before,.hallow .modal-h::before{height:22px;background-size:118px 24px}
+  .hallow .card-h,.hallow .cl-panel>*:first-child{padding-top:24px}
+  .hallow .modal-h{padding-top:28px}
+  .hallow .card-h::after{width:24px;height:17px;right:6px;top:2px}
+  .hallow #pgTitle::after{width:16px;height:12px;margin-left:5px}
+  .hallow .xmas-greet{padding:8px 9px;font-size:11px}
+  .hallow .login-card{padding-top:40px}
+  .hallow .login-card::before{height:24px;background-size:118px 26px}
+}
+@media (prefers-reduced-motion: reduce){
+  .hallow .brand-dot::before{animation:none;display:none}
+  .hallow .bulb{animation:none;opacity:.9}
+  .hallow .xmas-topgarland,.hallow .card::before,.hallow .cl-panel::before,
+  .hallow .modal-h::before,.hallow .login-card::before,
+  .hallow .content::before,.hallow .content::after{animation:none}
+}
+
+/* La banda del borde superior cruza también la barra lateral: el logo
+   baja lo mismo que el encabezado para que ningún tema lo tape. */
+.xmas .sidebar,.patrias .sidebar,.mujer .sidebar,.hallow .sidebar{padding-top:48px}
+@media(max-width:880px){.xmas .sidebar,.patrias .sidebar,.mujer .sidebar,.hallow .sidebar{padding-top:40px}}
 </style>
 <script>
 /* ==================================================================
-   NAVIDAD — encendido y apagado automático por fecha
-   Enciende .xmas en <html> del 25 de noviembre al 6 de enero.
-   Respeta un apagado manual, válido solo para la temporada en curso.
+   TEMPORADA — un solo motor de temas para el CRM y la página pública
+   Pone en <html> la clase del tema activo: xmas, patrias, mujer o
+   hallow. En "auto" lo decide la fecha; si lo eligen a mano, manda
+   esa elección, que se guarda en la base y la ven las dos páginas.
    ================================================================== */
 (function(){
-  var CLASE='xmas', CLASE_OFF='xmas-apagada', LLAVE='nt_navidad_off';
-  var DESDE={mes:11,dia:25}, HASTA={mes:1,dia:6};
-  var raiz=document.documentElement;
-  function enTemporada(f){
-    var m=f.getMonth()+1, d=f.getDate();
-    if(m===12)return true;
-    if(m===DESDE.mes&&d>=DESDE.dia)return true;
-    if(m===HASTA.mes&&d<=HASTA.dia)return true;
-    return false;
+  var RAIZ=document.documentElement, CACHE='nt_tema';
+  var CLASES=['xmas','patrias','mujer','hallow'];
+  // El orden importa: si dos temporadas se cruzaran, gana la primera.
+  var TEMAS=[
+    {id:'navidad', clase:'xmas',    nombre:'Navidad',          desde:[11,25], hasta:[1,6]},
+    {id:'patrias', clase:'patrias', nombre:'Fiestas Patrias',  desde:[7,20],  hasta:[8,3]},
+    {id:'mujer',   clase:'mujer',   nombre:'Día de la Mujer',  desde:[3,5],   hasta:[3,12]},
+    {id:'hallow',  clase:'hallow',  nombre:'Halloween',        desde:[10,24], hasta:[11,2]}
+  ];
+  function buscar(id){for(var i=0;i<TEMAS.length;i++)if(TEMAS[i].id===id)return TEMAS[i];return null;}
+  // Un rango puede cruzar el fin de año (navidad), de ahí las dos ramas.
+  function dentro(t,f){
+    var hoy=(f.getMonth()+1)*100+f.getDate();
+    var ini=t.desde[0]*100+t.desde[1], fin=t.hasta[0]*100+t.hasta[1];
+    return ini<=fin ? (hoy>=ini&&hoy<=fin) : (hoy>=ini||hoy<=fin);
   }
-  // Nov 2026 y ene 2027 son la misma temporada: "2026". Así un apagado
-  // a mano caduca al terminar la temporada y el año siguiente vuelve sola.
-  function temporada(f){var m=f.getMonth()+1;return String(m===1?f.getFullYear()-1:f.getFullYear());}
-  function leer(){try{return localStorage.getItem(LLAVE);}catch(e){return null;}}
-  function guardar(v){try{v===null?localStorage.removeItem(LLAVE):localStorage.setItem(LLAVE,v);}catch(e){}}
-  function aplicarNavidad(opciones){
-    var o=opciones||{};
-    var hoy=(o.fecha&&typeof o.fecha.getMonth==='function')?o.fecha:new Date();
-    var dentro=enTemporada(hoy);
-    var activa=o.forzar===true?true:dentro;
-    if(activa&&o.forzar!==true&&leer()===temporada(hoy))activa=false;
-    raiz.classList.toggle(CLASE,activa);
-    raiz.classList.toggle(CLASE_OFF,dentro&&!activa);
-    return activa;
+  function temaAuto(f){
+    f=(f&&typeof f.getMonth==='function')?f:new Date();
+    for(var i=0;i<TEMAS.length;i++)if(dentro(TEMAS[i],f))return TEMAS[i].id;
+    return 'ninguno';
   }
-  function apagarNavidad(){guardar(temporada(new Date()));return aplicarNavidad();}
-  function encenderNavidad(){guardar(null);return aplicarNavidad();}
-  function alternarNavidad(){return raiz.classList.contains(CLASE)?apagarNavidad():encenderNavidad();}
-  window.aplicarNavidad=aplicarNavidad;window.apagarNavidad=apagarNavidad;
-  window.encenderNavidad=encenderNavidad;window.alternarNavidad=alternarNavidad;
-  aplicarNavidad();
-  // El CRM se deja abierto todo el día: se revisa cada hora y al volver
-  // a la pestaña, para que entre y salga sola sin recargar.
-  setInterval(aplicarNavidad,3600000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)aplicarNavidad();});
+  // id: 'auto' (por fecha), 'ninguno' (sin adornos) o el id de un tema.
+  function aplicarTema(id,fecha){
+    var elegido=(!id||id==='auto')?temaAuto(fecha):id;
+    var t=buscar(elegido);
+    CLASES.forEach(function(c){RAIZ.classList.remove(c);});
+    if(t)RAIZ.classList.add(t.clase);
+    RAIZ.setAttribute('data-tema',elegido);
+    RAIZ.setAttribute('data-tema-modo',(!id||id==='auto')?'auto':'manual');
+    try{localStorage.setItem(CACHE,id||'auto');}catch(e){}
+    pintarSaludo();
+    return elegido;
+  }
+  function temaGuardado(){try{return localStorage.getItem(CACHE)||'auto';}catch(e){return 'auto';}}
+  // Saludo del pie de la barra lateral: una sola ranura, texto por tema.
+  var SALUDOS={
+    xmas:    ['Felices fiestas',          'M12 2.5 7 9h3l-4 5.5h4L7 20h10l-3-5.5h4L14 9h3Z'],
+    patrias: ['Felices Fiestas Patrias',  'M4 4v16M4 5h15l-3 4 3 4H4'],
+    mujer:   ['Feliz Día de la Mujer',    'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 13v8M9 18h6'],
+    hallow:  ['Feliz Halloween',          'M12 5c4 0 7 3.4 7 7.5S16 21 12 21s-7-3.4-7-8.5S8 5 12 5ZM12 5c0-1.4.6-2.4 2-3']
+  };
+  function pintarSaludo(){
+    var e=document.getElementById('temaSaludo'); if(!e)return;
+    var c=null; for(var k in SALUDOS) if(RAIZ.classList.contains(k)) c=SALUDOS[k];
+    if(!c){e.innerHTML='';return;}
+    e.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+      'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+c[1]+'"/></svg><span>'+c[0]+'</span>';
+  }
+  window.TEMAS=TEMAS;window.temaAuto=temaAuto;window.aplicarTema=aplicarTema;window.temaGuardado=temaGuardado;
+  // Primera pintada con lo último que vimos, para que no parpadee;
+  // en cuanto llegan los datos del local se vuelve a aplicar.
+  aplicarTema(temaGuardado());
+  // Las dos páginas se dejan abiertas horas: se revisa cada hora y al
+  // volver a la pestaña, para que un tema automático entre y salga solo.
+  setInterval(function(){if(RAIZ.getAttribute('data-tema-modo')==='auto')aplicarTema('auto');},3600000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&RAIZ.getAttribute('data-tema-modo')==='auto')aplicarTema('auto');});
 })();
 </script>
 
@@ -852,18 +1422,14 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
         <a href="#promos" class="nav-item" id="nav-promos" data-page="promos" onclick="goPage('promos');return false" data-label="Promociones"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 13.3 13.3 20.5a1.6 1.6 0 0 1-2.3 0L3.5 13V3.5H13l7.5 7.5a1.6 1.6 0 0 1 0 2.3Z"/><circle cx="8" cy="8" r="1.4"/></svg><span>Promociones</span><span class="nav-dot" id="nav-promos-dot" style="display:none"></span></a>
         <a href="#insumos" class="nav-item" id="nav-insumos" data-page="insumos" onclick="goPage('insumos');return false" data-label="Insumos" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h12l-1 7H7L6 2Z"/><path d="M5 9h14l-1 11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 9Z"/></svg><span>Insumos</span></a>
         <a href="#team" class="nav-item" id="nav-team" data-page="team" onclick="goPage('team');return false" data-label="Equipo" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7.5" r="3.3"/><path d="M5 19c.7-3.6 3.4-5.5 7-5.5s6.3 1.9 7 5.5"/></svg><span>Equipo</span></a>
-        <a href="#treasury" class="nav-item" id="nav-treasury" data-page="treasury" onclick="goPage('treasury');return false" data-label="Tesorería" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="17" cy="13.5" r="1.1" fill="currentColor"/></svg><span>Tesorería</span></a>
+        <a href="#temporada" class="nav-item" id="nav-temporada" data-page="temporada" onclick="goPage('temporada');return false" data-label="Temporada"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14 8.6l5.8.3-4.5 3.7 1.5 5.6L12 15.1l-4.8 3.1 1.5-5.6L4.2 8.9l5.8-.3Z"/></svg><span>Temporada</span></a>
         <a href="#config" class="nav-item" id="nav-config" data-page="config" onclick="goPage('config');return false" data-label="Configuración" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18 6l-2 2M8 16l-2 2M18 18l-2-2M8 8 6 6"/></svg><span>Configuración</span></a>
-      </nav>
-      <div class="nav-group-label" id="lbl-reports" style="display:none">Análisis</div>
-      <nav id="nav2">
-        <a href="#reports" class="nav-item" id="nav-reports" data-page="reports" onclick="goPage('reports');return false" data-label="Reportes" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg><span>Reportes</span></a>
       </nav>
       <button class="collapse-btn" id="collapseBtn" onclick="toggleSidebar()" title="Plegar / expandir menú">
         <svg class="cb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         <span class="cb-label">Plegar menú</span>
       </button>
-      <div class="xmas-greet"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 7 9h3l-4 5.5h4L7 20h10l-3-5.5h4L14 9h3Z"/></svg><span>Felices fiestas</span></div>
+      <div class="xmas-greet" id="temaSaludo" aria-hidden="true"></div>
       <div class="side-foot">
         <div class="avatar" id="meAv">·</div>
         <div><div class="who" id="meName">—</div><div class="role" id="meRole">—</div><div class="app-build" id="appBuild"></div></div>
@@ -877,7 +1443,7 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
         <button class="hamb" id="hambBtn" onclick="toggleDrawer()" aria-label="Menú"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div><h1 id="pgTitle">Agenda</h1><div class="sub" id="pgSub">—</div></div>
         <div class="top-actions" id="topActions"><button class="pill-btn dark" onclick="goToday()">Hoy</button></div>
-        <button class="xmas-toggle" type="button" onclick="alternarNavidad()" title="Decoración navideña" aria-label="Activar o desactivar la decoración navideña"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></button>
+        <button class="tema-btn" type="button" onclick="goPage('temporada')" title="Tema de temporada" aria-label="Cambiar el tema de temporada"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 14 8.6l5.8.3-4.5 3.7 1.5 5.6L12 15.1l-4.8 3.1 1.5-5.6L4.2 8.9l5.8-.3Z"/></svg></button>
       </div>
       <div class="content"><span class="xmas-pine tr" aria-hidden="true"></span><span class="xmas-pine bl" aria-hidden="true"></span>
         <div id="page-agenda">
@@ -902,11 +1468,10 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
         <div id="page-clients" style="display:none"></div>
         <div id="page-alerts" style="display:none"></div>
         <div id="page-promos" style="display:none"></div>
+        <div id="page-temporada" style="display:none"></div>
         <div id="page-insumos" style="display:none"></div>
         <div id="page-team" style="display:none"></div>
-        <div id="page-treasury" style="display:none"></div>
         <div id="page-config" style="display:none"></div>
-        <div id="page-reports" style="display:none"></div>
       </div>
     </main>
   </div>
@@ -1128,40 +1693,6 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
     </div>
   </div>
 </div>
-<div class="modal-bg" id="expenseModal" onclick="if(event.target===this)closeAll()">
-  <div class="modal">
-    <div class="modal-h"><div class="ttl">Registrar gasto</div><button class="modal-x" onclick="closeAll()">✕</button></div>
-    <div class="modal-b">
-      <div class="flbl first">Tipo</div>
-      <select class="fin" id="ex-type"><option value="fijo">Gasto fijo (alquiler, servicios…)</option><option value="simple">Compra / gasto simple</option></select>
-      <div class="flbl">Concepto</div>
-      <input class="fin" id="ex-item" placeholder="Ej. Alquiler del local, insumos, luz…">
-      <div class="flbl">Monto (S/)</div>
-      <input class="fin" id="ex-amount" type="number" min="0" step="1" placeholder="0">
-    </div>
-    <div class="modal-actions">
-      <button class="ma" onclick="closeAll()">Cancelar</button>
-      <button class="ma go" onclick="saveExpense()">Guardar gasto</button>
-    </div>
-  </div>
-</div>
-<div class="modal-bg" id="campaignModal" onclick="if(event.target===this)closeAll()">
-  <div class="modal">
-    <div class="modal-h"><div class="ttl">Campaña de marketing</div><button class="modal-x" onclick="closeAll()">✕</button></div>
-    <div class="modal-b">
-      <div class="edit-grid">
-        <div class="full"><div class="flbl first">Inversión en anuncios (S/)</div><input class="fin" id="ca-spend" type="number" min="0" step="1" placeholder="0"></div>
-        <div><div class="flbl">Impresiones</div><input class="fin" id="ca-impr" type="number" min="0" placeholder="0"></div>
-        <div><div class="flbl">Clics</div><input class="fin" id="ca-clicks" type="number" min="0" placeholder="0"></div>
-        <div class="full"><div class="flbl">Leads / Conversiones (Meta)</div><input class="fin" id="ca-conv" type="number" min="0" placeholder="0"></div>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="ma" onclick="closeAll()">Cancelar</button>
-      <button class="ma go" onclick="saveCampaign()">Guardar campaña</button>
-    </div>
-  </div>
-</div>
 <div class="modal-bg" id="insumoModal" onclick="if(event.target===this)closeAll()">
   <div class="modal">
     <div class="modal-h"><div class="ttl">Registrar compra de insumos</div><button class="modal-x" onclick="closeAll()">✕</button></div>
@@ -1189,7 +1720,7 @@ textarea.fin.promo-msg{min-height:132px;line-height:1.5}
         <div style="flex:1"><div class="flbl">Precio (S/)</div><input class="fin" id="svc-price" type="number" min="0" step="1"></div>
         <div style="flex:1"><div class="flbl">Duración (min)</div><input class="fin" id="svc-min" type="number" min="15" step="15"></div>
       </div>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="svc-repair"> Es una reparación (cuenta como arreglo en Reportes y Equipo)</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="svc-repair"> Es una reparación (cuenta como arreglo en Equipo)</label>
     </div>
     <div class="modal-actions">
       <button class="ma del" id="svc-del" onclick="delService()" style="display:none">🗑</button>
@@ -1337,6 +1868,7 @@ let me=null,services=[],staff=[],complements=[],appts=[],curDate=new Date(),mcRe
 let agendaView='day';
 let selClient=null,editingId=null,formStatus='confirmado',selComps=new Set(),endManual=false;
 function banner(m,t){const b=document.getElementById('banner');b.textContent=m;b.className=t;if(t==='ok')setTimeout(()=>b.className='',2600);}
+function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}   // movida aquí: la usan Promociones, Clientas, Alertas, Insumos y más
 function ymd(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10);}
 function sameDay(a,b){return a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();}
 function fmtHr(d){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';let hh=h%12;if(hh==0)hh=12;return hh+(m?(':'+String(m).padStart(2,'0')):'')+' '+ap;}
@@ -1369,6 +1901,73 @@ function initSidebar(){
     document.querySelector('.shell').classList.add('collapsed');
   }
 }
+/* ===================== TEMPORADA ===================== */
+// El tema vive dentro de locations.schedule_json, el mismo sitio del
+// que la página de las clientas ya lee el horario. Así las dos páginas
+// se enteran del cambio sin tocar nada más.
+function puedeCambiarTema(){return !!me&&(me.role==='admin'||me.role==='recepcion');}
+const TEMA_FICHAS=[
+  {id:'auto',    nombre:'Automático',       sub:'Cambia solo según la fecha',  cols:['#C9A86A','#C0404F','#6B9B76','#8B5CA8'], ico:'🗓'},
+  {id:'navidad', nombre:'Navidad',          sub:'25 de noviembre al 6 de enero', cols:['#C0404F','#4F7F5B','#C9A86A','#E8B4BC'], ico:'🎄'},
+  {id:'patrias', nombre:'Fiestas Patrias',  sub:'20 de julio al 3 de agosto',  cols:['#C8102E','#ffffff','#C9A86A','#B5651D'], ico:'🇵🇪'},
+  {id:'mujer',   nombre:'Día de la Mujer',  sub:'5 al 12 de marzo',            cols:['#7B3F9D','#E8B4BC','#F2C94C','#ffffff'], ico:'💜'},
+  {id:'hallow',  nombre:'Halloween',        sub:'24 de octubre al 2 de noviembre', cols:['#E8731A','#4A2668','#1d1d1f','#C9A86A'], ico:'🎃'},
+  {id:'ninguno', nombre:'Sin tema',         sub:'El estudio sin adornos',      cols:['#f5f5f7','#e8e8ed','#e8b4bc','#c98a96'], ico:'○'}
+];
+function temaActual(){return (locationSchedule&&locationSchedule.theme)||'auto';}
+function renderTemporada(){
+  const box=document.getElementById('page-temporada');
+  if(!box)return;
+  const puede=puedeCambiarTema(), actual=temaActual(), auto=temaAuto();
+  let h='<div class="tema-wrap">';
+  if(!puede){
+    h+='<div class="promo-ro-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8.2v.1"/></svg>'
+      +'<div>El tema lo elige la administración. Acá ves cuál está puesto.</div></div>';
+  }else{
+    h+='<div class="tema-intro">Elige cómo se ve el estudio. El cambio es inmediato y lo ven también las clientas en la página de reservas.</div>';
+  }
+  h+='<div class="tema-grid">';
+  TEMA_FICHAS.forEach(t=>{
+    const on=actual===t.id;
+    const esElAuto=(t.id==='auto'&&auto!=='ninguno');
+    const nAuto=TEMA_FICHAS.find(x=>x.id===auto);
+    h+='<button class="tema-card'+(on?' on':'')+'"'+(puede?'':' disabled')+' onclick="elegirTema(\''+t.id+'\')" aria-pressed="'+on+'">'
+      +'<div class="tema-sw">'+t.cols.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>'
+      +'<div class="tema-nm"><span class="em">'+t.ico+'</span>'+esc2(t.nombre)+(on?'<span class="tema-on">Puesto</span>':'')+'</div>'
+      +'<div class="tema-sub">'+esc2(t.sub)+(esElAuto&&nAuto?' · hoy sería '+esc2(nAuto.nombre):'')+'</div>'
+      +'</button>';
+  });
+  box.innerHTML=h+'</div></div>';
+}
+async function elegirTema(id){
+  if(!puedeCambiarTema()){banner('Solo administración y recepción pueden cambiar el tema.','err');return;}
+  const antes=temaActual();
+  aplicarTema(id);                                   // se ve al instante
+  // El tema comparte sitio con el horario del local. Se relee de la base
+  // justo antes de escribir, para no pisar el refrigerio ni un cambio de
+  // horario que otra persona haya guardado mientras tanto.
+  const {data:fresco,error:eLeer}=await sb.from('locations')
+    .select('schedule_json').eq('id',me.location_id).single();
+  if(eLeer){
+    aplicarTema(antes);
+    banner('No se pudo leer el horario del local: '+eLeer.message,'err');
+    return;
+  }
+  const base=(fresco&&fresco.schedule_json)||locationSchedule||{};
+  const sch=Object.assign({},base,{theme:id});
+  const {error}=await sb.from('locations').update({schedule_json:sch}).eq('id',me.location_id);
+  if(error){
+    aplicarTema(antes);                              // deshacer si no guardó
+    banner('No se pudo guardar el tema: '+error.message,'err');
+    return;
+  }
+  locationSchedule=sch;
+  const f=TEMA_FICHAS.find(x=>x.id===id);
+  banner(id==='auto'?'Tema automático: cambia solo según la fecha.'
+        :(id==='ninguno'?'Adornos quitados.':'Tema puesto: '+(f?f.nombre:id)+'. Las clientas ya lo ven.'),'ok');
+  renderTemporada();
+}
+
 /* ===================== PROMOCIONES ===================== */
 let promos=[];
 function puedeEditarPromos(){return !!me&&(me.role==='admin'||me.role==='recepcion');}
@@ -1722,16 +2321,14 @@ async function boot(){
   if(prof.active===false){await sb.auth.signOut();banner('Tu acceso está suspendido. Consulta con la administración.','err');setTimeout(()=>location.reload(),2500);return;}
   me=prof;
   let locName='NailTopia';
-  if(me.location_id){const {data:loc}=await sb.from('locations').select('name,schedule_json').eq('id',me.location_id).single();if(loc){locName=loc.name;locationSchedule=loc.schedule_json||{};}}
+  if(me.location_id){const {data:loc}=await sb.from('locations').select('name,schedule_json').eq('id',me.location_id).single();if(loc){locName=loc.name;locationSchedule=loc.schedule_json||{};aplicarTema(locationSchedule.theme||'auto');}}
   document.getElementById('locName').textContent=locName;
   document.getElementById('meName').textContent=me.full_name;
   document.getElementById('meRole').textContent=({admin:'Administrador',recepcion:'Recepción',manicurista:'Manicurista'})[me.role]||me.role;
   document.getElementById('meAv').textContent=(me.full_name||'·')[0];
   if(me.role==='admin')document.getElementById('nav-team').style.display='flex';
   if(me.role==='admin'||me.role==='recepcion')document.getElementById('nav-insumos').style.display='flex';
-  if(me.role==='admin')document.getElementById('nav-treasury').style.display='flex';
   if(me.role==='admin')document.getElementById('nav-config').style.display='flex';
-  if(me.role==='admin'){document.getElementById('nav-reports').style.display='flex';document.getElementById('lbl-reports').style.display='block';}
   if(isReadOnlyRole()){
     document.querySelector('a[data-page="clients"]').style.display='none';
     document.querySelector('a[data-page="alerts"]').style.display='none';
@@ -1755,10 +2352,10 @@ async function boot(){
 }
 // Páginas válidas según el rol (las ocultas no son accesibles por enlace directo)
 function allowedPages(){
-  if(isReadOnlyRole())return ['agenda','promos'];
-  const base=['agenda','clients','alerts','promos'];
+  if(isReadOnlyRole())return ['agenda','promos','temporada'];
+  const base=['agenda','clients','alerts','promos','temporada'];
   if(me&&(me.role==='admin'||me.role==='recepcion'))base.push('insumos');
-  if(me&&me.role==='admin')base.push('team','treasury','config','reports');
+  if(me&&me.role==='admin')base.push('team','config');
   return base;
 }
 function applyHashRoute(){
@@ -2653,6 +3250,9 @@ let fichaHist=[], fichaClientName='';
 function toggleDrawer(){document.querySelector('.sidebar').classList.toggle('open');document.getElementById('drawerBg').classList.toggle('open');}
 function closeDrawer(){document.querySelector('.sidebar').classList.remove('open');document.getElementById('drawerBg').classList.remove('open');}
 function goPage(p){
+  // Un enlace guardado a una pantalla que ya no existe cae en la agenda
+  // en vez de dejar la ventana en blanco.
+  if(me&&!allowedPages().includes(p))p='agenda';
   curPage=p;
   if(('#'+p)!==location.hash){try{history.replaceState(null,'','#'+p);}catch(e){location.hash=p;}}
   closeDrawer();
@@ -2661,22 +3261,19 @@ function goPage(p){
   document.getElementById('page-clients').style.display=(p==='clients')?'block':'none';
   document.getElementById('page-alerts').style.display=(p==='alerts')?'block':'none';
   document.getElementById('page-promos').style.display=(p==='promos')?'block':'none';
+  document.getElementById('page-temporada').style.display=(p==='temporada')?'block':'none';
   document.getElementById('page-insumos').style.display=(p==='insumos')?'block':'none';
   document.getElementById('page-team').style.display=(p==='team')?'block':'none';
-  document.getElementById('page-treasury').style.display=(p==='treasury')?'block':'none';
   document.getElementById('page-config').style.display=(p==='config')?'block':'none';
-  document.getElementById('page-reports').style.display=(p==='reports')?'block':'none';
   document.getElementById('fab').style.display=(p==='agenda')?'flex':'none';
-  document.querySelectorAll('#nav2 .nav-item').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===p));
   if(p==='agenda'){document.getElementById('pgTitle').textContent='Agenda';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="goToday()">Hoy</button>';renderDayLabel();}
   else if(p==='clients'){document.getElementById('pgTitle').textContent='Clientas';document.getElementById('pgSub').textContent='Base de datos de clientas';document.getElementById('topActions').innerHTML=(me.role==='admin'?'<button class="pill-btn" onclick="exportClientas()">⬇ Excel</button>':'')+'<button class="pill-btn dark" onclick="newClient()">＋ Nueva clienta</button>';renderClientsList('');}
   else if(p==='alerts'){document.getElementById('pgTitle').textContent='Alertas y seguimiento';document.getElementById('pgSub').textContent='Mensajes pendientes para que tus clientas vuelvan';document.getElementById('topActions').innerHTML='';renderAlerts();}
+  else if(p==='temporada'){document.getElementById('pgTitle').textContent='Temporada';document.getElementById('pgSub').textContent='El tema que ven el equipo y las clientas';document.getElementById('topActions').innerHTML='';renderTemporada();}
   else if(p==='promos'){document.getElementById('pgTitle').textContent='Promociones';document.getElementById('pgSub').textContent=puedeEditarPromos()?'Mensajes listos para que el equipo los envíe':'Mensajes listos para copiar y enviar';document.getElementById('topActions').innerHTML=puedeEditarPromos()?'<button class="pill-btn dark" onclick="promoNew()">＋ Nueva promoción</button>':'';renderPromos();}
   else if(p==='insumos'){document.getElementById('pgTitle').textContent='Insumos';document.getElementById('pgSub').textContent='Control de compras de insumos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="openInsumo()">＋ Registrar compra</button>';renderInsumos();}
   else if(p==='team'){document.getElementById('pgTitle').textContent='Equipo';document.getElementById('pgSub').textContent='Colaboradores, asistencia y sueldos';document.getElementById('topActions').innerHTML='<button class="pill-btn dark" onclick="newStaff()">＋ Nuevo colaborador</button>';renderTeam();}
-  else if(p==='treasury'){document.getElementById('pgTitle').textContent='Tesorería';document.getElementById('pgSub').textContent='Caja, gastos y cierre de mes';document.getElementById('topActions').innerHTML='';renderTreasury();}
   else if(p==='config'){document.getElementById('pgTitle').textContent='Configuración';document.getElementById('pgSub').textContent='Servicios, horarios, alertas y usuarios';document.getElementById('topActions').innerHTML='';renderConfig();}
-  else if(p==='reports'){document.getElementById('pgTitle').textContent='Reportes';document.getElementById('pgSub').textContent='Análisis del negocio';document.getElementById('topActions').innerHTML='';renderReports();}
 }
 async function renderClientsList(q){
   const box=document.getElementById('page-clients');
@@ -3602,141 +4199,6 @@ function printDoc(title,body){
   w.document.write('<html><head><title>'+title+'</title><style>body{font-family:Georgia,serif;max-width:640px;margin:50px auto;padding:0 20px;line-height:1.7;color:#222;white-space:pre-wrap}h2{font-family:Arial}</style></head><body><h2>'+title+'</h2>'+body.replace(/</g,'&lt;')+'<br><br><button onclick="window.print()" style="font-family:Arial;padding:10px 18px;border:none;background:#1d1d1f;color:#fff;border-radius:8px;cursor:pointer">Imprimir / Guardar PDF</button></body></html>');
   w.document.close();
 }
-/* ===================== TESORERÍA (admin) ===================== */
-let trMonth=new Date(); // mes mostrado
-function monthBounds(d){const f=new Date(d.getFullYear(),d.getMonth(),1);const l=new Date(d.getFullYear(),d.getMonth()+1,0);return{first:f,last:l};}
-function monthKey(d){return ymd(new Date(d.getFullYear(),d.getMonth(),1));}
-async function renderTreasury(){
-  const box=document.getElementById('page-treasury');
-  if(me.role!=='admin'){box.innerHTML='<div class="cl-empty">Solo el administrador puede ver Tesorería.</div>';return;}
-  box.innerHTML='<div class="cl-empty">Calculando caja…</div>';
-  const {first,last}=monthBounds(trMonth);
-  const mk=monthKey(trMonth);
-  const monthStr=MONS[trMonth.getMonth()].charAt(0).toUpperCase()+MONS[trMonth.getMonth()].slice(1)+' '+trMonth.getFullYear();
-
-  // INGRESOS: pagos efectivos del mes (tabla payments)
-  const {data:pays}=await sb.from('payments').select('total,method,paid_at')
-    .eq('company_id',me.company_id).gte('paid_at',first.toISOString()).lte('paid_at',new Date(last.getFullYear(),last.getMonth(),last.getDate(),23,59,59).toISOString());
-  let ingresos=0; const porMetodo={yape:0,plin:0,efectivo:0,tarjeta:0,transferencia:0};
-  (pays||[]).forEach(p=>{if(p.method==='giftcard'||p.method==='paquete')return; // canjes: el dinero ya entró al venderse
-    ingresos+=Number(p.total||0);porMetodo[p.method]=(porMetodo[p.method]||0)+Number(p.total||0);});
-
-  // GASTOS del mes
-  const {data:exps}=await sb.from('expenses').select('id,type,item,amount,period_month').eq('company_id',me.company_id).eq('period_month',mk).order('created_at',{ascending:false});
-  let gastos=0;(exps||[]).forEach(e=>gastos+=Number(e.amount||0));
-
-  // SUELDOS del mes (planilla calculada de cada colaborador activo)
-  const {data:team}=await sb.from('staff').select('id,full_name').eq('company_id',me.company_id).eq('active',true);
-  const {data:salRows}=await sb.from('staff_salary').select('staff_id,monthly_salary').eq('company_id',me.company_id);
-  const salMap={};(salRows||[]).forEach(r=>salMap[r.staff_id]=Number(r.monthly_salary||0));
-  let sueldos=0; const sueldoDetalle=[];
-  const comCfgT=await getCommissionCfg(true);
-  for(const s of (team||[])){
-    let ap=null;
-    try{
-      const {data:pr}=await sb.rpc('calc_payroll',{p_staff:s.id,p_month:mk});
-      if(pr&&pr[0]&&pr[0].a_pagar!=null)ap=Number(pr[0].a_pagar);
-    }catch(e){}
-    // solo si la planilla no respondió, usa el sueldo configurado (0 = no trabajó ese mes)
-    if(ap===null)ap=salMap[s.id]||0;
-    if(comCfgT.enabled){try{const {data:cm}=await sb.rpc('calc_commission',{p_staff:s.id,p_month:mk});if(cm&&cm[0])ap+=Number(cm[0].total||0);}catch(e){}}
-    sueldos+=ap; sueldoDetalle.push({nombre:s.full_name,monto:ap});
-  }
-
-  // MARKETING del mes
-  const {data:camps}=await sb.from('campaigns').select('*').eq('company_id',me.company_id).eq('period_month',mk);
-  let marketing=0,leads=0;(camps||[]).forEach(c=>{marketing+=Number(c.ad_spend||0);leads+=Number(c.conversions||0);});
-
-  // EFICIENCIA (automático del sistema)
-  const monthEndISO=new Date(last.getFullYear(),last.getMonth(),last.getDate(),23,59,59).toISOString();
-  const {count:agendadas}=await sb.from('appointments').select('id',{count:'exact',head:true})
-    .eq('company_id',me.company_id).gte('created_at',first.toISOString()).lte('created_at',monthEndISO);
-  const {count:atendidas}=await sb.from('appointments').select('id',{count:'exact',head:true})
-    .eq('company_id',me.company_id).eq('status','concluido').gte('starts_at',first.toISOString()).lte('starts_at',monthEndISO);
-  const {count:nuevas}=await sb.from('clients').select('id',{count:'exact',head:true})
-    .eq('company_id',me.company_id).gte('created_at',first.toISOString()).lte('created_at',monthEndISO);
-  const agd=agendadas||0, atd=atendidas||0, nvs=nuevas||0;
-
-  const utilidad=ingresos-gastos-sueldos-marketing;
-
-  // ¿mes cerrado?
-  const {data:mc}=await sb.from('month_close').select('*').eq('company_id',me.company_id).eq('period_month',mk).limit(1);
-  const cerrado=mc&&mc[0]&&mc[0].closed;
-
-  // lista de gastos
-  let exHtml=(exps&&exps.length)?exps.map(e=>'<div class="kv"><span class="k">'+(e.type==='fijo'?'🏠 ':'🛍 ')+e.item+'</span><span class="v" style="display:flex;gap:10px;align-items:center">S/'+Number(e.amount).toFixed(0)+' <span class="del" style="cursor:pointer;color:var(--ink-3)" onclick="delExpense(\''+e.id+'\')">✕</span></span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin gastos registrados este mes.</div>';
-
-  box.innerHTML=
-   '<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">'
-   +'<button class="pill-btn" onclick="trShift(-1)">‹</button>'
-   +'<div style="font-size:16px;font-weight:600;min-width:150px;text-align:center">'+monthStr+'</div>'
-   +'<button class="pill-btn" onclick="trShift(1)">›</button>'
-   +(cerrado?'<span class="badge" style="background:var(--st-conc);color:#5f4d83">Mes cerrado</span>':'')+'</div>'
-   +'<div class="kpi-row" style="margin-bottom:18px">'
-     +'<div class="kpi"><div class="lab">Ingresos cobrados</div><div class="val">S/'+ingresos.toFixed(0)+'</div></div>'
-     +'<div class="kpi"><div class="lab">Gastos</div><div class="val">S/'+gastos.toFixed(0)+'</div></div>'
-     +'<div class="kpi"><div class="lab">Sueldos</div><div class="val">S/'+sueldos.toFixed(0)+'</div></div>'
-     +'<div class="kpi"><div class="lab">Marketing</div><div class="val">S/'+marketing.toFixed(0)+'</div></div>'
-     +'<div class="kpi" style="border-color:var(--rose-deep)"><div class="lab">Utilidad</div><div class="val" style="color:'+(utilidad>=0?'var(--st-disp-b)':'#b1373a')+'">S/'+utilidad.toFixed(0)+'</div></div>'
-   +'</div>'
-   +'<div class="ficha-grid"><div>'
-     +'<div class="card"><div class="card-h">Cierre de caja del día</div><div class="card-b" id="tr-cierre"></div></div>'
-     +'<div class="card"><div class="card-h">Gift cards<span class="add" onclick="openGiftCard()">＋ Vender</span></div><div class="card-b" id="tr-gifts"></div></div>'
-     +'<div class="card"><div class="card-h">Gastos del mes<span class="add" onclick="openExpense()">＋ Agregar</span></div><div class="card-b">'+exHtml+'</div></div>'
-     +'<div class="card"><div class="card-h">Marketing y eficiencia<span class="add" onclick="openCampaign()">＋ Campaña</span></div><div class="card-b">'
-       +'<div class="kv"><span class="k">Inversión en anuncios</span><span class="v">S/'+marketing.toFixed(0)+'</span></div>'
-       +'<div class="kv"><span class="k">Leads / Conversiones (Meta)</span><span class="v">'+leads+'</span></div>'
-       +'<div class="kv"><span class="k">Citas agendadas (mes)</span><span class="v">'+agd+'</span></div>'
-       +'<div class="kv"><span class="k">Citas atendidas (mes)</span><span class="v">'+atd+'</span></div>'
-       +'<div class="kv"><span class="k">Clientas nuevas (mes)</span><span class="v">'+nvs+'</span></div>'
-       +'<div class="kv" style="margin-top:8px"><span class="k">Conversión leads → agendadas</span><span class="v">'+(leads>0?Math.round(agd/leads*100)+'%':'—')+'</span></div>'
-       +'<div class="kv"><span class="k">Costo por cita agendada</span><span class="v">'+(agd>0&&marketing>0?'S/'+(marketing/agd).toFixed(1):'—')+'</span></div>'
-       +'<div class="kv"><span class="k">Costo por clienta nueva</span><span class="v">'+(nvs>0&&marketing>0?'S/'+(marketing/nvs).toFixed(1):'—')+'</span></div>'
-       +'<div class="kv" style="border:none"><span class="k">% clientas nuevas / atendidas</span><span class="v">'+(atd>0?Math.round(nvs/atd*100)+'%':'—')+'</span></div>'
-     +'</div></div>'
-   +'</div><div>'
-     +'<div class="card"><div class="card-h">Ingresos por método</div><div class="card-b">'
-       +Object.keys(porMetodo).map(m=>'<div class="kv"><span class="k">'+(METHOD_LBL[m]||m)+'</span><span class="v">S/'+porMetodo[m].toFixed(0)+'</span></div>').join('')
-     +'</div></div>'
-     +'<div class="card"><div class="card-h">Sueldos (planilla)</div><div class="card-b">'
-       +(sueldoDetalle.length?sueldoDetalle.map(d=>'<div class="kv"><span class="k">'+d.nombre+'</span><span class="v">S/'+d.monto.toFixed(0)+'</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin colaboradores.</div>')
-     +'</div></div>'
-     +'<div class="card"><div class="card-b">'
-       +(cerrado
-         ?'<div style="font-size:13px;color:var(--ink-2)">Este mes ya fue cerrado. Utilidad registrada: <b>S/'+(mc[0].utility!=null?Number(mc[0].utility).toFixed(0):utilidad.toFixed(0))+'</b></div>'
-         :'<button class="pill-btn dark" style="width:100%" onclick="closeMonth('+ingresos+','+gastos+','+sueldos+','+marketing+','+utilidad+')">Cerrar mes y registrar utilidad</button>')
-     +'</div></div>'
-   +'</div></div>';
-  renderCierre(todayKey());renderGiftCards();
-}
-function trShift(n){trMonth=new Date(trMonth.getFullYear(),trMonth.getMonth()+n,1);renderTreasury();}
-function openExpense(){document.getElementById('ex-type').value='fijo';document.getElementById('ex-item').value='';document.getElementById('ex-amount').value='';document.getElementById('expenseModal').classList.add('show');}
-async function saveExpense(){
-  const item=document.getElementById('ex-item').value.trim();
-  const amount=Number(document.getElementById('ex-amount').value||0);
-  if(!item||amount<=0){banner('Escribe el concepto y un monto válido.','err');return;}
-  const {error}=await sb.from('expenses').insert({company_id:me.company_id,location_id:me.location_id,type:document.getElementById('ex-type').value,item,amount,period_month:monthKey(trMonth),created_by:me.id});
-  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
-  banner('Gasto registrado.','ok');closeAll();renderTreasury();
-}
-async function delExpense(id){const {error}=await sb.from('expenses').delete().eq('id',id);if(error){banner(error.message,'err');return;}renderTreasury();}
-function openCampaign(){['ca-spend','ca-impr','ca-clicks','ca-conv'].forEach(i=>document.getElementById(i).value='');document.getElementById('campaignModal').classList.add('show');}
-async function saveCampaign(){
-  const spend=Number(document.getElementById('ca-spend').value||0);
-  const {error}=await sb.from('campaigns').insert({company_id:me.company_id,location_id:me.location_id,period_month:monthKey(trMonth),
-    ad_spend:spend,booked:0,
-    impressions:Number(document.getElementById('ca-impr').value||0),clicks:Number(document.getElementById('ca-clicks').value||0),
-    conversions:Number(document.getElementById('ca-conv').value||0)});
-  if(error){banner('No se pudo guardar: '+error.message,'err');return;}
-  banner('Campaña registrada.','ok');closeAll();renderTreasury();
-}
-async function closeMonth(ing,gas,sue,mkt,util){
-  if(!confirm('¿Cerrar este mes? Quedará registrada la utilidad de S/'+util.toFixed(0)+'.'))return;
-  const {error}=await sb.from('month_close').upsert({company_id:me.company_id,location_id:me.location_id,period_month:monthKey(trMonth),
-    total_income:ing,total_expense:gas,total_payroll:sue,utility:util,closed:true,closed_at:new Date().toISOString()},{onConflict:'location_id,period_month'});
-  if(error){banner('No se pudo cerrar: '+error.message,'err');return;}
-  banner('Mes cerrado. Utilidad registrada.','ok');renderTreasury();
-}
 /* ===================== CONFIGURACIÓN (admin) ===================== */
 let cfgTab='servicios';
 function renderConfig(){
@@ -3850,6 +4312,8 @@ async function saveHours(){
     else if(ls<o||le>cl)errs.push(DAYNAME[k]+': el almuerzo tiene que estar dentro del horario de atención ('+d.open+' a '+d.close+').');
   });
   if(errs.length){banner(errs[0],'err');return;}
+  // el tema vive en el mismo objeto: hay que conservarlo
+  if(locationSchedule&&locationSchedule.theme)sch.theme=locationSchedule.theme;
   const {error}=await sb.from('locations').update({schedule_json:sch}).eq('id',me.location_id);
   if(error){banner('No se pudo guardar: '+error.message,'err');return;}
   locationSchedule=sch;banner('Horarios guardados.','ok');
@@ -4002,259 +4466,6 @@ async function deleteUser(id,nombre){
     renderCfgBody();
   }catch(e){banner('No se pudo eliminar: '+(e.message||e),'err');}
 }
-let repMonth=new Date();
-let repRange=null; // {from:Date,to:Date} cuando hay rango personalizado
-function repShift(n){repRange=null;repMonth=new Date(repMonth.getFullYear(),repMonth.getMonth()+n,1);renderReports();}
-function repApplyRange(){
-  const f=document.getElementById('rep-from').value, t=document.getElementById('rep-to').value;
-  if(!f||!t){banner('Elige fecha desde y hasta.','err');return;}
-  if(f>t){banner('La fecha "desde" no puede ser mayor que "hasta".','err');return;}
-  repRange={from:new Date(f+'T00:00:00'),to:new Date(t+'T00:00:00')};
-  renderReports();
-}
-function repClearRange(){repRange=null;renderReports();}
-function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-async function renderReports(){
-  const box=document.getElementById('page-reports');
-  if(me.role!=='admin'){box.innerHTML='<div class="cl-empty">Solo el administrador puede ver Reportes.</div>';return;}
-  box.innerHTML='<div class="cl-empty">Analizando datos…</div>';
-  let first,last,periodoStr,esRango=!!repRange;
-  if(repRange){
-    first=new Date(repRange.from.getFullYear(),repRange.from.getMonth(),repRange.from.getDate());
-    last=new Date(repRange.to.getFullYear(),repRange.to.getMonth(),repRange.to.getDate());
-    periodoStr=fmtDate(first.toISOString())+' – '+fmtDate(last.toISOString());
-  }else{
-    const y=repMonth.getFullYear(),mo=repMonth.getMonth();
-    first=new Date(y,mo,1); last=new Date(y,mo+1,0);
-    periodoStr=MONS[mo].charAt(0).toUpperCase()+MONS[mo].slice(1)+' '+y;
-  }
-  const firstISO=first.toISOString(), lastISO=new Date(last.getFullYear(),last.getMonth(),last.getDate(),23,59,59).toISOString();
-  const monthStr=periodoStr;
-  const nDays=Math.round((last-first)/86400000)+1;
-
-  // citas del mes (por fecha de inicio)
-  const {data:appts}=await sb.from('appointments').select('id,client_id,staff_id,service_id,starts_at,ends_at,status,price,paid,booked_via')
-    .eq('company_id',me.company_id).gte('starts_at',firstISO).lte('starts_at',lastISO);
-  const A=appts||[];
-  // pagos del mes (ingresos reales)
-  const {data:pays}=await sb.from('payments').select('total,paid_at,appointment_id,method').eq('company_id',me.company_id).gte('paid_at',firstISO).lte('paid_at',lastISO);
-  const PAY=pays||[];
-  // clientas nuevas del mes
-  const {count:nuevasCnt}=await sb.from('clients').select('id',{count:'exact',head:true}).eq('company_id',me.company_id).gte('created_at',firstISO).lte('created_at',lastISO);
-
-  // mapas de nombres
-  const svcMap={};services.forEach(s=>svcMap[s.id]=s);
-  const stfMap={};staff.forEach(s=>stfMap[s.id]=s);
-
-  // ---- Estados de citas
-  const estados={confirmado:0,concluido:0,no_asistio:0,pendiente:0,en_espera:0,reservado:0,cancelado:0};
-  A.forEach(a=>{const s=normStatus(a.status);if(estados[s]!=null)estados[s]++;});
-  const totalCitas=A.length, atendidas=estados.concluido, noAsistio=estados.no_asistio;
-
-  // ---- Ventas por día (de pagos) — soporta rango
-  const ventasDia=new Array(nDays).fill(0);
-  PAY.forEach(p=>{if(p.method==='giftcard'||p.method==='paquete')return;const d=new Date(p.paid_at);const idx=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(first.getFullYear(),first.getMonth(),first.getDate()))/86400000);if(idx>=0&&idx<nDays)ventasDia[idx]+=Number(p.total||0);});
-  const totalVentas=ventasDia.reduce((a,b)=>a+b,0);
-
-  // ---- Servicios más vendidos (de citas concluidas)
-  const svcCount={},svcRev={};
-  A.filter(a=>a.status==='concluido').forEach(a=>{const n=svcMap[a.service_id]?svcMap[a.service_id].name:'Otro';svcCount[n]=(svcCount[n]||0)+1;svcRev[n]=(svcRev[n]||0)+Number(a.price||0);});
-  const svcTop=Object.keys(svcCount).map(k=>({k,c:svcCount[k],r:svcRev[k]})).sort((a,b)=>b.c-a.c).slice(0,7);
-
-  // ---- Técnicas/sistemas
-  const sysCount={};
-  A.filter(a=>a.status==='concluido').forEach(a=>{const s=svcMap[a.service_id];const t=(s&&s.system_type)?s.system_type:'Sin sistema';sysCount[t]=(sysCount[t]||0)+1;});
-  const sysTop=Object.keys(sysCount).map(k=>({k,c:sysCount[k]})).sort((a,b)=>b.c-a.c);
-
-  // ---- Horas pico (heatmap día-semana x franja)
-  const horas={}; // key dow-hour
-  A.forEach(a=>{const d=new Date(a.starts_at);const k=d.getDay()+'-'+d.getHours();horas[k]=(horas[k]||0)+1;});
-
-  // ---- Desempeño + ocupación por manicurista
-  const perf={}; // staff_id -> {citas,rev,min}
-  A.forEach(a=>{
-    if(!a.staff_id)return;
-    if(!perf[a.staff_id])perf[a.staff_id]={citas:0,rev:0,min:0,clientesMes:new Set(),arreglos:0};
-    if(a.status==='concluido'&&!(svcMap[a.service_id]&&svcMap[a.service_id].is_repair)){
-      perf[a.staff_id].citas++;
-      perf[a.staff_id].rev+=Number(a.price||0);
-      if(a.client_id)perf[a.staff_id].clientesMes.add(a.client_id);
-      const dur=(new Date(a.ends_at)-new Date(a.starts_at))/60000;perf[a.staff_id].min+=dur>0?dur:0;
-    }
-  });
-  // reparaciones (servicio "Reparación") atribuidas a la manicurista del trabajo original
-  try{
-    const {data:ra}=await sb.rpc('repair_attribution',{p_from:firstISO,p_to:new Date(new Date(lastISO).getTime()+1000).toISOString()});
-    (ra||[]).forEach(r=>{const sid=r.original_staff_id;if(!sid)return;if(!perf[sid])perf[sid]={citas:0,rev:0,min:0,clientesMes:new Set(),arreglos:0};perf[sid].arreglos=(perf[sid].arreglos||0)+1;});
-  }catch(e){}
-  // citas del mes anterior para calcular retorno
-  const prevFirst=new Date(first.getFullYear(),first.getMonth()-1,1);
-  const prevLast=new Date(first.getFullYear(),first.getMonth(),0,23,59,59);
-  const {data:prevAppts}=await sb.from('appointments').select('client_id,staff_id,status')
-    .eq('company_id',me.company_id).gte('starts_at',prevFirst.toISOString()).lte('starts_at',prevLast.toISOString())
-    .eq('status','concluido');
-  const prevPerf={};
-  (prevAppts||[]).forEach(a=>{
-    if(!a.staff_id)return;
-    if(!prevPerf[a.staff_id])prevPerf[a.staff_id]=new Set();
-    if(a.client_id)prevPerf[a.staff_id].add(a.client_id);
-  });
-  const perfArr=Object.keys(perf).map(id=>{
-    const p=perf[id];
-    const clientesMes=p.clientesMes;
-    const clientesPrev=prevPerf[id]||new Set();
-    const retornaron=[...clientesMes].filter(cid=>clientesPrev.has(cid)).length;
-    const pctRetorno=clientesMes.size>0?Math.round(retornaron/clientesMes.size*100):0;
-    return {id,nombre:stfMap[id]?stfMap[id].full_name:'—',...p,
-      clientesCnt:clientesMes.size,retornaron,pctRetorno};
-  }).sort((a,b)=>b.rev-a.rev);
-
-  // ---- Nuevas vs recurrentes (de citas concluidas con clienta)
-  const clientFirst={};
-  // para saber recurrencia, contamos clientas distintas con cita este mes y cuántas son nuevas (creadas este mes ya está en nuevasCnt)
-  const clientasMes=new Set(A.map(a=>a.client_id).filter(Boolean));
-  const nuevas=nuevasCnt||0; const recurrentes=Math.max(0,clientasMes.size-nuevas);
-
-  // ====== Render ======
-  // -- Retorno por manicurista
-  let retornoHtml='';
-  if(perfArr.length){
-    const maxRet=Math.max(1,...perfArr.map(p=>p.clientesCnt));
-    retornoHtml=perfArr.map(p=>{
-      const pctBar=Math.round(p.pctRetorno);
-      const arregloBadge=p.arreglos>0
-        ?'<span style="margin-left:6px;background:#fdecea;color:#b1373a;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600">🔧 '+p.arreglos+(p.arreglos>1?' reparaciones':' reparación')+'</span>'
-        :'';
-      return '<div style="margin-bottom:14px">'
-        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">'
-        +'<span style="font-size:13px;font-weight:600">'+esc2(p.nombre)+'</span>'
-        +'<span style="font-size:12px;color:var(--ink-3)">'+p.retornaron+' de '+p.clientesCnt+' clientas volvieron</span>'
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:8px">'
-        +'<div style="flex:1;background:var(--cloud);border-radius:8px;height:14px;overflow:hidden">'
-        +'<div style="height:100%;width:'+pctBar+'%;background:linear-gradient(90deg,#4caf7d,#2f7d4f);border-radius:8px;transition:width .3s"></div>'
-        +'</div>'
-        +'<span style="font-size:13px;font-weight:700;color:#2f7d4f;min-width:42px;text-align:right">'+pctBar+'%</span>'
-        +arregloBadge
-        +'</div>'
-        +'</div>';
-    }).join('');
-  } else {
-    retornoHtml='<div style="color:var(--ink-3);font-size:13px">Sin datos de retorno este período.</div>';
-  }
-
-  // -- Clientas nuevas por canal (origen)
-  let canalHtml='';
-  try{
-    const newCl=await fetchAll(()=>sb.from('clients').select('id,source').eq('company_id',me.company_id).gte('created_at',firstISO).lte('created_at',lastISO));
-    const byS={};const idx={};
-    newCl.forEach(cl=>{const k=cl.source||'Sin dato';byS[k]=byS[k]||{n:0,citas:0,ventas:0};byS[k].n++;idx[cl.id]=k;});
-    A.forEach(a=>{if(normStatus(a.status)!=='concluido')return;const k=idx[a.client_id];if(!k)return;byS[k].citas++;byS[k].ventas+=Number(a.price||0);});
-    const web=A.filter(a=>a.booked_via==='landing').length;
-    const mFrom=ymd(new Date(first.getFullYear(),first.getMonth(),1)), mTo=ymd(new Date(last.getFullYear(),last.getMonth(),1));
-    const {data:camps}=await sb.from('campaigns').select('ad_spend').eq('company_id',me.company_id).gte('period_month',mFrom).lte('period_month',mTo);
-    const spend=(camps||[]).reduce((s,x)=>s+Number(x.ad_spend||0),0);
-    const metaN=(byS['Meta Ads']||{n:0}).n;
-    const rowsC=Object.entries(byS).sort((a,b)=>b[1].n-a[1].n);
-    canalHtml=(rowsC.length?'<div class="tbl-wrap"><table class="mini-tbl"><tr><th>Canal</th><th>Clientas nuevas</th><th>Atenciones</th><th>Ventas</th></tr>'
-        +rowsC.map(([k,v])=>'<tr><td>'+esc2(k)+'</td><td>'+v.n+'</td><td>'+v.citas+'</td><td>S/'+v.ventas.toFixed(0)+'</td></tr>').join('')+'</table></div>'
-        :'<div style="color:var(--ink-3);font-size:13px">Sin clientas nuevas en este período.</div>')
-      +'<div class="kv" style="margin-top:10px"><span class="k">Citas reservadas desde la web</span><span class="v">'+web+'</span></div>'
-      +'<div class="kv"><span class="k">Inversión en anuncios registrada</span><span class="v">'+(spend>0?'S/'+spend.toFixed(0):'—')+'</span></div>'
-      +'<div class="kv" style="border:none"><span class="k">Costo por clienta nueva de Meta Ads</span><span class="v">'+(spend>0&&metaN>0?'S/'+(spend/metaN).toFixed(1):'—')+'</span></div>'
-      +(byS['Sin dato']?'<div class="pay-note" style="background:var(--cloud);color:var(--ink-2)">'+byS['Sin dato'].n+' clientas nuevas no tienen origen. Recepción puede completarlo al crearlas o desde su ficha (Editar datos).</div>':'');
-  }catch(e){canalHtml='<div style="color:var(--ink-3);font-size:13px">No se pudo calcular: '+esc2(e.message||String(e))+'</div>';}
-
-  const maxV=Math.max(1,...ventasDia);
-  let barsHtml=ventasDia.map((v,i)=>'<div class="bar-col"><div class="bar-v">'+(v>0?Math.round(v):'')+'</div><div class="bar-fill" style="height:'+(v/maxV*120)+'px"></div><div class="bar-x">'+(i+1)+'</div></div>').join('');
-
-  const maxSvc=Math.max(1,...svcTop.map(s=>s.c));
-  let svcHtml=svcTop.length?svcTop.map(s=>'<div class="hbar"><span class="lab">'+esc2(s.k)+'</span><div class="track"><div class="fillb" style="width:'+(s.c/maxSvc*100)+'%"></div></div><span class="num">'+s.c+' · S/'+Math.round(s.r)+'</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin servicios concluidos este mes.</div>';
-
-  const maxSys=Math.max(1,...sysTop.map(s=>s.c));
-  let sysHtml=sysTop.length?sysTop.map(s=>'<div class="hbar"><span class="lab">'+esc2(s.k)+'</span><div class="track"><div class="fillb" style="width:'+(s.c/maxSys*100)+'%"></div></div><span class="num">'+s.c+'</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin datos.</div>';
-
-  // heatmap: filas = horas 9..21, columnas = Lun..Dom
-  const dows=[1,2,3,4,5,6,0],dowL=['L','M','X','J','V','S','D'];
-  let maxH=1;Object.values(horas).forEach(v=>{if(v>maxH)maxH=v;});
-  let heatHtml='<div class="heat"><div></div>'+dowL.map(d=>'<div class="hd">'+d+'</div>').join('');
-  for(let h=9;h<=21;h++){
-    heatHtml+='<div class="hh">'+h+'h</div>';
-    dows.forEach(dw=>{const v=horas[dw+'-'+h]||0;const op=v>0?(0.18+0.82*v/maxH):0;heatHtml+='<div class="hc" style="background:rgba(195,108,122,'+op.toFixed(2)+')">'+(v||'')+'</div>';});
-  }
-  heatHtml+='</div>';
-
-  let perfHtml=perfArr.length?perfArr.map(p=>'<div class="hbar"><span class="lab">'+esc2(p.nombre)+'</span><div class="track"><div class="fillb" style="width:'+(p.rev/Math.max(1,perfArr[0].rev)*100)+'%"></div></div><span class="num">S/'+Math.round(p.rev)+'</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin datos.</div>';
-  let ocupHtml=perfArr.length?perfArr.map(p=>'<div class="kv"><span class="k">'+esc2(p.nombre)+'</span><span class="v">'+p.citas+' citas · '+(p.min/60).toFixed(1)+' h</span></div>').join(''):'<div style="color:var(--ink-3);font-size:13px">Sin datos.</div>';
-
-  const totalNR=Math.max(1,nuevas+recurrentes);
-  const pctN=Math.round(nuevas/totalNR*100);
-
-  box.innerHTML=
-   '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">'
-     +(esRango?'':'<button class="pill-btn" onclick="repShift(-1)">‹</button>')
-     +'<div style="font-size:16px;font-weight:600;min-width:140px;text-align:center">'+esc2(periodoStr)+'</div>'
-     +(esRango?'':'<button class="pill-btn" onclick="repShift(1)">›</button>')
-     +'<div style="margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap">'
-       +'<span style="font-size:12px;color:var(--ink-3)">Rango:</span>'
-       +'<input type="date" id="rep-from" class="fin" style="width:140px;padding:7px 9px">'
-       +'<input type="date" id="rep-to" class="fin" style="width:140px;padding:7px 9px">'
-       +'<button class="pill-btn dark" onclick="repApplyRange()">Aplicar</button>'
-       +(esRango?'<button class="pill-btn" onclick="repClearRange()">Ver por mes</button>':'')
-       +'<button class="pill-btn" onclick="downloadReportPDF()">⬇ PDF</button>'
-       +'<button class="pill-btn" onclick="exportVentas()">⬇ Excel</button>'
-     +'</div>'
-   +'</div>'
-   +'<div id="rep-print">'
-   +'<div class="stat2" style="margin-bottom:18px">'
-     +'<div class="s"><div class="v">S/'+Math.round(totalVentas)+'</div><div class="l">Ventas cobradas</div></div>'
-     +'<div class="s"><div class="v">'+totalCitas+'</div><div class="l">Citas del periodo</div></div>'
-     +'<div class="s"><div class="v">'+atendidas+'</div><div class="l">Atendidas</div></div>'
-     +'<div class="s"><div class="v">'+noAsistio+'</div><div class="l">No asistió</div></div>'
-     +'<div class="s"><div class="v">'+nuevas+'</div><div class="l">Clientas nuevas</div></div>'
-   +'</div>'
-   +'<div class="card"><div class="card-h">Ventas por día · '+esc2(periodoStr)+'</div><div class="card-b"><div class="bar-chart">'+barsHtml+'</div></div></div>'
-   +'<div class="rep-grid">'
-     +'<div class="card"><div class="card-h">Servicios más vendidos</div><div class="card-b">'+svcHtml+'</div></div>'
-     +'<div class="card"><div class="card-h">Técnicas / sistemas</div><div class="card-b">'+sysHtml+'</div></div>'
-   +'</div>'
-   +'<div class="card"><div class="card-h">Horas y días pico</div><div class="card-b">'+heatHtml+'<div style="font-size:11px;color:var(--ink-3);margin-top:10px">Más oscuro = más citas.</div></div></div>'
-   +'<div class="rep-grid">'
-     +'<div class="card"><div class="card-h">Facturación por manicurista</div><div class="card-b">'+perfHtml+'</div></div>'
-     +'<div class="card"><div class="card-h">Ocupación (citas y horas)</div><div class="card-b">'+ocupHtml+'</div></div>'
-   +'</div>'
-   +'<div class="card"><div class="card-h">Retorno por manicurista · '+esc2(periodoStr)+'</div><div class="card-b">'+retornoHtml+'<div style="font-size:11.5px;color:var(--ink-3);margin-top:4px">Las reparaciones cuentan solo el servicio “Reparación” y se asignan a quien hizo el trabajo original.</div></div></div>'
-   +'<div class="card"><div class="card-h">Clientas nuevas por canal · '+esc2(periodoStr)+'</div><div class="card-b">'+canalHtml+'</div></div>'
-   +'<div class="rep-grid">'
-     +'<div class="card"><div class="card-h">Estados de citas</div><div class="card-b">'
-       +'<div class="kv"><span class="k">Asistió</span><span class="v">'+estados.concluido+'</span></div>'
-       +'<div class="kv"><span class="k">Reservado</span><span class="v">'+estados.reservado+'</span></div>'
-       +'<div class="kv"><span class="k">Confirmadas</span><span class="v">'+estados.confirmado+'</span></div>'
-       +'<div class="kv"><span class="k">Pendientes</span><span class="v">'+estados.pendiente+'</span></div>'
-       +'<div class="kv"><span class="k">En espera</span><span class="v">'+estados.en_espera+'</span></div>'
-       +'<div class="kv"><span class="k">Canceladas</span><span class="v">'+estados.cancelado+'</span></div>'
-       +'<div class="kv" style="border:none"><span class="k">No asistió</span><span class="v">'+estados.no_asistio+'</span></div>'
-     +'</div></div>'
-     +'<div class="card"><div class="card-h">Clientas nuevas vs recurrentes</div><div class="card-b">'
-       +'<div class="hbar"><span class="lab">Nuevas</span><div class="track"><div class="fillb" style="width:'+pctN+'%"></div></div><span class="num">'+nuevas+'</span></div>'
-       +'<div class="hbar"><span class="lab">Recurrentes</span><div class="track"><div class="fillb" style="width:'+(100-pctN)+'%;background:linear-gradient(90deg,#cdbce0,#a98fc9)"></div></div><span class="num">'+recurrentes+'</span></div>'
-       +'<div style="font-size:12px;color:var(--ink-3);margin-top:8px">'+pctN+'% de las clientas del periodo fueron nuevas.</div>'
-     +'</div></div>'
-   +'</div>'
-   +'</div>';
-  // restaurar valores del rango en los inputs
-  if(repRange){document.getElementById('rep-from').value=ymd(first);document.getElementById('rep-to').value=ymd(last);}
-}
-function downloadReportPDF(){
-  const node=document.getElementById('rep-print');
-  if(!node){banner('Nada que exportar.','err');return;}
-  const w=window.open('','_blank');
-  if(!w){banner('Permite ventanas emergentes para descargar el PDF.','err');return;}
-  // copiamos los estilos actuales + el contenido del reporte
-  const styles=document.querySelector('style')?document.querySelector('style').innerHTML:'';
-  w.document.write('<html><head><title>Reporte NailTopia</title><style>'+styles+'body{background:#fff;padding:24px;font-family:-apple-system,Segoe UI,Roboto,sans-serif}@media print{.card{break-inside:avoid}}</style></head><body><h2 style="font-family:Arial">Reporte NailTopia · '+esc2(document.getElementById("pgSub").textContent)+'</h2>'+node.innerHTML+'<br><button onclick="window.print()" style="font-family:Arial;padding:10px 18px;border:none;background:#1d1d1f;color:#fff;border-radius:8px;cursor:pointer">Imprimir / Guardar PDF</button></body></html>');
-  w.document.close();
-}
 /* ===================== EXPORTAR A EXCEL (CSV) ===================== */
 function csvCell(v){if(v==null)return '';v=String(v).replace(/"/g,'""');return '"'+v+'"';}
 function downloadCSV(filename,rows){
@@ -4274,28 +4485,6 @@ async function exportClientas(){
   all.forEach(c=>rows.push([c.full_name,c.phone,c.email,c.birthdate,c.district,c.workplace,c.instagram,c.created_at?c.created_at.slice(0,10):'']));
   downloadCSV('clientas_nailtopia.csv',rows);
   banner('Archivo de '+all.length+' clientas descargado.','ok');
-}
-async function exportVentas(){
-  banner('Preparando archivo…','ok');
-  const first=repRange?new Date(repRange.from):new Date(repMonth.getFullYear(),repMonth.getMonth(),1);
-  const last=repRange?new Date(repRange.to):new Date(repMonth.getFullYear(),repMonth.getMonth()+1,0);
-  const firstISO=new Date(first.getFullYear(),first.getMonth(),first.getDate(),0,0,0).toISOString();
-  const lastISO=new Date(last.getFullYear(),last.getMonth(),last.getDate(),23,59,59).toISOString();
-  const {data:pays}=await sb.from('payments').select('total,method,paid_at,appointment_id').eq('company_id',me.company_id).gte('paid_at',firstISO).lte('paid_at',lastISO).order('paid_at');
-  // enriquecer con clienta/servicio
-  const apptIds=[...new Set((pays||[]).map(p=>p.appointment_id).filter(Boolean))];
-  let apMap={};
-  if(apptIds.length){const {data:aps}=await sb.from('appointments').select('id,client_id,service_id,staff_id').in('id',apptIds);(aps||[]).forEach(a=>apMap[a.id]=a);}
-  const cIds=[...new Set(Object.values(apMap).map(a=>a.client_id).filter(Boolean))];
-  let cMap={};if(cIds.length){const {data:cs}=await sb.from('clients').select('id,full_name').in('id',cIds);(cs||[]).forEach(c=>cMap[c.id]=c.full_name);}
-  const rows=[['Fecha','Clienta','Servicio','Manicurista','Método','Monto']];
-  (pays||[]).forEach(p=>{
-    const a=apMap[p.appointment_id]||{};
-    const sv=services.find(s=>s.id===a.service_id);const st=staff.find(s=>s.id===a.staff_id);
-    rows.push([p.paid_at?p.paid_at.slice(0,10):'',cMap[a.client_id]||'',sv?sv.name:'',st?st.full_name:'',p.method,Number(p.total||0)]);
-  });
-  downloadCSV('ventas_nailtopia.csv',rows);
-  banner('Archivo de ventas descargado.','ok');
 }
 /* ===================== INSUMOS (admin y recepción) ===================== */
 let insMonth=new Date();
@@ -4446,7 +4635,6 @@ function dynModal(id,title,body,actions){
   el.classList.add('show');return el;
 }
 const PAY_OPTS='<option value="yape">Yape</option><option value="plin">Plin</option><option value="efectivo">Efectivo</option><option value="tarjeta">POS / Tarjeta</option><option value="transferencia">Transferencia</option>';
-const METHOD_LBL={yape:'Yape',plin:'Plin',efectivo:'Efectivo',tarjeta:'POS / Tarjeta',transferencia:'Transferencia',giftcard:'Canje de gift card',paquete:'Paquete'};
 
 /* ---------- Formulario de cita: paquetes, gift card y pagos ---------- */
 async function loadFormPackages(clientId,currentPkgId){
@@ -4712,102 +4900,6 @@ function exportSegmentCSV(){
   banner('Archivo listo ('+(rows.length-1)+' contactos). Súbelo en Meta Ads → Públicos → Crear público → Lista de clientes.','ok');
 }
 
-/* ---------- Tesorería: cierre de caja y gift cards ---------- */
-async function renderCierre(key){
-  const box=document.getElementById('tr-cierre');if(!box)return;
-  box.innerHTML='<div style="color:var(--ink-3);font-size:13px">Calculando…</div>';
-  const [s,e]=dayBoundsISO(key);
-  const [{data:pays},{data:ap}]=await Promise.all([
-    sb.from('payments').select('id,total,method,payment_type,appointment_id,amount_received,change_amount,change_method').eq('company_id',me.company_id).gte('paid_at',s).lte('paid_at',e),
-    sb.from('appointments').select('id,client_id,price,client_package_id,starts_at').eq('company_id',me.company_id).eq('status','concluido').gte('starts_at',s).lte('starts_at',e)]);
-  const by={};let caja=0;
-  let efCaja=0;const vueltoDig={};
-  (pays||[]).forEach(p=>{by[p.method]=(by[p.method]||0)+Number(p.total||0);if(p.method!=='giftcard'&&p.method!=='paquete')caja+=Number(p.total||0);
-    if(p.method==='efectivo'){const ch=Number(p.change_amount||0);
-      if(ch>0&&p.change_method&&p.change_method!=='efectivo'){efCaja+=Number(p.amount_received||p.total||0);vueltoDig[p.change_method]=(vueltoDig[p.change_method]||0)+ch;}
-      else efCaja+=Number(p.total||0);}
-  });
-  const ids=(ap||[]).map(a=>a.id);const conPago=new Set();
-  if(ids.length){const {data:pp}=await sb.from('payments').select('appointment_id').in('appointment_id',ids);(pp||[]).forEach(x=>conPago.add(x.appointment_id));}
-  const sinPago=(ap||[]).filter(a=>Number(a.price)>0&&!a.client_package_id&&!conPago.has(a.id));
-  const cmap=sinPago.length?await clientMap(sinPago.map(a=>a.client_id)):{};
-  let h='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><input class="fin" type="date" value="'+key+'" style="margin:0;max-width:170px" onchange="renderCierre(this.value)"><span style="font-size:12px;color:var(--ink-3)">'+(ap||[]).length+' citas atendidas</span></div>';
-  const order=['efectivo','yape','plin','tarjeta','transferencia','giftcard'];
-  const keys=order.filter(m=>by[m]).concat(Object.keys(by).filter(m=>!order.includes(m)));
-  h+=keys.length?keys.map(m=>'<div class="kv"><span class="k">'+(METHOD_LBL[m]||m)+(m==='giftcard'?' <span style="font-size:11px;color:var(--ink-3)">(no suma a caja)</span>':'')+'</span><span class="v">S/'+by[m].toFixed(2)+'</span></div>').join('')
-    :'<div style="color:var(--ink-3);font-size:13px">Sin pagos registrados este día.</div>';
-  Object.keys(vueltoDig).forEach(m=>{h+='<div class="kv"><span class="k">Vuelto devuelto por '+(METHOD_LBL[m]||m)+' <span style="font-size:11px;color:var(--ink-3)">(de pagos en efectivo)</span></span><span class="v" style="color:#b1373a">− S/'+vueltoDig[m].toFixed(2)+'</span></div>';});
-  h+='<div class="kv" style="border:none;font-size:15px;padding-top:8px"><span class="k" style="font-weight:600;color:var(--ink)">Total cobrado del día</span><span class="v" style="font-size:17px">S/'+caja.toFixed(2)+'</span></div>'
-    +'<div style="font-size:12px;color:var(--ink-2)">Efectivo que debe haber en caja: <b>S/'+efCaja.toFixed(2)+'</b>'+(Object.keys(vueltoDig).length?' <span style="color:var(--ink-3)">(incluye el efectivo de los vueltos dados por otro medio)</span>':'')+'</div>';
-  if(sinPago.length){
-    h+='<div class="pay-note" style="background:#fff6e6;color:#8a5d10"><b>'+sinPago.length+' cita'+(sinPago.length>1?'s atendidas':' atendida')+' sin pago registrado:</b>'
-      +sinPago.map(a=>{const c=cmap[a.client_id]||{};return '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>'+fmtHr(new Date(a.starts_at))+' · '+esc2(c.full_name||'Clienta')+' · S/'+Number(a.price).toFixed(0)+'</span><a href="javascript:void(0)" onclick="viewApptFromHist(\''+a.id+'\')" style="color:#8a5d10;font-weight:600;white-space:nowrap">Registrar ›</a></div>';}).join('')+'</div>';
-  }
-  box.innerHTML=h;
-}
-async function renderGiftCards(){
-  const box=document.getElementById('tr-gifts');if(!box)return;
-  const {data,error}=await sb.from('gift_cards').select('*').eq('company_id',me.company_id).order('sold_at',{ascending:false}).limit(30);
-  if(error){box.innerHTML='<div style="color:#b1373a;font-size:13px">'+esc2(error.message)+'</div>';return;}
-  if(!data||!data.length){box.innerHTML='<div style="color:var(--ink-3);font-size:13px">Aún no hay gift cards. El dinero entra a caja al venderla y luego se descuenta de su saldo cuando la usan en una cita.</div>';return;}
-  window._giftCache={};const today=todayKey();
-  box.innerHTML=data.map(g=>{window._giftCache[g.id]=g;
-    const venc=g.expires_at&&g.expires_at<today;const est=g.status==='anulada'?'Anulada':venc?'Vencida':Number(g.balance)<=0?'Usada':'Activa';
-    return '<div class="kv"><span class="k"><b>'+esc2(g.code)+'</b>'+(g.recipient_name?' · '+esc2(g.recipient_name):'')+'<div style="font-size:11px;color:var(--ink-3)">'+est+(g.expires_at?' · vence '+fmtDate(g.expires_at):'')+'</div></span>'
-      +'<span class="v" style="display:flex;gap:10px;align-items:center">S/'+Number(g.balance).toFixed(0)+' de '+Number(g.amount).toFixed(0)
-      +'<a href="javascript:void(0)" onclick="printGiftCard(\''+g.id+'\')" title="Imprimir">🖨</a>'
-      +(g.status==='activa'&&me.role==='admin'?'<a href="javascript:void(0)" onclick="voidGiftCard(\''+g.id+'\')" title="Anular" style="color:#b1373a">✕</a>':'')+'</span></div>';}).join('');
-}
-function genGiftCode(){const ch='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='NT-';for(let i=0;i<6;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s;}
-function openGiftCard(){
-  const exp=new Date();exp.setMonth(exp.getMonth()+6);
-  dynModal('giftModal','Vender gift card',
-    '<div class="edit-grid"><div><div class="flbl first">Monto (S/)</div><input class="fin" id="gc-amount" type="number" min="1" step="1" placeholder="100"></div>'
-    +'<div><div class="flbl first">Vence</div><input class="fin" id="gc-exp" type="date" value="'+ymd(exp)+'"></div>'
-    +'<div><div class="flbl">Para (quien la recibe)</div><input class="fin" id="gc-to"></div>'
-    +'<div><div class="flbl">Quién la compra</div><input class="fin" id="gc-buyer"></div>'
-    +'<div><div class="flbl">Celular de quien compra</div><input class="fin" id="gc-phone"></div>'
-    +'<div><div class="flbl">Método de pago</div><select class="fin" id="gc-method">'+PAY_OPTS+'</select></div>'
-    +'<div class="full"><div class="flbl">Mensaje (opcional)</div><input class="fin" id="gc-msg" placeholder="¡Feliz cumpleaños! 💕"></div></div>',
-    '<button class="ma" onclick="closeAll()">Cancelar</button><button class="ma go" id="gc-save" onclick="saveGiftCard()">Vender y registrar pago</button>');
-}
-async function saveGiftCard(){
-  const amount=Number(document.getElementById('gc-amount').value||0);
-  if(amount<=0){banner('Escribe un monto válido.','err');return;}
-  const btn=document.getElementById('gc-save');btn.disabled=true;btn.textContent='Guardando…';
-  let gc=null,err=null;
-  for(let t=0;t<4&&!gc;t++){
-    const r=await sb.from('gift_cards').insert({company_id:me.company_id,code:genGiftCode(),amount,balance:amount,buyer_name:fv('gc-buyer'),buyer_phone:fv('gc-phone'),recipient_name:fv('gc-to'),message:fv('gc-msg'),expires_at:fv('gc-exp'),created_by:me.id}).select('*').single();
-    if(!r.error)gc=r.data;else{err=r.error;if(!/duplicate|unique/i.test(r.error.message))break;}
-  }
-  if(!gc){btn.disabled=false;btn.textContent='Vender y registrar pago';banner('No se pudo crear: '+(err&&err.message),'err');return;}
-  const {error:pe}=await sb.from('payments').insert({company_id:me.company_id,location_id:me.location_id,appointment_id:null,total:amount,amount_received:amount,method:document.getElementById('gc-method').value,payment_type:'giftcard_venta',gift_card_id:gc.id,note:'Venta gift card '+gc.code,created_by:me.id});
-  if(pe)banner('Gift card '+gc.code+' creada, pero el pago no se registró: '+pe.message,'err');
-  else banner('Gift card '+gc.code+' vendida por S/'+amount.toFixed(0)+'.','ok');
-  closeAll();window._giftCache=window._giftCache||{};window._giftCache[gc.id]=gc;printGiftCard(gc.id);renderTreasury();
-}
-function printGiftCard(id){
-  const g=(window._giftCache||{})[id];if(!g)return;
-  const w=window.open('','_blank');if(!w){banner('Permite las ventanas emergentes para imprimir.','err');return;}
-  const e=escA;
-  w.document.write('<html><head><title>Gift card '+e(g.code)+'</title><style>body{font-family:Georgia,serif;background:#f6eeee;display:flex;justify-content:center;padding:40px}'
-    +'.gc{width:520px;border-radius:22px;background:linear-gradient(135deg,#fbeff0,#f3dfe2);border:1px solid #e7cfd3;padding:34px 36px;color:#5a4a4d;box-shadow:0 10px 30px rgba(90,74,77,.15)}'
-    +'.b{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#A77379}.t{font-size:34px;margin:14px 0 6px;color:#A77379}.m{font-size:44px;font-weight:bold;margin:8px 0 14px}'
-    +'.r{font-size:15px;line-height:1.7}.c{margin-top:18px;font-family:monospace;font-size:20px;letter-spacing:.2em;background:#fff;border-radius:12px;padding:10px 14px;display:inline-block}'
-    +'.f{margin-top:18px;font-size:12px;color:#8a777b}button{margin-top:22px;font-family:Arial;padding:10px 18px;border:none;background:#1d1d1f;color:#fff;border-radius:8px;cursor:pointer}@media print{button{display:none}body{background:#fff}}</style></head><body><div>'
-    +'<div class="gc"><div class="b">Nailtopia Studio</div><div class="t">Gift card</div><div class="m">S/ '+Number(g.amount).toFixed(0)+'</div>'
-    +'<div class="r">'+(g.recipient_name?'Para: <b>'+e(g.recipient_name)+'</b><br>':'')+(g.buyer_name?'De: '+e(g.buyer_name)+'<br>':'')+(g.message?'<i>“'+e(g.message)+'”</i>':'')+'</div>'
-    +'<div class="c">'+e(g.code)+'</div><div class="f">'+(g.expires_at?'Válida hasta el '+e(fmtDate(g.expires_at))+'. ':'')+'Reserva tu cita y menciona este código.</div></div>'
-    +'<button onclick="window.print()">Imprimir / Guardar PDF</button></div></body></html>');
-  w.document.close();
-}
-async function voidGiftCard(id){
-  const g=(window._giftCache||{})[id];
-  if(!confirm('¿Anular la gift card '+(g?g.code:'')+'?\n\nYa no se podrá usar. Si hay que devolver dinero, regístralo aparte como gasto.'))return;
-  const {error}=await sb.from('gift_cards').update({status:'anulada'}).eq('id',id);
-  if(error){banner(error.message,'err');return;}banner('Gift card anulada.','ok');renderGiftCards();
-}
-
 /* ---------- Ficha: paquetes ---------- */
 async function loadFichaPackages(clientId){
   const box=document.getElementById('fi-packs');if(!box)return;
@@ -4887,7 +4979,7 @@ async function renderCfgCommissions(b){
     +'<div class="edit-grid">'+inp('cm-ps','% sobre servicios',k.pct_services,'%')+inp('cm-pc','% sobre complementos',k.pct_complements,'%')
     +inp('cm-br','Bono por clienta que vuelve',k.bonus_per_returning_client,'S/ c/u')+inp('cm-pr','Descuento por reparación',k.penalty_per_repair,'S/ c/u')
     +inp('cm-min','Producción mínima para comisionar',k.min_production,'S/ al mes')+'</div>'
-    +'<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px"><input type="checkbox" id="cm-en"'+(k.enabled?' checked':'')+'> Aplicar comisiones en planilla, boleta y Tesorería</label>'
+    +'<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px"><input type="checkbox" id="cm-en"'+(k.enabled?' checked':'')+'> Aplicar comisiones en planilla y boleta</label>'
     +'<button class="pill-btn dark" style="margin-top:12px" onclick="saveCommission()">Guardar reglas</button></div></div>'
     +'<div class="card"><div class="card-h">Simulación del mes actual</div><div class="card-b" id="cm-prev"><div style="color:var(--ink-3);font-size:13px">Calculando…</div></div></div>';
   b.innerHTML=h;
@@ -4901,7 +4993,7 @@ async function renderCfgCommissions(b){
 }
 async function saveCommission(){
   const en=document.getElementById('cm-en').checked;
-  if(en&&!confirm('¿Activar comisiones?\n\nSe sumarán a la planilla, a la boleta y a los sueldos de Tesorería desde este mes.'))return;
+  if(en&&!confirm('¿Activar comisiones?\n\nSe sumarán a la planilla y a la boleta desde este mes.'))return;
   const n=id=>Math.max(0,Number(document.getElementById(id).value||0));
   const {error}=await sb.from('commission_config').upsert({company_id:me.company_id,enabled:en,pct_services:Math.min(100,n('cm-ps')),pct_complements:Math.min(100,n('cm-pc')),bonus_per_returning_client:n('cm-br'),penalty_per_repair:n('cm-pr'),min_production:n('cm-min'),updated_at:new Date().toISOString()},{onConflict:'company_id'});
   if(error){banner('No se pudo guardar: '+error.message,'err');return;}
@@ -5114,7 +5206,7 @@ function initApptImages(){
 /* ===================== FIN FOTOS DE REFERENCIA ===================== */
 
 /* ===================== AVISO DE NUEVA VERSIÓN ===================== */
-const APP_BUILD='28-11-2026 · navidad a tope';
+const APP_BUILD='04-12-2026 · temporadas';
 let _appTag=null,_updShown=false,_updLast=0,_updSnooze=0;
 async function checkAppUpdate(force){
   const now=Date.now();
